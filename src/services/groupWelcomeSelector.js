@@ -94,6 +94,9 @@ Sinta-se em casa e boa resenha com a família Casalzaum! 😈🔥`
 Olá @member! Chegando no espaço mais quente e respeitoso da comunidade!
 Aqui casais liberais e mulheres solteiras interagem com cumplicidade, liberdade e afinidade.
 
+📣 *APRESENTE-SE:*
+Se ainda não se apresentou, mande uma mensagem rápida dizendo quem é você (ou o casal), cidade e o que busca na comunidade!
+
 📌 *Dica de Ouro:*
 Afinidades acontecem na resenha com consentimento mútuo. Jamais invada o PV de ninguém sem autorização prévia conquistada aqui no grupo! Divirta-se! 🥂✨
 
@@ -107,7 +110,10 @@ Afinidades acontecem na resenha com consentimento mútuo. Jamais invada o PV de 
 `👑 *BEM-VINDA AO CLUBE DELAS!* 💕✨
 
 Olá @member! Este é um espaço 100% exclusivo e seguro para mulheres casadas e solteiras da comunidade.
-Aqui conversamos abertamente sobre tudo: empoderamento, dicas, segurança, experiências e cumplicidade feminina, sem interferência masculina! Sinta-se totalmente livre e em casa! 🌸🥂`
+Aqui conversamos abertamente sobre tudo: empoderamento, dicas, segurança, experiências e cumplicidade feminina, sem interferência masculina!
+
+📣 *APRESENTE-SE:*
+Mande um "oii" contando de onde você é e o que te trouxe ao Clube! Sinta-se totalmente livre e em casa! 🌸🥂`
     );
   }
 
@@ -117,6 +123,10 @@ Aqui conversamos abertamente sobre tudo: empoderamento, dicas, segurança, exper
 `🥳 *BEM-VINDO(A) AO GRUPO DE FESTAS & EVENTOS VIP!* 🍾✨
 
 Olá @member! Aqui organizamos nossos encontros presenciais, resenhas exclusivas, aniversários e as noites liberais do Club Casalzaum!
+
+📣 *APRESENTE-SE PARA A GALERA:*
+Diga quem é você (ou vocês), de qual cidade/bairro são e quais tipos de rolês e festas mais curtem!
+
 Fique atento(a) aos avisos fixados com locais, datas e confirmações de presença com a moderação! 🎉🥂`
     );
   }
@@ -127,6 +137,9 @@ Fique atento(a) aos avisos fixados com locais, datas e confirmações de presen�
 `🎬 *BEM-VINDO(A) AO CRIADORES & NETWORK!* 💼👑
 
 Olá @member! Espaço dedicado a parcerias, troca de experiências, collabs de gravação e networking de altíssimo nível entre criadores de conteúdo e membros entusiastas.
+
+📣 *APRESENTE SEU PROJETO:*
+Conte quem é você, quais plataformas produz (Privacy, OnlyFans, etc.) e que tipo de collab procura!
 Foque em colaborações profissionais e conexões de valor! 🚀`
     );
   }
@@ -137,7 +150,12 @@ Foque em colaborações profissionais e conexões de valor! 🚀`
 `📍 *BEM-VINDO(A) AO SALVADOR & REGIÃO!* ☀️🌴
 
 Olá @member! O cantinho baiano da nossa comunidade!
-Aqui concentramos os membros de Salvador, Lauro de Freitas, Litoral Norte e cidades vizinhas para resenhas locais, encontros reais e amizades pertinho de casa! Axé e bem-vindo(a)! 🥂`
+Aqui concentramos os membros de Salvador, Lauro de Freitas, Litoral Norte e cidades vizinhas para resenhas locais, encontros reais e amizades pertinho de casa!
+
+📣 *MANDA SUA APRESENTAÇÃO AÍ:*
+Diga seu bairro ou cidade aqui da Bahia, se é casal ou single e que tipo de rolê costuma curtir!
+
+Axé, respeite todo mundo no privado e seja muito bem-vindo(a)! 🥂✨`
     );
   }
 
@@ -147,6 +165,9 @@ Aqui concentramos os membros de Salvador, Lauro de Freitas, Litoral Norte e cida
 `🥂 *BEM-VINDO(A) AO 40+ LIBERAL!* 🌟
 
 Olá @member! Espaço dedicado a casais e singles com mais maturidade, discrição e experiência de vida no meio liberal.
+
+📣 *APRESENTAÇÃO:*
+Chegue com calma, conte de qual cidade você é e compartilhe um pouco da sua vivência no meio!
 Resenha elegante, conversas de alto nível e total sigilo. Aproveite! 🥂`
     );
   }
@@ -171,11 +192,14 @@ Lembre-se: respeito às mídias e sigilo absoluto (proibido prints)! 😈✨`
     );
   }
 
-  // DEFAULT (COMUNIDADE GERAL / AVISOS)
+  // DEFAULT (COMUNIDADE GERAL / CLUB CASALZAUM / AVISOS)
   return (
 `👑 *BEM-VINDO(A) AO CLUB CASALZAUM!* 🔞
 
 Olá @member! É uma alegria enorme ter você na nossa comunidade oficial! 🥂✨
-Lembre-se de respeitar todos os membros e colar a sua apresentação oficial no **Grupo Geral** para interagir com todo mundo! Abraços, Davi & Mari.`
+
+📣 *MANDA SUA APRESENTAÇÃO:*
+Diga de onde você é, se é casal ou solteiro(a) e o que busca na nossa família!
+Lembre-se de respeitar o privado de todos e boa resenha! Abraços, Davi & Mari.`
   );
 }
