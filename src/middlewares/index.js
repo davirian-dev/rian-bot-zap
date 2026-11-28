@@ -109,6 +109,90 @@ export function isLink(text) {
   });
 }
 
+const OFFICIAL_SAFE_LINK_FRAGMENTS = [
+  "whatsapp.com/channel/0029VbEHUMvFnSz2CnO59y3L",
+  "t.me/+1bPY_rOD7n85YjZh",
+  "t.me/casalzaumofc",
+  "t.me/+Me2QWh6ips9jODdh",
+  "clubcasalzaum.vercel.app",
+  "casalzaum",
+  "davirian.live",
+];
+
+const BLOCKED_INVITE_OR_SPAM_DOMAINS = [
+  "chat.whatsapp.com",
+  "whatsapp.com/channel",
+  "wa.me/",
+  "api.whatsapp.com",
+  "t.me/",
+  "telegram.me/",
+  "telegram.dog/",
+  "discord.gg/",
+  "discord.com/invite",
+  "onlyfans.com",
+  "privacy.com.br",
+  "privacy.app",
+  "sexlog.com",
+  "xvideos.com",
+  "pornhub.com",
+  "xnxx.com",
+  "xhamster.com",
+  "erome.com",
+  "chaturbate.com",
+  "cam4.com",
+  "blaze.com",
+  "pixbet.com",
+  "betano.com",
+  "bet365.com",
+  "sportingbet.com",
+  "1xbet.com",
+  "estrelabet.com",
+  "superbet.com",
+  "esportesdasorte.com",
+];
+
+const SPAM_PHRASE_PATTERN =
+  /\b(ganhe dinheiro|renda extra|urubu do pix|pix premiado|chama no pv|entre no (?:meu |nosso )?grupo|entra no (?:meu |nosso )?grupo|grupo vip gr[aá]tis|pack de fotos|pack vazado|tigrinho|fortune tiger)\b/i;
+
+export function isSpamOrBlockedLink(text) {
+  if (!text || typeof text !== "string") {
+    return false;
+  }
+
+  const lower = text.toLowerCase();
+
+  if (
+    OFFICIAL_SAFE_LINK_FRAGMENTS.some((safe) =>
+      lower.includes(safe.toLowerCase()),
+    )
+  ) {
+    return false;
+  }
+
+  if (
+    BLOCKED_INVITE_OR_SPAM_DOMAINS.some((domain) =>
+      lower.includes(domain.toLowerCase()),
+    )
+  ) {
+    return true;
+  }
+
+  if (!isLink(text)) {
+    return false;
+  }
+
+  const urlMatches = text.match(/https?:\/\/[^\s]+/gi) || [];
+  if (urlMatches.length >= 3) {
+    return true;
+  }
+
+  if (SPAM_PHRASE_PATTERN.test(text)) {
+    return true;
+  }
+
+  return false;
+}
+
 export async function isAdmin({ remoteJid, userLid, socket }) {
   const { participants, owner } = await socket.groupMetadata(remoteJid);
 

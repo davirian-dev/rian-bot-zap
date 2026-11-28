@@ -42,7 +42,7 @@ export function responderTriagemOficial(remoteJid, text) {
       `Como vocês são um casal, a entrada de vocês na nossa comunidade é *100% GRATUITA*! 🎉\n\n` +
       `Já liberamos os links oficiais de acesso à nossa Portaria de Espera:\n` +
       `🚪 *Portaria no WhatsApp:* https://chat.whatsapp.com/CuqFrtYkz2B9KWlPhTcAcI\n` +
-      `✈️ *Portaria no Telegram VIP:* https://t.me/+1bPY_rOD7n85YjZh\n\n` +
+      `✈️ *Portaria no Telegram VIP:* https://t.me/casalzaumofc\n\n` +
       `Para mantermos a segurança e liberar os outros 11 grupos temáticos da comunidade, só precisamos de uma confirmação rápida anti-fake:\n` +
       `👉 Podem nos mandar uma foto simples de vocês fazendo um sinal de legal 👍 OU um áudio curtinho de 5 segundos falando o nome de vocês e a cidade.\n\n` +
       `Entrem na portaria acima e fiquem super à vontade! Abraços, Davi & Mari.`
@@ -56,7 +56,7 @@ export function responderTriagemOficial(remoteJid, text) {
       `A entrada para mulheres solteiras é *100% GRATUITA* e super acolhedora!\n\n` +
       `Já deixamos liberados os seus links de acesso à Portaria:\n` +
       `🚪 *Portaria WhatsApp:* https://chat.whatsapp.com/CuqFrtYkz2B9KWlPhTcAcI\n` +
-      `✈️ *Portaria Telegram VIP:* https://t.me/+1bPY_rOD7n85YjZh\n\n` +
+      `✈️ *Portaria Telegram VIP:* https://t.me/casalzaumofc\n\n` +
       `Para a moderação formalizar sua liberação em todos os grupos principais, basta uma confirmação rápida anti-fake:\n` +
       `👉 Pode nos mandar uma foto simples fazendo um legal 👍 OU um áudio de 5 segundos dizendo seu nome e cidade.\n\n` +
       `Já entra na portaria e nos avisa por aqui! Beijos, Mari & Davi.`

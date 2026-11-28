@@ -25,7 +25,7 @@ Quer ver todos os conteúdos íntimos, vídeos completos em alta definição e c
 👉 https://livepix.gg/casalzaumofc (ou digite \`/mimo\`)
 
 🚪 *Portaria Telegram Grátis:*
-👉 https://t.me/+1bPY_rOD7n85YjZh
+👉 https://t.me/casalzaumofc
 
 🔞 *Privacy Oficial:*
 • Pago: https://privacy.com.br/checkout/Casalzaumofc

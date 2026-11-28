@@ -8,6 +8,8 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import axios from "axios";
+import { downloadMediaMessage } from "baileys";
 import { infoLog, warningLog } from "../utils/logger.js";
 import { lerContatosGrupos, salvarContatosGrupos } from "./groupMembersSaver.js";
 
@@ -125,8 +127,83 @@ export function registrarAtividadeMensagem(webMessage) {
   }
 }
 
+async function getMediaBufferForModeration(webMessage) {
+  const message = webMessage?.message;
+  const thumb = message?.imageMessage?.jpegThumbnail || message?.videoMessage?.jpegThumbnail;
+  if (thumb && thumb.length > 0) {
+    return Buffer.from(thumb);
+  }
+
+  if (message?.imageMessage) {
+    try {
+      const buffer = await downloadMediaMessage(webMessage, "buffer", {});
+      if (buffer && buffer.length > 0) {
+        return buffer;
+      }
+    } catch (_) {}
+  }
+
+  return null;
+}
+
+async function isNsfwVisualContent(webMessage) {
+  const openrouterKey = process.env.OPENROUTER_API_KEY;
+  if (!openrouterKey) return false;
+
+  const buffer = await getMediaBufferForModeration(webMessage);
+  if (!buffer) return false;
+
+  const base64Img = buffer.toString("base64");
+  try {
+    const res = await axios.post(
+      "https://openrouter.ai/api/v1/chat/completions",
+      {
+        model: process.env.NSFW_VISION_MODEL || "openai/gpt-4o-mini",
+        temperature: 0,
+        max_tokens: 40,
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: 'Analise esta imagem com rigor. Responda APENAS um JSON válido: {"nsfw": true} ou {"nsfw": false}. Marque true SOMENTE se houver nudez explícita, genitália, seios/nádegas expostos, sexo explícito ou conteúdo íntimo adulto +18. Objetos comuns, ventilador, fogo, paisagens, memes, comida, textos, prints ou pessoas vestidas DEVEM retornar {"nsfw": false}.',
+              },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:image/jpeg;base64,${base64Img}`,
+                  detail: "low",
+                },
+              },
+            ],
+          },
+        ],
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${openrouterKey}`,
+          "Content-Type": "application/json",
+        },
+        timeout: 12000,
+      },
+    );
+
+    const raw = res.data?.choices?.[0]?.message?.content || "";
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (match) {
+      const parsed = JSON.parse(match[0]);
+      return parsed?.nsfw === true;
+    }
+    return /"nsfw"\s*:\s*true/i.test(raw);
+  } catch (err) {
+    infoLog(`[ViewOnceCheck] Falha na verificação visual +18 (ignorando para evitar falso positivo): ${err.message}`);
+    return false;
+  }
+}
+
 /**
- * Notifica se enviar imagem ou vídeo sem ser visualização única
+ * Notifica se enviar imagem ou vídeo íntimo (+18) sem ser visualização única
  */
 export async function verificarRegraVisualizacaoUnica(socket, webMessage) {
   try {
@@ -151,25 +228,30 @@ export async function verificarRegraVisualizacaoUnica(socket, webMessage) {
 
     // Se é mídia (foto/vídeo) mas NÃO é visualização única
     if ((hasImage || hasVideo) && !isViewOnce) {
-      const participant = webMessage.key.participant || remoteJid;
-      const fone = participant.split("@")[0].replace(/[^0-9]/g, "");
-
-      // Debounce de 5 minutos por grupo para não poluir
+      // Debounce de 5 minutos por grupo antes mesmo de gastar chamada de visão
       const agora = Date.now();
       const ultimoAlerta = alertaDebounceMap.get(remoteJid) || 0;
       if (agora - ultimoAlerta < 5 * 60 * 1000) {
         return; // Já alertou recentemente neste grupo
       }
+
+      const isNsfw = await isNsfwVisualContent(webMessage);
+      if (!isNsfw) {
+        return;
+      }
+
+      const participant = webMessage.key.participant || remoteJid;
+      const fone = participant.split("@")[0].replace(/[^0-9]/g, "");
       alertaDebounceMap.set(remoteJid, agora);
 
-      warningLog(`[Alerta Regra +18] Mídia enviada sem visualização única no grupo ${remoteJid} por +${fone}!`);
+      warningLog(`[Alerta Regra +18] Mídia íntima (+18) detectada sem visualização única no grupo ${remoteJid} por +${fone}!`);
 
       const textoAlerta =
         `⚠️ *REGRA DE SEGURANÇA & CONTEÚDO (+18) - CLUB CASALZAUM* ⚠️\n\n` +
         `Olá família! Lembrando que aqui no WhatsApp, fotos e vídeos íntimos devem ser enviados *OBRIGATORIAMENTE em MODO VISUALIZAÇÃO ÚNICA (1x)* para preservar o sigilo e segurança do grupo.\n\n` +
         `🔞 *QUER POSTAR E ASSISTIR CONTEÚDOS ABERTOS SEM CENSURA?*\n` +
         `Todo o nosso acervo completo e trocas livres de mídias acontecem na nossa comunidade no *Telegram*:\n` +
-        `👉 *Acesse o Telegram VIP:* https://t.me/+1bPY_rOD7n85YjZh\n\n` +
+        `👉 *Acesse o Telegram VIP:* https://t.me/casalzaumofc\n\n` +
         `_Vamos manter o grupo seguro e no sigilo!_ 🥂✨`;
 
       await socket.sendMessage(remoteJid, {
