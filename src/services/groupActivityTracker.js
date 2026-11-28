@@ -12,6 +12,7 @@ import axios from "axios";
 import { downloadMediaMessage } from "baileys";
 import { infoLog, warningLog } from "../utils/logger.js";
 import { lerContatosGrupos, salvarContatosGrupos } from "./groupMembersSaver.js";
+import { addWarn, getWarnLimit } from "../utils/warnSystem.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -246,18 +247,39 @@ export async function verificarRegraVisualizacaoUnica(socket, webMessage) {
 
       warningLog(`[Alerta Regra +18] Mídia íntima (+18) detectada sem visualização única no grupo ${remoteJid} por +${fone}!`);
 
-      const textoAlerta =
-        `⚠️ *REGRA DE SEGURANÇA & CONTEÚDO (+18) - CLUB CASALZAUM* ⚠️\n\n` +
-        `Olá família! Lembrando que aqui no WhatsApp, fotos e vídeos íntimos devem ser enviados *OBRIGATORIAMENTE em MODO VISUALIZAÇÃO ÚNICA (1x)* para preservar o sigilo e segurança do grupo.\n\n` +
+      // Registra a advertência no sistema oficial de warns
+      const motivo = "Envio de mídia íntima (+18) fora do modo visualização única (1x)";
+      const warnCount = addWarn(remoteJid, participant, motivo);
+      const limit = getWarnLimit(remoteJid);
+
+      let textoAlerta =
+        `⚠️ *REGRA DE SEGURANÇA & ADVERTÊNCIA (+18) - CLUB CASALZAUM* ⚠️\n\n` +
+        `Olá @${fone}! Aqui no WhatsApp, fotos e vídeos íntimos devem ser enviados *OBRIGATORIAMENTE em MODO VISUALIZAÇÃO ÚNICA (1x)* para preservar o sigilo e segurança do grupo.\n\n` +
+        `🚨 *Advertência aplicada:* ${warnCount}/${limit}\n` +
+        `_(Com ${limit} advertências, o membro é banido automaticamente do grupo!)_\n\n` +
         `🔞 *QUER POSTAR E ASSISTIR CONTEÚDOS ABERTOS SEM CENSURA?*\n` +
         `Todo o nosso acervo completo e trocas livres de mídias acontecem na nossa comunidade no *Telegram*:\n` +
         `👉 *Acesse o Telegram VIP:* https://t.me/casalzaumofc\n\n` +
         `_Vamos manter o grupo seguro e no sigilo!_ 🥂✨`;
 
+      if (warnCount >= limit) {
+        textoAlerta += `\n\n❌ *LIMITE DE ADVERTÊNCIAS ATINGIDO (${warnCount}/${limit}).*\nO membro @${fone} foi removido do grupo por segurança.`;
+      }
+
       await socket.sendMessage(remoteJid, {
         text: textoAlerta,
         mentions: [participant]
       });
+
+      // Se atingiu o limite de 3 advertências, remove do grupo (BAN)
+      if (warnCount >= limit) {
+        try {
+          await socket.groupParticipantsUpdate(remoteJid, [participant], "remove");
+          warningLog(`[BAN +18] Membro +${fone} removido do grupo ${remoteJid} após atingir ${warnCount}/${limit} advertências.`);
+        } catch (removeErr) {
+          infoLog(`[BAN +18] Falha ao remover membro (verifique se o bot é admin): ${removeErr.message}`);
+        }
+      }
     }
   } catch (err) {
     infoLog(`[ViewOnceCheck] Erro ao verificar regra de mídia: ${err.message}`);
