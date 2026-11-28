@@ -31,6 +31,7 @@ export async function onGroupParticipantsUpdate({
     }
 
     const userLid = extractUserLid(data);
+    const userNumber = onlyNumbers(userLid);
 
     if (isActiveWelcomeGroup(remoteJid) && action === "add") {
       let grupoNome = "";
@@ -48,10 +49,9 @@ export async function onGroupParticipantsUpdate({
       const mentions = [];
       let finalWelcomeMessage = templateWelcome;
 
-      if (hasMemberMention) {
-        const userNumber = onlyNumbers(userLid);
+      if (hasMemberMention && userNumber) {
         finalWelcomeMessage = templateWelcome.replace(
-          "@member",
+          /@member/g,
           `@${userNumber}`,
         );
         mentions.push(userLid);
@@ -61,6 +61,8 @@ export async function onGroupParticipantsUpdate({
         text: finalWelcomeMessage,
         mentions,
       });
+
+      console.log(`[Welcome] ✅ Boas-vindas enviada para @${userNumber} no grupo "${grupoNome || remoteJid}"!`);
     } else if (isActiveExitGroup(remoteJid) && action === "remove") {
       let grupoNome = "";
       try {

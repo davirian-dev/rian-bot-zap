@@ -40,7 +40,8 @@ function readJSON(jsonFile, formatIfNotExists = []) {
 
   createIfNotExists(fullPath, formatIfNotExists);
 
-  return JSON.parse(fs.readFileSync(fullPath, "utf8"));
+  const raw = fs.readFileSync(fullPath, "utf8").replace(/^\uFEFF/, "");
+  return JSON.parse(raw);
 }
 
 function writeJSON(jsonFile, data, formatIfNotExists = []) {
