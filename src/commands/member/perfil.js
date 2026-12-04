@@ -85,13 +85,13 @@ export default {
 
       const ficha = getCreatorProfile(targetDigits);
       const blocoFicha = ficha
-        ? `\n🎬 *FICHA DE CRIADOR(A):*\n` +
-          `• Nome artístico: *${ficha.nomeArtistico}*\n` +
+        ? `\n✨ *FICHA NO CLUB:*\n` +
+          `• Nome: *${ficha.nomeArtistico}*\n` +
           `• Pronomes: *${ficha.pronomes}*\n` +
           `• Cidade/UF: *${ficha.cidade}*\n` +
-          `• Nicho: *${ficha.nicho}*\n` +
-          `• Plataformas: *${ficha.plataformas}*\n` +
-          `• Collabs: *${ficha.collab ? "Aberto ✅" : "Fechado ❌"}*\n`
+          `• Perfil/Nicho: *${ficha.nicho}*\n` +
+          `• Interesses/Plataformas: *${ficha.plataformas}*\n` +
+          `• Encontros/Collabs: *${ficha.collab ? "Aberto ✅" : "Fechado ❌"}*\n`
         : `\n_Sem ficha cadastrada. Use *${PREFIX}setperfil* para criar a sua!_\n`;
 
       const mensagem = `👤 *PERFIL & ATIVIDADE*

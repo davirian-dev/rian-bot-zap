@@ -12,12 +12,13 @@ function parseCollabFlag(raw) {
 export default {
   name: "setperfil",
   description:
-    "Cadastra sua ficha fixa de criador (nome artístico, pronomes, cidade/UF, nicho, plataformas e collabs)",
+    "Cadastra sua ficha fixa no Club (nome, pronomes, cidade/UF, perfil/nicho, interesses ou plataformas e encontros/collabs)",
   commands: ["setperfil", "criarperfil", "meuperfil"],
-  usage: `${PREFIX}setperfil Nome, Pronomes, Cidade/UF, Nicho, Plataformas, Collab (Sim/Não)
+  usage: `${PREFIX}setperfil Nome, Pronomes, Cidade/UF, Perfil/Nicho, Interesses ou Plataformas, Encontros/Collabs (Sim/Não)
 
-Exemplo:
-${PREFIX}setperfil Casalzaum, ele/ela, Salvador/BA, Casal Liberal +18, Privacy e X, Sim`,
+Exemplos:
+${PREFIX}setperfil Davi e Mari, ele/ela, Salvador/BA, Casal HM, Festas e encontros, Sim
+${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Sim`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -31,10 +32,12 @@ ${PREFIX}setperfil Casalzaum, ele/ela, Salvador/BA, Casal Liberal +18, Privacy e
     const raw = (fullArgs || "").trim();
     if (!raw) {
       return await sendErrorReply(
-        `📝 *Como cadastrar sua ficha de criador:*\n\n` +
-        `${PREFIX}setperfil Nome, Pronomes, Cidade/UF, Nicho, Plataformas, Collab (Sim/Não)\n\n` +
-        `*Exemplo pronto (só copiar e trocar):*\n` +
-        `${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Solo e Casal, Privacy e X, Sim`
+        `📝 *Como cadastrar sua ficha no Club:*\n\n` +
+        `${PREFIX}setperfil Nome, Pronomes, Cidade/UF, Perfil/Nicho, Interesses ou Plataformas, Encontros/Collabs (Sim/Não)\n\n` +
+        `*Exemplo (Meio Liberal):*\n` +
+        `${PREFIX}setperfil Davi e Mari, ele/ela, Salvador/BA, Casal HM, Festas e encontros, Sim\n\n` +
+        `*Exemplo (Criador +18):*\n` +
+        `${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Sim`
       );
     }
 
@@ -68,13 +71,13 @@ ${PREFIX}setperfil Casalzaum, ele/ela, Salvador/BA, Casal Liberal +18, Privacy e
     });
 
     await sendSuccessReply(
-      `✅ *Ficha de Criador salva com sucesso!*\n\n` +
+      `✅ *Ficha no Club salva com sucesso!*\n\n` +
       `✨ *Nome:* ${saved.nomeArtistico}\n` +
       `🏳️‍🌈 *Pronomes:* ${saved.pronomes}\n` +
       `📍 *Cidade/UF:* ${saved.cidade}\n` +
-      `🎯 *Nicho:* ${saved.nicho}\n` +
-      `🔗 *Plataformas:* ${saved.plataformas}\n` +
-      `🤝 *Aberto a Collabs:* ${saved.collab ? "Sim ✅" : "Não no momento ❌"}\n\n` +
+      `🎯 *Perfil/Nicho:* ${saved.nicho}\n` +
+      `🔗 *Interesses/Plataformas:* ${saved.plataformas}\n` +
+      `🤝 *Encontros/Collabs:* ${saved.collab ? "Aberto ✅" : "Fechado no momento ❌"}\n\n` +
       `_Qualquer membro pode ver usando *${PREFIX}perfil* ou encontrar com *${PREFIX}buscar*._`
     );
   },
