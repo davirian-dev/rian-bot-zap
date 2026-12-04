@@ -14,10 +14,10 @@ export default {
   description:
     "Cadastra sua ficha fixa de criador (nome artístico, pronomes, cidade/UF, nicho, plataformas e collabs)",
   commands: ["setperfil", "criarperfil", "meuperfil"],
-  usage: `${PREFIX}setperfil Nome Artístico | Pronomes | Cidade/UF | Nicho | Plataformas | Collab (Sim/Não)
+  usage: `${PREFIX}setperfil Nome, Pronomes, Cidade/UF, Nicho, Plataformas, Collab (Sim/Não)
 
 Exemplo:
-${PREFIX}setperfil Casalzaum | ele/ela | Salvador/BA | Casal Liberal +18 | Privacy, X | Sim`,
+${PREFIX}setperfil Casalzaum, ele/ela, Salvador/BA, Casal Liberal +18, Privacy e X, Sim`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -32,19 +32,27 @@ ${PREFIX}setperfil Casalzaum | ele/ela | Salvador/BA | Casal Liberal +18 | Priva
     if (!raw) {
       return await sendErrorReply(
         `📝 *Como cadastrar sua ficha de criador:*\n\n` +
-        `${PREFIX}setperfil Nome | Pronomes | Cidade/UF | Nicho | Plataformas | Collab (Sim/Não)\n\n` +
-        `*Exemplo:*\n` +
-        `${PREFIX}setperfil Luna | ela/dela | Salvador/BA | Solo & Casal | Privacy, OnlyFans, X | Sim`
+        `${PREFIX}setperfil Nome, Pronomes, Cidade/UF, Nicho, Plataformas, Collab (Sim/Não)\n\n` +
+        `*Exemplo pronto (só copiar e trocar):*\n` +
+        `${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Solo e Casal, Privacy e X, Sim`
       );
     }
 
-    const parts = (raw.includes("|") ? raw.split("|") : raw.split(/\r?\n/))
+    const parts = (
+      raw.includes("|")
+        ? raw.split("|")
+        : raw.includes(",")
+          ? raw.split(",")
+          : raw.split(/\r?\n/)
+    )
       .map((item) => item.trim())
       .filter(Boolean);
 
     if (parts.length < 3) {
       return await sendErrorReply(
-        `Informe pelo menos: *Nome | Pronomes | Cidade/UF* (separados por \`|\` ou quebra de linha).`
+        `Informe pelo menos *Nome, Pronomes e Cidade/UF* separados por vírgula.\n\n` +
+        `*Exemplo:*\n` +
+        `${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Solteira, Privacy e X, Sim`
       );
     }
 
