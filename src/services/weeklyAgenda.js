@@ -80,6 +80,75 @@ const AGENDA_BY_DAY = {
   },
 };
 
+const DINAMICA_HOT_BY_DAY = {
+  1: {
+    key: "segunda-hot",
+    title: "🔥 *DINÂMICA DA SEMANA — SEGUNDA DOS PEITOS* 🔥",
+    message:
+      "Começando a semana pegando fogo no *Club Casalzaum*! 😛🔥\n\n" +
+      "📸 *Desafio de hoje:* Enviem uma foto bem gostosa do decote ou dos peitos aqui no grupo!\n\n" +
+      "⚠️ _Lembrete de ouro: fotos íntimas/explícitas sempre em **Visualização Única (1x)** para proteger o grupo!_ 🔒✨",
+  },
+  2: {
+    key: "terca-hot",
+    title: "♂️ *DINÂMICA DA SEMANA — TERÇA DOS HOMENS* 🍆",
+    message:
+      "Hoje a vez é dos homens brilharem no *Club Casalzaum*! 🔥😈\n\n" +
+      "📸 *Desafio de hoje:* Enviem fotos do pau 🍆 em **Visualização Única (1x)**!\n\n" +
+      "⚠️ _Atenção: sempre em Visualização Única (1x) para manter o grupo seguro!_ 🔒",
+  },
+  3: {
+    key: "quarta-hot",
+    title: "🍑 *DINÂMICA DA SEMANA — QUARTA DOS BUMBUNS* 🌝",
+    message:
+      "Meio de semana merece aquela visão privilegiada no *Club Casalzaum*! 🍑🔥\n\n" +
+      "📸 *Desafio de hoje:* Enviem a melhor foto que tiverem do rabão de vocês!\n\n" +
+      "⚠️ _Mídias mais ousadas sempre em **Visualização Única (1x)**!_ 🔒✨",
+  },
+  4: {
+    key: "quinta-hot",
+    title: "🤫 *DINÂMICA DA SEMANA — QUINTA DO MISTÉRIO* 🫣",
+    message:
+      "Clima de mistério e sedução no *Club Casalzaum*! 🤫🔥\n\n" +
+      "📸 *Desafio de hoje:* Enviem sua apresentação com foto bem provocante *sem mostrar o rosto*! 🫣\n\n" +
+      "💬 _Quero ver a galera tentando adivinhar quem é quem!_ 👀✨",
+  },
+  5: {
+    key: "sexta-hot",
+    title: "🫦 *DINÂMICA DA SEMANA — SEXTA DO METE METE* 🔞",
+    message:
+      "Sextou com putaria liberada no *Club Casalzaum*! 🫦🔞\n\n" +
+      "🎥 *Desafio de hoje:* Enviem vídeos ou fotos transando em **Visualização Única (1x)** (ou prévias no nosso VIP/Telegram)!\n\n" +
+      "⚠️ _Obrigatório usar **Visualização Única (1x)** em conteúdo explícito no WhatsApp!_ 🔒🔥",
+  },
+  6: {
+    key: "sabado-hot",
+    title: "🆓 *DINÂMICA DA SEMANA — SÁBADO LIVRE* 🍆🍑",
+    message:
+      "Sabadão totalmente liberado no *Club Casalzaum*! 😈🥂\n\n" +
+      "📸 *Desafio de hoje:* Enviem fotos ou vídeos gostosos da forma que desejarem! 🍆🍑\n\n" +
+      "⚠️ _Conteúdo explícito sempre em **Visualização Única (1x)**!_ 🔒✨",
+  },
+  0: {
+    key: "domingo-hot",
+    title: "🥵 *DINÂMICA DA SEMANA — DOMINGO DO DESEJO* ❤️‍🔥",
+    message:
+      "Fechando a semana com tesão lá no alto no *Club Casalzaum*! 🥵❤️‍🔥\n\n" +
+      "📸 *Desafio de hoje:* Enviem a foto de uma parte do corpo de vocês que vocês queriam que fosse usada por algum participante do grupo — *precisa marcar o @participante*! 🔥\n\n" +
+      "⚠️ _Fotos íntimas sempre em **Visualização Única (1x)**!_ 🔒",
+  },
+};
+
+async function getGroupMentions(liveSocket, groupJid) {
+  if (!groupJid || !groupJid.endsWith("@g.us")) return [];
+  try {
+    const meta = await liveSocket.groupMetadata(groupJid);
+    return (meta?.participants || []).map((p) => p.id).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 function getNowBR() {
   const now = new Date();
   const dateKey = new Intl.DateTimeFormat("sv-SE", {
@@ -142,33 +211,55 @@ export function startWeeklyAgenda(socket) {
     isSending = true;
     try {
       const { dateKey, timeStr, dayOfWeek } = getNowBR();
-      const agenda = AGENDA_BY_DAY[dayOfWeek];
-      if (!agenda || timeStr < agenda.time) return;
-
       const state = loadState();
-      if (state.lastSentDate === dateKey) return;
-
-      const targetJid = process.env[agenda.envKey] || getFallbackGroupJid();
-      if (!targetJid) return;
-
       const liveSocket = getActiveSocket() || socket;
       if (!liveSocket?.user) return;
 
-      const text = `${agenda.title}\n\n${agenda.message}`;
-      await liveSocket.sendMessage(targetJid, { text });
-      infoLog(`WeeklyAgenda: mensagem de ${agenda.key} enviada para ${targetJid}`);
+      // 1. Agenda semanal clássica (mantida intacta, agora marcando @todos)
+      const agenda = AGENDA_BY_DAY[dayOfWeek];
+      if (agenda && timeStr >= agenda.time && state.lastSentDate !== dateKey) {
+        const targetJid = process.env[agenda.envKey] || getFallbackGroupJid();
+        if (targetJid) {
+          const mentions = await getGroupMentions(liveSocket, targetJid);
+          const text = `${agenda.title}\n\n${agenda.message}\n\n📢 @todos`;
+          await liveSocket.sendMessage(targetJid, { text, mentions });
+          infoLog(`WeeklyAgenda: mensagem de ${agenda.key} enviada para ${targetJid} (${mentions.length} marcados)`);
 
-      const avisosJid = (process.env.AGENDA_AVISOS_JID || "").trim();
-      if (avisosJid && avisosJid.endsWith("@g.us") && avisosJid !== targetJid) {
-        const avisoText =
-          `📢 *HOJE NO CLUB CASALZAUM:*\n\n` +
-          `${agenda.title}\n\n` +
-          `👉 *A dinâmica de hoje já começou no grupo temático! Corre lá pra participar!* 🔥🥂`;
-        await liveSocket.sendMessage(avisosJid, { text: avisoText });
-        infoLog(`WeeklyAgenda: chamado de ${agenda.key} enviado para Grupo de Avisos (${avisosJid})`);
+          const avisosJid = (process.env.AGENDA_AVISOS_JID || "").trim();
+          if (avisosJid && avisosJid.endsWith("@g.us") && avisosJid !== targetJid) {
+            const avisoMentions = await getGroupMentions(liveSocket, avisosJid);
+            const avisoText =
+              `📢 *HOJE NO CLUB CASALZAUM:*\n\n` +
+              `${agenda.title}\n\n` +
+              `👉 *A dinâmica de hoje já começou no grupo temático! Corre lá pra participar!* 🔥🥂\n\n📢 @todos`;
+            await liveSocket.sendMessage(avisosJid, { text: avisoText, mentions: avisoMentions });
+            infoLog(`WeeklyAgenda: chamado de ${agenda.key} enviado para Grupo de Avisos (${avisosJid})`);
+          }
+
+          state.lastSentDate = dateKey;
+          state.lastDayKey = agenda.key;
+          state.sentAt = new Date().toISOString();
+          saveState(state);
+        }
       }
 
-      saveState({ lastSentDate: dateKey, lastDayKey: agenda.key, sentAt: new Date().toISOString() });
+      // 2. Dinâmica da Semana +18 (diária às 21:00 BRT ou DINAMICA_HOT_TIME, marcando @todos)
+      const hotTime = process.env.DINAMICA_HOT_TIME || "21:00";
+      const dinamicaHot = DINAMICA_HOT_BY_DAY[dayOfWeek];
+      if (dinamicaHot && timeStr >= hotTime && state.lastHotSentDate !== dateKey) {
+        const hotTargetJid = process.env.DINAMICA_HOT_JID || getFallbackGroupJid();
+        if (hotTargetJid) {
+          const mentions = await getGroupMentions(liveSocket, hotTargetJid);
+          const hotText = `${dinamicaHot.title}\n\n${dinamicaHot.message}\n\n📢 @todos`;
+          await liveSocket.sendMessage(hotTargetJid, { text: hotText, mentions });
+          infoLog(`WeeklyAgenda: dinâmica hot (${dinamicaHot.key}) enviada para ${hotTargetJid} (${mentions.length} marcados)`);
+
+          state.lastHotSentDate = dateKey;
+          state.lastHotKey = dinamicaHot.key;
+          state.hotSentAt = new Date().toISOString();
+          saveState(state);
+        }
+      }
     } catch (err) {
       errorLog(`WeeklyAgenda: falha ao enviar dinâmica do dia: ${err.message}`);
     } finally {

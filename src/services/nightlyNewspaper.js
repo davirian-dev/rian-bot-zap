@@ -380,12 +380,20 @@ export function startNightlyNewspaper(socket) {
       let anySent = false;
       for (const jid of targetGroups) {
         try {
-          if (coverBuffer) {
-            await liveSocket.sendMessage(jid, { image: coverBuffer, caption });
-          } else {
-            await liveSocket.sendMessage(jid, { text: caption });
+          let mentions = [];
+          if (jid.endsWith("@g.us")) {
+            try {
+              const meta = await liveSocket.groupMetadata(jid);
+              mentions = (meta?.participants || []).map((p) => p.id).filter(Boolean);
+            } catch {}
           }
-          infoLog(`NightlyNewspaper: edição das 20h enviada para ${jid} (imagem=${Boolean(coverBuffer)})`);
+          const finalCaption = mentions.length > 0 ? `${caption}\n\n📢 @todos` : caption;
+          if (coverBuffer) {
+            await liveSocket.sendMessage(jid, { image: coverBuffer, caption: finalCaption, mentions });
+          } else {
+            await liveSocket.sendMessage(jid, { text: finalCaption, mentions });
+          }
+          infoLog(`NightlyNewspaper: edição das 20h enviada para ${jid} (imagem=${Boolean(coverBuffer)}, marcados=${mentions.length})`);
           anySent = true;
         } catch (sendErr) {
           errorLog(`NightlyNewspaper: falha ao enviar para ${jid}: ${sendErr.message}`);
