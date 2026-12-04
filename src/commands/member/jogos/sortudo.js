@@ -1,5 +1,6 @@
 import { PREFIX } from "../../../config.js";
 import { lerContatosGrupos } from "../../../services/groupMembersSaver.js";
+import { drawFromDeck } from "../../../utils/gameDeck.js";
 import { errorLog } from "../../../utils/logger.js";
 
 const ITENS_SORTUDO = [
@@ -9,7 +10,20 @@ const ITENS_SORTUDO = [
   "deve ganhar um drink pago no próximo encontro presencial! 🍸",
   "está irradiando uma energia que chamou a atenção de alguém secreto aqui! 👀💘",
   "deve compartilhar a melhor música da sua vida hoje no grupo! 🎶",
-  "foi coroado(a) o(a) rei/rainha da resenha dessa semana! 👑🥂"
+  "foi coroado(a) o(a) rei/rainha da resenha dessa semana! 👑🥂",
+  "ganhou passe VIP imaginário para mandar a próxima pergunta de `!eununca`! 😈",
+  "está com magnetismo absurdo hoje — se mandar um oi no PV, é gol na certa! 🎯🔥",
+  "foi escolhido(a) como a pessoa mais perigosa depois de duas taças de vinho! 🍷😏",
+  "recebeu o selo oficial de melhor química do grupo nesta rodada! 💘⚡",
+  "tem cara de quem guarda os melhores segredos e histórias da madrugada! 🌙🤫",
+  "foi sorteado(a) para receber 3 elogios sinceros da galera agora! 👏✨",
+  "está oficialmente com a agenda abençoada para um encontro inesquecível! 🥂🔥",
+  "levou o troféu de pessoa mais difícil de resistir quando entra no clima! 🏆🌶️",
+  "tem direito de escolher quem vai responder a próxima rodada de `!vod`! 🎲",
+  "está com sorte triplicada — vale até tentar a sorte no `!cassino` agora! 🎰🍀",
+  "foi eleito(a) o(a) dono(a) da energia mais gostosa e leve do chat hoje! ✨💛",
+  "ganhou o título de crush secreto de pelo menos duas pessoas aqui no grupo! 👀💘",
+  "foi escolhido(a) pelos astros para puxar o brinde oficial da noite! 🍾🥂"
 ];
 
 export default {
@@ -65,7 +79,7 @@ export default {
     await sendReact("🎯");
 
     const escolhido = participantes[Math.floor(Math.random() * participantes.length)];
-    const item = ITENS_SORTUDO[Math.floor(Math.random() * ITENS_SORTUDO.length)];
+    const item = drawFromDeck(remoteJid, "sortudo-item", ITENS_SORTUDO);
 
     const jid = typeof escolhido === "string" ? escolhido : escolhido.id;
     const mencao = `@${jid.split("@")[0]}`;

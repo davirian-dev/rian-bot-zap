@@ -1,7 +1,18 @@
 import path from "node:path";
 import { ASSETS_DIR, PREFIX } from "../../../config.js";
 import { InvalidParameterError } from "../../../errors/index.js";
+import { drawFromDeck } from "../../../utils/gameDeck.js";
 import { onlyNumbers } from "../../../utils/index.js";
+
+const FRASES_BEIJAR = [
+  (u, t) => `@${u} deu um beijão de cinema em @${t}! 💋🔥`,
+  (u, t) => `@${u} puxou @${t} pela nuca e mandou um beijo daqueles! 😈💋`,
+  (u, t) => `@${u} roubou um beijo inesperado de @${t} na frente do grupo todo! 👀💘`,
+  (u, t) => `@${u} e @${t} trocaram um beijo demorado que subiu a temperatura do chat! 🌡️💋`,
+  (u, t) => `@${u} não resistiu e beijou @${t} sem pedir licença! 😏🔥`,
+  (u, t) => `@${u} deu um beijo lento e envolvente em @${t}! ✨💋`,
+  (u, t) => `@${u} lascou um beijo caprichado em @${t} — o grupo shippa! 💘🥂`
+];
 
 export default {
   name: "beijar",
@@ -12,6 +23,7 @@ export default {
    * @param {CommandHandleProps} props
    */
   handle: async ({
+    remoteJid,
     sendGifFromFile,
     sendErrorReply,
     userLid,
@@ -42,9 +54,11 @@ export default {
     const userNumber = onlyNumbers(userLid);
     const targetNumber = onlyNumbers(targetLid);
 
+    const frase = drawFromDeck(remoteJid, "funny-beijar", FRASES_BEIJAR);
+
     await sendGifFromFile(
       path.resolve(ASSETS_DIR, "images", "funny", "kiss.mp4"),
-      `@${userNumber} beijou @${targetNumber}!`,
+      frase(userNumber, targetNumber),
       [userLid, targetLid]
     );
   },

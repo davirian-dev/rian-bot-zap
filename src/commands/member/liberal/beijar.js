@@ -3,8 +3,45 @@ import fs from "node:fs";
 import { ASSETS_DIR, PREFIX } from "../../../config.js";
 import { InvalidParameterError } from "../../../errors/index.js";
 import { sendStickerReaction } from "../../../services/stickerReaction.js";
+import { drawFromDeck } from "../../../utils/gameDeck.js";
 
 const REACTIONS_DIR = path.join(ASSETS_DIR, "stickers", "reactions");
+
+const ACTIONS = {
+  beijo: {
+    emoji: "💋",
+    frases: [
+      (s, t) => `🔥 @${s} deu um beijo bem gostoso e demorado em @${t}! 💋✨`,
+      (s, t) => `😈 @${s} puxou @${t} pela cintura e mandou um beijo de tirar o ar! 💋🔥`,
+      (s, t) => `💋 @${s} encostou @${t} na parede e deu aquele beijo quente! 🌡️`,
+      (s, t) => `🔥 @${s} deu um beijo lento com pegada firme em @${t}! 😈💋`,
+      (s, t) => `😏 @${s} começou no pescoço e terminou com um beijão em @${t}! 💋✨`,
+      (s, t) => `🔥 @${s} lascou um beijo proibido em @${t} — o grupo inteiro arrepiou! 💋`
+    ]
+  },
+  mordida: {
+    emoji: "😈",
+    frases: [
+      (s, t) => `🔥 @${s} deu uma mordidinha safada no pescoço de @${t}! 😈✨`,
+      (s, t) => `😈 @${s} mordiscou o lábio inferior de @${t} bem devagar! 🔥`,
+      (s, t) => `🌶️ @${s} deu uma mordida de arrepiar na orelha de @${t}! 😈`,
+      (s, t) => `🔥 @${s} deixou sua marca com uma mordidinha gostosa em @${t}! 😈💋`,
+      (s, t) => `😏 @${s} chegou sussurrando e deu uma mordida surpresa em @${t}! 🔥`,
+      (s, t) => `😈 @${s} mordeu o ombro de @${t} sem dó — clima esquentou de vez! 🌡️`
+    ]
+  },
+  abraco: {
+    emoji: "🫂",
+    frases: [
+      (s, t) => `🔥 @${s} deu um abraço bem apertado e quentinho em @${t}! 🫂✨`,
+      (s, t) => `😈 @${s} abraçou @${t} por trás colando o corpo inteirinho! 🫂🔥`,
+      (s, t) => `✨ @${s} envolveu @${t} num abraço demorado com mão boba! 😏🫂`,
+      (s, t) => `🔥 @${s} puxou @${t} pra perto num abraço que já virou preliminar! 🫂`,
+      (s, t) => `🥰 @${s} deu aquele abraço gostoso de sentir o perfume de @${t}! 🫂✨`,
+      (s, t) => `😏 @${s} segurou @${t} num abraço quente que ninguém quer soltar! 🔥🫂`
+    ]
+  }
+};
 
 export default {
   name: "beijar",
@@ -42,20 +79,18 @@ export default {
     const senderNumber = userLid ? userLid.split("@")[0].split(":")[0] : "Alguém";
     const targetNumber = target.split("@")[0].split(":")[0];
 
-    const actions = {
-      beijar: { verb: "deu um beijo bem gostoso em", emoji: "💋" },
-      beijo: { verb: "deu um beijo ardente em", emoji: "💋" },
-      morder: { verb: "deu uma mordidinha safada em", emoji: "😈" },
-      mordida: { verb: "deu uma mordidinha gostosa no pescoço de", emoji: "😈" },
-      abracar: { verb: "deu um abraço bem apertado e quentinho em", emoji: "🫂" },
-      abraco: { verb: "deu um abraço bem gostoso em", emoji: "🫂" },
-    };
+    const actionKey = commandName.includes("mord")
+      ? "mordida"
+      : commandName.includes("abrac")
+      ? "abraco"
+      : "beijo";
 
-    const action = actions[commandName] || actions.beijar;
+    const action = ACTIONS[actionKey];
 
     await sendReact(action.emoji);
 
-    const msg = `🔥 @${senderNumber} ${action.verb} @${targetNumber}! ${action.emoji}✨`;
+    const frase = drawFromDeck(remoteJid, `liberal-${actionKey}`, action.frases);
+    const msg = frase(senderNumber, targetNumber);
     const mentions = [
       userLid || `${senderNumber}@lid`,
       target.includes("@") ? target : `${targetNumber}@lid`,

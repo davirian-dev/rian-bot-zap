@@ -1,4 +1,5 @@
 import { PREFIX } from "../../../config.js";
+import { drawFromDeck } from "../../../utils/gameDeck.js";
 
 const BANCO_MUSICAS_EMOJI = [
   {
@@ -84,6 +85,132 @@ const BANCO_MUSICAS_EMOJI = [
     tituloOriginal: "Casalzaum",
     artista: "Davi & Mari",
     dica: "A comunidade mais exclusiva, liberal e charmosa do Brasil!"
+  },
+  {
+    emojis: "🚕 🌙 💔 😢",
+    resposta: "TAXI LUNAR",
+    tituloOriginal: "Táxi Lunar",
+    artista: "Zé Ramalho",
+    dica: "Clássico nordestino sobre pegar um transporte até a lua..."
+  },
+  {
+    emojis: "🦁 ☀️ 🌊 🇧🇷",
+    resposta: "LEAOZINHO",
+    tituloOriginal: "O Leãozinho",
+    artista: "Caetano Veloso",
+    dica: "MPB baiana super doce sobre gostar muito de te ver..."
+  },
+  {
+    emojis: "💃 🔥 🍑 🎶",
+    resposta: "ENVOLVER",
+    tituloOriginal: "Envolver",
+    artista: "Anitta",
+    dica: "Hit mundial que chegou ao Top 1 Global do Spotify!"
+  },
+  {
+    emojis: "🎸 🌹 😈 🎩",
+    resposta: "SWEET CHILD O MINE",
+    tituloOriginal: "Sweet Child O' Mine",
+    artista: "Guns N' Roses",
+    dica: "Riff de guitarra mais famoso do rock nos anos 80!"
+  },
+  {
+    emojis: "😢 🌧️ 🪟 💔",
+    resposta: "CHEIA DE MANIAS",
+    tituloOriginal: "Cheia de Manias",
+    artista: "Raça Negra",
+    dica: "Didididiê! Pagode clássico dos anos 90!"
+  },
+  {
+    emojis: "🏖️ 🥥 ☀️ 🎶",
+    resposta: "PRAIEIRO",
+    tituloOriginal: "Praieiro",
+    artista: "Jammil",
+    dica: "Sou praieiro, sou guerreiro, tô solteiro..."
+  },
+  {
+    emojis: "🚂 🛤️ 💨 🇧🇷",
+    resposta: "TREM DAS ONZE",
+    tituloOriginal: "Trem das Onze",
+    artista: "Adoniran Barbosa",
+    dica: "Não posso ficar nem mais um minuto com você..."
+  },
+  {
+    emojis: "🦋 💜 🌙 ✨",
+    resposta: "BORBOLETAS",
+    tituloOriginal: "Borboletas",
+    artista: "Victor & Leo",
+    dica: "Percebo que o tempo já não passa... Sertanejo romântico!"
+  },
+  {
+    emojis: "💃 🥂 🌃 🔥",
+    resposta: "ZONA DE PERIGO",
+    tituloOriginal: "Zona de Perigo",
+    artista: "Léo Santana",
+    dica: "Hit absoluto do Carnaval de Salvador — deslizando, deslizando..."
+  },
+  {
+    emojis: "👑 🎤 🎸 🌟",
+    resposta: "BOHEMIAN RHAPSODY",
+    tituloOriginal: "Bohemian Rhapsody",
+    artista: "Queen",
+    dica: "Mama, just killed a man... Ópera rock lendária!"
+  },
+  {
+    emojis: "🌹 💃 ❤️ 🎺",
+    resposta: "GAROTA DE IPANEMA",
+    tituloOriginal: "Garota de Ipanema",
+    artista: "Tom Jobim & Vinícius de Moraes",
+    dica: "Olha que coisa mais linda, mais cheia de graça..."
+  },
+  {
+    emojis: "🍸 💔 🎶 🌙",
+    resposta: "INFIEL",
+    tituloOriginal: "Infiel",
+    artista: "Marília Mendonça",
+    dica: "Eu não vou deixar barato... Hino da sofrência da Rainha!"
+  },
+  {
+    emojis: "🔥 😈 👄 🎵",
+    resposta: "SENTADONA",
+    tituloOriginal: "Sentadona",
+    artista: "Luísa Sonza & Gabriel do Borel",
+    dica: "Funk pop chiclete que bombou nas pistas!"
+  },
+  {
+    emojis: "🌞 🌻 💛 😊",
+    resposta: "GIRASSOL",
+    tituloOriginal: "Girassol",
+    artista: "Priscilla Alcântara & Whindersson Nunes",
+    dica: "Flor amarela que sempre busca a luz do sol!"
+  },
+  {
+    emojis: "🐺 🌕 💃 🔥",
+    resposta: "LOBO MAU",
+    tituloOriginal: "Lobo Mau",
+    artista: "Roberto Carlos",
+    dica: "Eu sou o lobo mau, lobo mau, lobo mau..."
+  },
+  {
+    emojis: "💍 💔 🍺 😭",
+    resposta: "MEDO BOBO",
+    tituloOriginal: "Medo Bobo",
+    artista: "Maiara & Maraisa",
+    dica: "E na hora que eu te beijei, foi melhor do que eu imaginei..."
+  },
+  {
+    emojis: "🌊 🏄‍♂️ ☀️ 🎸",
+    resposta: "PESCADOR DE ILUSOES",
+    tituloOriginal: "Pescador de Ilusões",
+    artista: "O Rappa",
+    dica: "Valeu a pena, ê ê! Rock nacional clássico!"
+  },
+  {
+    emojis: "🚀 🌌 ⭐ 👨‍🚀",
+    resposta: "ASTRONAUTA DE MARMORE",
+    tituloOriginal: "Astronauta de Mármore",
+    artista: "Nenhum de Nós",
+    dica: "A lua inteira agora é um manto negro..."
   }
 ];
 
@@ -112,7 +239,7 @@ export default {
 
     // 1. Iniciar ou Sortear Nova Música
     if (!palpite || comandoSub === "novo" || comandoSub === "iniciar" || comandoSub === "start") {
-      const item = BANCO_MUSICAS_EMOJI[Math.floor(Math.random() * BANCO_MUSICAS_EMOJI.length)];
+      const item = drawFromDeck(remoteJid, "qualmusica", BANCO_MUSICAS_EMOJI);
 
       partidasMusica.set(remoteJid, {
         ...item,

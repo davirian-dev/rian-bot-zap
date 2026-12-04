@@ -31,6 +31,66 @@ const CONTOS_PRONTOS = [
     titulo: "Jogo de Venda e Gelo",
     texto:
       "Com os olhos vendados, cada toque parecia dez vezes mais forte. Primeiro o cubo de gelo descendo devagar pelo pescoço, depois o calor da boca logo atrás, alternando arrepio e tesão até não aguentar mais pedir pra tirar a venda."
+  },
+  {
+    titulo: "Bastidores da Gravação",
+    texto:
+      "A ideia era só testar a iluminação do quarto antes de começar a gravar. Quando a câmera ligou, o olhar trocado no espelho já tinha passado do ponto profissional: o roteiro foi esquecido no sofá e o que era pra ser um teste de 2 minutos virou a melhor cena da noite."
+  },
+  {
+    titulo: "Piscina Aquecida de Madrugada",
+    texto:
+      "Todos os outros quartos já estavam em silêncio quando entramos na piscina aquecida sob o vapor da madrugada. A água escondia metade dos movimentos, mas os suspiros abafados e a pegada na borda entregavam tudo."
+  },
+  {
+    titulo: "O Desafio da Festa Privê",
+    texto:
+      "Começou como uma brincadeira de verdade ou desafio na roda de drinks. Quando caiu o desafio de um beijo de 30 segundos no canto mais escuro da sala, ninguém parou no segundo 30 — e a conversa continuou no reservado até o amanhecer."
+  },
+  {
+    titulo: "Espelho do Quarto de Frente",
+    texto:
+      "A luz vermelha do abajur refletia exatamente no espelho gigante da parede. Ver cada movimento em tempo real, o contraste das mãos na cintura e o olhar fixo pelo reflexo deixou a noite inteira com cara de filme."
+  },
+  {
+    titulo: "Massagem Que Saiu do Controle",
+    texto:
+      "Era pra ser só uma massagem relaxante depois de uma semana corrida. O óleo quente escorreu pelas costas, a pressão foi descendo devagar e, antes mesmo de terminar os ombros, o clima já tinha virado provocação pura."
+  },
+  {
+    titulo: "Carona Depois do Bar",
+    texto:
+      "O carro parou na garagem fechada, o motor desligou e o silêncio ficou pesado. Bastou um olhar de lado e o banco reclinado pra transformar uma despedida rápida em uma hora inteira de vidros embaçados."
+  },
+  {
+    titulo: "Sexta-Feira Sem Celular",
+    texto:
+      "Combinamos deixar os celulares no modo avião até o dia seguinte. Vinho, playlist lenta e tempo de sobra para explorar sem pressa — quando não existe relógio, cada preliminar vira um evento principal."
+  },
+  {
+    titulo: "O Primeiro Ménage Planejado",
+    texto:
+      "Foram semanas conversando no grupo até alinhar todos os limites e desejos. Na hora H, a leveza e o respeito deixaram tudo natural: risadas no começo, tensão subindo aos poucos e uma sintonia entre os três que superou qualquer expectativa."
+  },
+  {
+    titulo: "Chuveiro com Vidro Embaçado",
+    texto:
+      "A água quente batendo nos ombros, o vapor tomando conta do banheiro e a mão puxando pela cintura contra o azulejo. O beijo molhado misturado com a água correndo fez o banho durar o triplo do normal."
+  },
+  {
+    titulo: "A Mensagem no Meio do Jantar",
+    texto:
+      "Do outro lado da mesa, cara de anjo tomando vinho; por baixo da toalha, o celular vibrando com uma mensagem dizendo exatamente o que ia acontecer assim que a conta chegasse. Foi o jantar mais rápido da nossa vida."
+  },
+  {
+    titulo: "Domingo Preguiçoso de Manhã",
+    texto:
+      "A luz entrando pela fresta da cortina, lençol bagunçado e zero compromisso no dia. Começou com um abraço por trás ainda meio dormindo e terminou em dois rounds demorados antes mesmo do café da manhã."
+  },
+  {
+    titulo: "Troca de Papéis na Suíte",
+    texto:
+      "Naquela noite combinamos inverter completamente quem mandava. Ver quem sempre era mais tímido assumir o controle, ditar o ritmo e dar ordens no ouvido foi a maior surpresa — e o maior tesão — do mês inteiro."
   }
 ];
 

@@ -7,7 +7,18 @@ const ITENS_RASPADINHA = [
   { item: "🥂 1 Taça de Champagne Virtual", peso: 20, bonus: 50 },
   { item: "🎁 100 Fichas de Bônus", peso: 40, bonus: 100 },
   { item: "💣 Raspou e explodiu! Perdeu 50 fichas", peso: 20, bonus: -50 },
-  { item: "💨 Não foi dessa vez! Tente novamente", peso: 35, bonus: 0 }
+  { item: "💨 Não foi dessa vez! Tente novamente", peso: 35, bonus: 0 },
+  { item: "🏆 Vale-Destaque da Semana no Grupo", peso: 10, bonus: 300 },
+  { item: "🌶️ Passe Livre pra Escolher a Próxima Prenda", peso: 18, bonus: 150 },
+  { item: "🍸 Vale-Drink Especial do Club", peso: 22, bonus: 120 },
+  { item: "🎰 Giro Extra Grátis no Cassino", peso: 28, bonus: 80 },
+  { item: "💘 Cupom de Cantada VIP Sem Recusa", peso: 25, bonus: 75 },
+  { item: "⭐ Estrela da Sorte (+250 Pontos)", peso: 16, bonus: 250 },
+  { item: "😈 Carta Coringa: Mande um Desafio no Chat", peso: 18, bonus: 150 },
+  { item: "🪙 Moeda de Ouro (+75 Fichas)", peso: 32, bonus: 75 },
+  { item: "🍀 Trevo de 4 Folhas (Sorte Dobrada Hoje)", peso: 20, bonus: 180 },
+  { item: "🧊 Quase lá! Raspou na trave", peso: 30, bonus: 0 },
+  { item: "💥 Bilhete Surpresa (+350 Fichas)", peso: 12, bonus: 350 }
 ];
 
 export default {
@@ -47,9 +58,9 @@ export default {
       `│ [ 🔒 ] [ 🔒 ] [ 🔒 ] │ ➔ _Raspando..._\n` +
       `└──────────────┘\n\n` +
       `*CARTELA REVELADA:*\n` +
-      `✨ [ ${c1.item.slice(0, 10)}... ]\n` +
-      `✨ [ ${c2.item.slice(0, 10)}... ]\n` +
-      `✨ [ ${c3.item.slice(0, 10)}... ]\n\n` +
+      `✨ [ ${c1.item} ]\n` +
+      `✨ [ ${c2.item} ]\n` +
+      `✨ [ ${c3.item} ]\n\n` +
       `${resultado}`
     );
   }

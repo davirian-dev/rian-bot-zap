@@ -119,7 +119,7 @@ function formatarPalavra(palavra, letrasAcertadas) {
 export default {
   name: "forca",
   description: "Jogo da Forca interativo e responsivo em tempo real",
-  commands: ["forca", "jogodaforca", "hangman", "termo"],
+  commands: ["forca", "jogodaforca", "hangman"],
   usage: `${PREFIX}forca [letra / palavra / novo / cancelar]`,
   /**
    * @param {CommandHandleProps} props

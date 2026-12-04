@@ -1,14 +1,25 @@
 import { PREFIX } from "../../../config.js";
+import { drawFromDeck } from "../../../utils/gameDeck.js";
 
 const DADOS_ACOES = [
   "Beijo suave e molhado",
   "Mordidinha de arrepiar",
-  "Massagem com óleo",
+  "Massagem com óleo quente",
   "Lamber com calma",
   "Tapa estalado",
   "Sussurrar com a respiração quente",
   "Beijo com pegada firme",
-  "Chupão de leve"
+  "Chupão de leve",
+  "Passar um cubo de gelo bem devagar",
+  "Arranhar de leve com as unhas",
+  "Beijar em câmera lenta por 30 segundos",
+  "Fazer carinho com os olhos vendados",
+  "Apertar com força e puxar pra perto",
+  "Soprar devagar depois de molhar a pele",
+  "Fazer trilha de beijos subindo devagar",
+  "Provocar sem usar as mãos",
+  "Beijar mordiscando e puxando de leve",
+  "Massagear com pressão firme e ritmo lento"
 ];
 
 const DADOS_LOCAIS = [
@@ -21,7 +32,15 @@ const DADOS_LOCAIS = [
   "na bunda",
   "na barriga / abdômen",
   "nos seios / peitoral",
-  "nos lábios inferiores"
+  "nos lábios inferiores",
+  "na clavícula",
+  "na lombar / base das costas",
+  "no quadril",
+  "nos ombros",
+  "na lateral da cintura",
+  "atrás do joelho",
+  "no pulso e antebraço",
+  "bem pertinho de onde mais arrepia"
 ];
 
 export default {
@@ -32,11 +51,11 @@ export default {
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ args, sendReply, sendReact, isReply, replyJid, mentions, pushName }) => {
+  handle: async ({ args, remoteJid, sendReply, sendReact, isReply, replyJid, mentions, pushName }) => {
     await sendReact("🎲");
 
-    const acao = DADOS_ACOES[Math.floor(Math.random() * DADOS_ACOES.length)];
-    const local = DADOS_LOCAIS[Math.floor(Math.random() * DADOS_LOCAIS.length)];
+    const acao = drawFromDeck(remoteJid, "dadoerotico-acao", DADOS_ACOES);
+    const local = drawFromDeck(remoteJid, "dadoerotico-local", DADOS_LOCAIS);
 
     let mencoes = [];
     let textoAlvo = "";

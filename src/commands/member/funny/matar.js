@@ -1,7 +1,17 @@
 import path from "node:path";
 import { ASSETS_DIR, PREFIX } from "../../../config.js";
 import { InvalidParameterError } from "../../../errors/index.js";
+import { drawFromDeck } from "../../../utils/gameDeck.js";
 import { onlyNumbers } from "../../../utils/index.js";
+
+const FRASES_MATAR = [
+  (u, t) => `@${u} eliminou @${t} do servidor sem dó nem piedade! 💀🔥`,
+  (u, t) => `@${u} deu game over instantâneo em @${t}! ⚰️🎮`,
+  (u, t) => `@${u} mandou @${t} direto pro lobby! Press F no chat! 🫡💀`,
+  (u, t) => `@${u} acabou com a raça de @${t} em 3 segundos! ⚡💀`,
+  (u, t) => `@${u} não perdoou e riscou @${t} da lista dos vivos! 😈⚰️`,
+  (u, t) => `@${u} deu um golpe fatal em @${t} — alguém chama a ambulância! 🚑😂`
+];
 
 export default {
   name: "matar",
@@ -12,6 +22,7 @@ export default {
    * @param {CommandHandleProps} props
    */
   handle: async ({
+    remoteJid,
     sendGifFromFile,
     sendErrorReply,
     userLid,
@@ -42,9 +53,11 @@ export default {
     const userNumber = onlyNumbers(userLid);
     const targetNumber = onlyNumbers(targetLid);
 
+    const frase = drawFromDeck(remoteJid, "funny-matar", FRASES_MATAR);
+
     await sendGifFromFile(
       path.resolve(ASSETS_DIR, "images", "funny", "yumeko-mirai-nikki.mp4"),
-      `@${userNumber} matou brutalmente @${targetNumber}!`,
+      frase(userNumber, targetNumber),
       [userLid, targetLid]
     );
   },

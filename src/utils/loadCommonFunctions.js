@@ -41,6 +41,24 @@ export function loadCommonFunctions({ socket, webMessage }) {
   const isVideo = baileysIs(webMessage, "video");
   const isSticker = baileysIs(webMessage, "sticker");
 
+  const msgContent =
+    webMessage?.message?.ephemeralMessage?.message ||
+    webMessage?.message?.viewOnceMessage?.message ||
+    webMessage?.message?.viewOnceMessageV2?.message ||
+    webMessage?.message ||
+    {};
+
+  const mentions =
+    msgContent?.extendedTextMessage?.contextInfo?.mentionedJid ||
+    msgContent?.imageMessage?.contextInfo?.mentionedJid ||
+    msgContent?.videoMessage?.contextInfo?.mentionedJid ||
+    msgContent?.documentMessage?.contextInfo?.mentionedJid ||
+    [];
+
+  const pushName = webMessage?.pushName || "";
+  const replyJid = replyLid;
+  const userJid = userLid;
+
   const withRetry = async (fn, maxRetries = 3, delayMs = 1000) => {
     let lastError;
 
@@ -807,10 +825,14 @@ export function loadCommonFunctions({ socket, webMessage }) {
     isSticker,
     isVideo,
     prefix,
+    pushName,
     remoteJid,
+    replyJid,
     replyLid,
     socket,
+    userJid,
     userLid,
+    mentions,
     replyText,
     webMessage,
     deleteMessage,

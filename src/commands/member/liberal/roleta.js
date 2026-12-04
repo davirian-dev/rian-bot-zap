@@ -103,7 +103,22 @@ const PRENDAS = [
   "Escolher 1 fetiche que você ainda quer riscar da sua lista este ano.",
   "Propor uma ideia de collab para algum criador(a) ou casal do grupo!",
   "Confessar qual é o seu maior ponto fraco quando o clima esquenta.",
-  "Marcar alguém do grupo para girar a roleta logo depois de você!"
+  "Marcar alguém do grupo para girar a roleta logo depois de você!",
+  "Mandar 3 emojis que resumem exatamente como foi sua última noite quente.",
+  "Revelar qual parte do corpo você mais gosta que toquem nas preliminares.",
+  "Dar uma nota de 0 a 10 para o seu nível de safadeza hoje e justificar.",
+  "Contar o lugar mais inusitado onde já ficou ou tem vontade de ficar com alguém.",
+  "Escolher duas pessoas do grupo para responderem um !eununca agora.",
+  "Mandar um áudio sussurrando 'boa noite' no modo mais sedutor que conseguir.",
+  "Revelar qual música não pode faltar na sua playlist de quarto.",
+  "Confessar se prefere dominar, obedecer ou revezar — e explicar por quê.",
+  "Contar qual foi a melhor química que você já sentiu com alguém.",
+  "Descrever em uma frase o encontro perfeito de sexta à noite.",
+  "Escolher entre luz acesa, meia-luz ou escuro total e defender sua escolha.",
+  "Revelar qual peça de roupa ou lingerie te deixa imediatamente no clima.",
+  "Mandar uma cantada pesada (mas bem-humorada) direcionada a alguém do chat.",
+  "Contar uma coisa que te faz perder o tesão na hora — sem filtro!",
+  "Puxar uma votação rápida no grupo usando !faria ou !voceprefere."
 ];
 
 const CABECALHOS = [

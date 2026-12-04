@@ -71,6 +71,8 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}dadoerotico (Rola dado erótico com ações ousadas)
 ▢ • ${prefix}fetiche (Descobre um fetiche aleatório ou secreto)
 ▢ • ${prefix}roleta-fetiches (Roleta de fetiches liberais)
+▢ • ${prefix}batebola [@membro] (5 perguntas rápidas de fetiches X ou Y)
+▢ • ${prefix}matchcollab (Sorteia dupla + enquete de parceria/collab)
 ▢ • ${prefix}forcahot (Jogo da forca com palavras quentes)
 ▢ • ${prefix}garrafahot (Gira a garrafa para desafio íntimo)
 ▢ • ${prefix}fariaounaofaria (Enquete interativa de limites)
@@ -115,6 +117,13 @@ export function menuMessage(groupJid) {
 ▢ 👉 *Dica:* Digite *${prefix}jogos* para ver o guia completo!
 ▢
 ▢ • ${prefix}forca (Jogo da Forca interativo em tempo real)
+▢ • ${prefix}termo [hot] (Adivinhe a palavra de 5 letras com 🟩🟨⬛)
+▢ • ${prefix}stop [hot] (Stop / Adedonha com letra e 6 categorias no chat)
+▢ • ${prefix}salas (Jogos por link: Gartic Phone, StopotS e Termo)
+▢ • ${prefix}quemtem [hot] (Enquete: Quem tem mais chances de...)
+▢ • ${prefix}2v1m frase1, frase2, frase3 (Enquete de 2 Verdades e 1 Mentira)
+▢ • ${prefix}historia [hot | frase | fim] (História coletiva no grupo)
+▢ • ${prefix}qualfilme (Adivinhe o filme ou série pelos emojis)
 ▢ • ${prefix}velha (Jogo da Velha contra bot ou @membro)
 ▢ • ${prefix}adivinhe (Adivinhe o número de 1 a 100)
 ▢ • ${prefix}quiz (Desafio de conhecimentos gerais A, B, C, D)
@@ -144,6 +153,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}sortudo (Sorteia um membro aleatório no grupo)
 ▢ • ${prefix}voceprefere (Dilemas polêmicos de Você Prefere)
 ▢ • ${prefix}dado / ${prefix}beijar / ${prefix}abracar / ${prefix}tapa
+▢ • ${prefix}socar / ${prefix}lutar / ${prefix}matar / ${prefix}jantar
 ▢
 ╰━━─「🎡」─━━
 
@@ -202,8 +212,8 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}dolar (Cotação em tempo real de Dólar, Euro e Bitcoin)
 ▢ • ${prefix}letra [música] (Busca letra completa de qualquer música)
 ▢ • ${prefix}sticker (Cria figurinha de foto/vídeo)
-▢ • ${prefix}to-image (Converte figurinha de volta para foto)
-▢ • ${prefix}to-gif (Converte figurinha animada em GIF)
+▢ • ${prefix}toimage (Converte figurinha de volta para foto)
+▢ • ${prefix}togif (Converte figurinha animada em GIF)
 ▢ • ${prefix}to-mp3 (Extrai áudio de qualquer vídeo)
 ▢ • ${prefix}removebg (Remove fundo de imagem)
 ▢ • ${prefix}attp / ${prefix}ttp (Figurinhas animadas de texto)
@@ -213,10 +223,12 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}setperfil (Cadastra sua ficha fixa de criador/pronomes)
 ▢ • ${prefix}buscar [cidade/nicho] (Encontra criadores cadastrados)
 ▢ • ${prefix}collab [texto] (Destaca chamada para gravação ou RT/SFS)
+▢ • ${prefix}vitrine [teaser] (Vitrine Relâmpago de criadores com reações)
 ▢ • ${prefix}festa [texto] (Divulga festas e rolês liberais com lista de presença)
 ▢ • ${prefix}encontro [texto] (Card de apresentação para casais e solteiras)
 ▢ • ${prefix}contoerotico [texto/anonimo] (Publica ou sorteia contos eróticos +18)
 ▢ • ${prefix}rankativos (Top 10 membros mais ativos da semana)
+▢ • ${prefix}info [comando] (Explica uso e detalhes de qualquer comando)
 ▢ • ${prefix}ping (Verifica latência e tempo de resposta)
 ▢
 ╰━━─「🚀」─━━

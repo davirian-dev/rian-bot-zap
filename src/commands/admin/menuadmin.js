@@ -38,6 +38,10 @@ export function menuAdminMessage(groupJid) {
 ▢ • ${p}anti-document (1/0) ➔ Bloqueia arquivos e documentos
 ▢ • ${p}anti-payment (1/0) ➔ Bloqueia pedidos de Pix e golpes
 ▢ • ${p}anti-status-grupo (1/0) ➔ Bloqueia avisos de status
+▢ • ${p}anti-event (1/0) ➔ Bloqueia envio de eventos no grupo
+▢ • ${p}anti-product (1/0) ➔ Bloqueia anúncios de catálogo/produtos
+▢ • ${p}anti-lottie-sticker (1/0) ➔ Bloqueia figurinhas animadas Lottie
+▢ • ${p}block-wpp (1/0) ➔ Bloqueia links de canais/grupos oficiais do WhatsApp
 ▢ • ${p}ativar-tudo ➔ Ativa todos os escudos de segurança de uma vez
 ▢
 ╰━━─「🔒」─━━
@@ -46,12 +50,18 @@ export function menuAdminMessage(groupJid) {
 ▢
 ▢ • ${p}fechar / ${p}abrir ➔ Fecha ou abre o grupo para apenas admins
 ▢ • ${p}ban [@membro] ➔ Remove o membro infrator do grupo
-▢ • ${p}warn / ${p}unwarn ➔ Aplica ou remove advertência do membro
+▢ • ${p}warn / ${p}unwarn / ${p}warn-reactivate ➔ Aplica, remove ou reativa advertência
 ▢ • ${p}mute / ${p}unmute ➔ Silencia ou desmuta membro no bot
 ▢ • ${p}promover / ${p}rebaixar ➔ Altera cargo de administrador
+▢ • ${p}delete (apagar) ➔ Apaga a mensagem marcada pelo admin
 ▢ • ${p}limpar-chat ➔ Limpa mensagens recentes do chat
-▢ • ${p}hidetag [texto] ➔ Marca todos os membros do grupo de forma limpa
-▢ • ${p}welcome (1/0) ➔ Liga/Desliga a mensagem de boas-vindas oficial
+▢ • ${p}hide-tag [texto] ➔ Marca todos os membros do grupo de forma limpa
+▢ • ${p}set-name [nome] / ${p}set-desc [bio] ➔ Altera nome ou descrição do grupo
+▢ • ${p}aplicar-tema [tema] ➔ Aplica nome, bio e regras prontas no grupo
+▢ • ${p}welcome (1/0) / ${p}exit (1/0) ➔ Liga/Desliga boas-vindas e despedida
+▢ • ${p}auto-sticker (1/0) ➔ Converte fotos/vídeos do grupo em figurinha
+▢ • ${p}afk [motivo] ➔ Ativa aviso automático de ausência do admin
+▢ • ${p}saldo ➔ Consulta saldo/créditos da API do bot
 ▢ • ${p}only-admin (1/0) ➔ Restringe uso de comandos apenas a admins
 ▢
 ╰━━─「⚡」─━━

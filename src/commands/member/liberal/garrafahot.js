@@ -1,22 +1,51 @@
 import { PREFIX } from "../../../config.js";
 import { lerContatosGrupos } from "../../../services/groupMembersSaver.js";
+import { drawFromDeck, pickVariant } from "../../../utils/gameDeck.js";
 import { errorLog } from "../../../utils/logger.js";
 
 const ACOES = [
-  "Dar um beijo molhado no pescoço de",
-  "Dar um tapa estalado e carinhoso na bunda de",
-  "Morder de leve o lábio de",
-  "Sussurrar no ouvido uma sacanagem proibida para",
-  "Fazer uma massagem sensual nas costas e ombros de",
-  "Tirar uma peça de roupa na frente de",
-  "Dançar coladinho(a) e com muito fogo com",
-  "Tomar um gole de drink diretamente no corpo de",
-  "Amarrar as mãos e provocar com beijos pelo corpo de",
-  "Vendar os olhos e deixar sentir o perfume bem de perto de",
-  "Propor um beijo triplo e sem pressa com",
-  "Puxar pelo cabelo com pegada firme e dar um beijo de tirar o fôlego em",
-  "Fazer uma pergunta íntima sem filtro que precisa ser respondida por",
-  "Dar um selinho demorado e provocante em"
+  "dar um beijo molhado no pescoço de",
+  "dar um tapa estalado e carinhoso na bunda de",
+  "morder de leve o lábio de",
+  "sussurrar no ouvido uma sacanagem proibida para",
+  "fazer uma massagem sensual nas costas e ombros de",
+  "tirar uma peça de roupa na frente de",
+  "dançar coladinho(a) e com muito fogo com",
+  "tomar um gole de drink diretamente no corpo de",
+  "amarrar as mãos e provocar com beijos pelo corpo de",
+  "vendar os olhos e deixar sentir o perfume bem de perto de",
+  "propor um beijo triplo e sem pressa com",
+  "puxar pelo cabelo com pegada firme e dar um beijo de tirar o fôlego em",
+  "fazer uma pergunta íntima sem filtro que precisa ser respondida por",
+  "dar um selinho demorado e provocante em",
+  "fazer uma trilha de beijos do ombro até a orelha de",
+  "passar um cubo de gelo bem devagar pelo pescoço de",
+  "encostar na parede e dar um beijo de cinema em",
+  "sentar no colo e provocar por 30 segundos sem deixar tocar",
+  "dar uma mordidinha de arrepiar na nuca de",
+  "mandar um áudio bem baixinho e provocante no PV de",
+  "escolher uma fantasia ou fetiche para realizar com",
+  "dar um abraço por trás com mão boba em",
+  "fazer carinho lento na coxa por baixo da mesa de",
+  "trocar um olhar fixo de 20 segundos sem rir com",
+  "beijar a clavícula bem devagar de",
+  "confessar o que faria num quarto fechado com",
+  "dar um chupão discreto (onde ninguém veja) em",
+  "preparar um drink especial e dar na boca de",
+  "guiar as mãos vendadas pelo próprio corpo junto com",
+  "combinar uma rodada de verdade ou desafio particular com"
+];
+
+const CABECALHOS_GARRAFA = [
+  "🍾 *A GARRAFA HOT DO MEIO LIBERAL GIROU...* 🔥🔞",
+  "🌀 *GIRO DA GARRAFA +18 — CLUB CASALZAUM!* 😈",
+  "🥂 *GARRAFA NA MESA! CLIMA SUBIU!* 🔥"
+];
+
+const FECHAMENTOS_GARRAFA = [
+  "_Têm coragem de cumprir essa no próximo encontro ou no privado?_ 😏🥂",
+  "_E aí, aceita o desafio ou vai arreglar na frente do grupo?_ 👀🔥",
+  "_Quero ver quem segura esse clima agora!_ 😈🍾"
 ];
 
 export default {
@@ -87,7 +116,7 @@ export default {
       alvoId = typeof sorteado === "string" ? sorteado : sorteado.id;
     }
 
-    const acao = ACOES[Math.floor(Math.random() * ACOES.length)];
+    const acao = drawFromDeck(remoteJid, "garrafahot", ACOES);
 
     const mencoes = [];
     let textoAutor = "Você";
@@ -104,13 +133,13 @@ export default {
     }
 
     return sendReply(
-      `🍾 *A GARRAFA HOT DO MEIO LIBERAL GIROU...* 🔥🔞\n\n` +
+      `${pickVariant(CABECALHOS_GARRAFA)}\n\n` +
       `🌀 _A garrafa girou rápido, foi desacelerando... e parou!_\n\n` +
       `👤 *Quem girou:* ${textoAutor}\n` +
       `🎯 *A ponta da garrafa apontou para:* ${textoAlvo}\n\n` +
       `😈 *Ação Obrigatória do Casalzaum:*\n` +
       `👉 *${textoAutor}* deve *${acao}* *${textoAlvo}*! 🔥\n\n` +
-      `_Têm coragem de cumprir essa no próximo encontro ou no privado?_ 😏🥂`,
+      `${pickVariant(FECHAMENTOS_GARRAFA)}`,
       mencoes
     );
   },

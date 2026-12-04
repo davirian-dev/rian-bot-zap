@@ -29,6 +29,9 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}confissao [texto] ➔ Envia confissão/conto anônimo ou sorteia uma da rodada
 ▢ • ${p}correio @usuario [msg] ➔ Correio Elegante Anônimo (no grupo ou PV)
 ▢ • ${p}gravapegapassa ➔ Sorteia 3 membros: quem grava collab, pega no off ou passa?
+▢ • ${p}batebola [@membro] ➔ Bate-Bola de Fetiches: 5 perguntas rápidas X ou Y
+▢ • ${p}matchcollab [@u1 @u2] ➔ Match de Collabs com tema sugerido + enquete
+▢ • ${p}vitrine [teaser] ➔ Vitrine Relâmpago de criadores para networking e reações
 ▢ • ${p}roleta ➔ Roleta do Casalzaum com prendas provocativas
 ▢ • ${p}drink ➔ Carta de receitas de drinks e coquetéis afrodisíacos
 ▢ • ${p}ngl ➔ Caixa de confissões anônimas no grupo
@@ -38,6 +41,13 @@ export function menuJogosMessage(groupJid) {
 ╭━━⪩ 🕹️ JOGOS EM GRUPO ⪨━━
 ▢
 ▢ • ${p}forca [letra/palavra] ➔ Jogo da Forca com boneco ASCII em tempo real!
+▢ • ${p}termo [palavra | hot] ➔ Termo nativo de 5 letras com quadradinhos 🟩🟨⬛!
+▢ • ${p}stop [hot] ➔ Stop / Adedonha no chat (modo clássico ou +18)
+▢ • ${p}salas [gartic/stopots] ➔ Jogos por link no navegador (Gartic Phone, StopotS e Termo)
+▢ • ${p}quemtem [hot] ➔ Enquete automática: Quem tem mais chances de...
+▢ • ${p}2v1m f1, f2, f3 ➔ Cria enquete de 2 Verdades e 1 Mentira no grupo
+▢ • ${p}historia [hot | frase | fim] ➔ História coletiva montada pelos membros
+▢ • ${p}qualfilme [nome] ➔ Adivinhe o filme ou série pelos emojis! 🎬🍿
 ▢ • ${p}qualmusica [nome da música] ➔ Qual é a Música com Emojis! 🎧✨
 ▢ • ${p}velha [1-9] ➔ Jogo da Velha contra o bot ou desafie alguém (@membro)
 ▢ • ${p}bola8 [pergunta] ➔ Oráculo da Bola 8 Mágica responde tudo
@@ -69,6 +79,8 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}signo [seu signo] ➔ Horóscopo do dia, sorte e conselho astral
 ▢ • ${p}piada ➔ Conta uma piada para animar o grupo
 ▢ • ${p}abracar / ${p}beijar / ${p}tapa ➔ Ações de interação direta
+▢ • ${p}beijar-hot / ${p}morder [@membro] ➔ Ações picantes com figurinha
+▢ • ${p}socar / ${p}lutar / ${p}matar / ${p}jantar ➔ Interações divertidas com figurinha/GIF
 ▢
 ╰━━─「🌶️」─━━
 
