@@ -15,7 +15,7 @@ const ITENS_SORTUDO = [
 export default {
   name: "sortudo",
   description: "Sorteia um membro aleatório do grupo para uma premiação ou destaque",
-  commands: ["sortudo", "sorteio", "escolhido", "sorte"],
+  commands: ["sortudo", "escolhido", "sorte"],
   usage: `${PREFIX}sortudo`,
   /**
    * @param {CommandHandleProps} props

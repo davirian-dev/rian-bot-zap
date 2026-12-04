@@ -1,4 +1,5 @@
 import { PREFIX } from "../../../config.js";
+import { addQuizPoint } from "../../../services/quizRanking.js";
 import { drawFromDeck } from "../../../utils/gameDeck.js";
 
 const QUIZZES = [
@@ -151,6 +152,41 @@ const QUIZZES = [
     opcoes: ["A) Cerveja", "B) Vinho", "C) Saquê", "D) Rum"],
     correta: "B",
     explicacao: "O vinho é produzido pela fermentação do suco de uva."
+  },
+  {
+    pergunta: "Em que mês é celebrado mundialmente o Mês do Orgulho LGBTQIA+?",
+    opcoes: ["A) Maio", "B) Junho", "C) Agosto", "D) Outubro"],
+    correta: "B",
+    explicacao: "Junho celebra o Orgulho LGBTQIA+ em memória à Revolta de Stonewall (1969)."
+  },
+  {
+    pergunta: "Na cultura pop, quem é a artista brasileira que levou o funk ao palco principal do Coachella?",
+    opcoes: ["A) Ivete Sangalo", "B) Anitta", "C) Ludmilla", "D) Pabllo Vittar"],
+    correta: "B",
+    explicacao: "Anitta se apresentou no palco principal do Coachella em 2022 (e Pabllo Vittar também brilhou no festival!)."
+  },
+  {
+    pergunta: "O que significa a sigla 'SFS' no networking de criadores de conteúdo?",
+    opcoes: ["A) Só Fotos Semanais", "B) Share For Share (troca de divulgação)", "C) Sistema Fechado de Seguidores", "D) Sorteio Final de Semana"],
+    correta: "B",
+    explicacao: "SFS ('Share for Share') é a troca mútua de divulgação entre perfis de criadores."
+  },
+  {
+    pergunta: "Na comunidade LGBTQIA+, o que significa o termo 'Não-binário'?",
+    opcoes: [
+      "A) Pessoa que não usa redes sociais",
+      "B) Identidade de gênero que não se limita exclusivamente ao masculino ou feminino",
+      "C) Alguém que só faz collabs solo",
+      "D) Quem não gosta de festas"
+    ],
+    correta: "B",
+    explicacao: "Pessoas não-binárias vivenciam o gênero fora do padrão estritamente binário homem/mulher."
+  },
+  {
+    pergunta: "Qual série famosa popularizou a cultura ballroom e o voguing mundialmente?",
+    opcoes: ["A) Pose", "B) Friends", "C) Breaking Bad", "D) Dark"],
+    correta: "A",
+    explicacao: "Pose (FX) celebrou a cultura ballroom de Nova York nos anos 80/90 com elenco majoritariamente trans."
   }
 ];
 
@@ -165,7 +201,7 @@ export default {
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ args, sendReply, sendReact, remoteJid, pushName }) => {
+  handle: async ({ args, sendReply, sendReact, remoteJid, userLid, pushName }) => {
     const resposta = args[0]?.toUpperCase()?.trim();
 
     // Se estiver respondendo
@@ -178,10 +214,12 @@ export default {
       quizzesAtivos.delete(remoteJid);
 
       if (resposta === quizAtual.correta) {
+        const pts = addQuizPoint(remoteJid, userLid, pushName);
         await sendReact("🏆");
         return sendReply(
           `🎉 *RESPOSTA CORRETA, ${pushName || "Membro"}!* 👏🧠\n\n` +
           `A alternativa correta é mesmo a letra *(${quizAtual.correta})*.\n` +
+          `🏅 *Seus pontos na semana:* ${pts} (veja *${PREFIX}rankquiz*)\n` +
           `📚 *Curiosidade:* ${quizAtual.explicacao}\n\n` +
           `Para o próximo desafio: *${PREFIX}quiz*`
         );

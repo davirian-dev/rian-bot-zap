@@ -3,7 +3,7 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "ngl",
   description: "Link para envio de confissões e perguntas anônimas para o Casalzaum",
-  commands: ["ngl", "anonimo", "confissao", "perguntaanonima", "segredo"],
+  commands: ["ngl", "anonimo", "perguntaanonima", "segredo"],
   usage: `${PREFIX}ngl`,
 
   handle: async ({ sendReply, sendReact }) => {

@@ -1,4 +1,5 @@
 import { PREFIX } from "../../../config.js";
+import { addQuizPoint } from "../../../services/quizRanking.js";
 import { drawFromDeck } from "../../../utils/gameDeck.js";
 
 const QUIZZES_LIBERAIS = [
@@ -234,7 +235,7 @@ export default {
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ args, sendReply, sendReact, remoteJid, pushName }) => {
+  handle: async ({ args, sendReply, sendReact, remoteJid, userLid, pushName }) => {
     const resposta = args[0]?.toUpperCase()?.trim();
 
     if (resposta && ["A", "B", "C", "D"].includes(resposta)) {
@@ -248,10 +249,12 @@ export default {
       quizzesLiberaisAtivos.delete(remoteJid);
 
       if (resposta === quizAtual.correta) {
+        const pts = addQuizPoint(remoteJid, userLid, pushName);
         await sendReact("🔥");
         return sendReply(
           `🔥 *MANDOU BEM, ${pushName || "Membro"}!* 😈👏\n\n` +
           `Alternativa correta: *(${quizAtual.correta})*\n` +
+          `🏅 *Seus pontos na semana:* ${pts} (veja *${PREFIX}rankquiz*)\n` +
           `📌 *Regra do meio:* ${quizAtual.explicacao}\n\n` +
           `Próxima pergunta: *${PREFIX}quizliberal*`
         );

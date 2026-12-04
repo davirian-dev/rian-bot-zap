@@ -37,7 +37,24 @@ const BANCO_PALAVRAS = [
   { palavra: "FANTASIA", dica: "Desejo oculto que desperta a imaginação" },
   { palavra: "NETWORKING", dica: "Conexões profissionais, collabs e parcerias" },
   { palavra: "CONEXAO", dica: "Sintonia física ou mental entre pessoas" },
-  { palavra: "SEDUCAO", dica: "A arte do charme e do encanto" }
+  { palavra: "SEDUCAO", dica: "A arte do charme e do encanto" },
+
+  // Comunidade LGBTQIA+, Criadores & Produção de Conteúdo
+  { palavra: "COLLAB", dica: "Gravação ou parceria conjunta entre criadores" },
+  { palavra: "PRIVACY", dica: "Plataforma brasileira famosa de conteúdo por assinatura" },
+  { palavra: "ONLYFANS", dica: "Plataforma global de criadores de conteúdo adulto" },
+  { palavra: "RINGLIGHT", dica: "Luz circular essencial pra gravar com boa iluminação" },
+  { palavra: "ENGAJAMENTO", dica: "Interação do público com likes, comentários e compartilhamentos" },
+  { palavra: "UNICORNIO", dica: "No meio liberal, mulher bi que curte sair com casais" },
+  { palavra: "CONSENTIMENTO", dica: "Regra de ouro: só vale se todo mundo concordar" },
+  { palavra: "SIGILO", dica: "O que acontece no Club fica no Club" },
+  { palavra: "PRONOMES", dica: "Ele/dele, ela/dela, elu/delu — respeito à identidade" },
+  { palavra: "BASTIDORES", dica: "Making of real que os assinantes adoram ver" },
+  { palavra: "CLOSEFRIENDS", dica: "Lista fechada de stories exclusivos para assinantes" },
+  { palavra: "PREVIA", dica: "Amostra censurada usada para atrair novos assinantes" },
+  { palavra: "AFTERCARE", dica: "Cuidado e conversa carinhosa depois de uma cena ou rolê" },
+  { palavra: "BALLROOM", dica: "Cultura histórica LGBTQIA+ de dança, desfiles e voguing" },
+  { palavra: "KAMACLUB", dica: "App PWA oficial +18 do Casalzaum" }
 ];
 
 const FORCA_DESENHOS = [
@@ -102,7 +119,7 @@ function formatarPalavra(palavra, letrasAcertadas) {
 export default {
   name: "forca",
   description: "Jogo da Forca interativo e responsivo em tempo real",
-  commands: ["forca", "jogodaforca", "hangman"],
+  commands: ["forca", "jogodaforca", "hangman", "termo"],
   usage: `${PREFIX}forca [letra / palavra / novo / cancelar]`,
   /**
    * @param {CommandHandleProps} props

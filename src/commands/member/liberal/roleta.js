@@ -1,61 +1,151 @@
 import { PREFIX } from "../../../config.js";
 import { drawFromDeck, pickVariant } from "../../../utils/gameDeck.js";
 
+const TEMAS_CONTEUDO = [
+  {
+    tema: "POV (Ponto de Vista) — Encontro Secreto no Motel",
+    nicho: "Solo ou Casal",
+    ideia: "Grave em 1ª pessoa chegando no quarto, luz baixa, sussurros no ouvido e clima de sigilo."
+  },
+  {
+    tema: "Fetiche de Venda nos Olhos (Sensory Play)",
+    nicho: "Casal / BDSM Leve",
+    ideia: "Um(a) vendado(a) adivinhando toques, gelo, óleo quente ou beijos — ótimo pra prévia censurada no X/WhatsApp."
+  },
+  {
+    tema: "Troca de Papéis (Dominação & Submissão)",
+    nicho: "Casal / LGBTQIA+",
+    ideia: "Quem costuma ser submisso(a) assume 100% o controle da cena com ordens diretas e coleira/algema."
+  },
+  {
+    tema: "Bastidores Sem Filtro (Making Of + Erros de Gravação)",
+    nicho: "Criadores +18",
+    ideia: "Mostre a preparação, escolha da lingerie/look e os bastidores reais antes de apertar o REC — gera muita conexão!"
+  },
+  {
+    tema: "Banho Quente / Chuveiro com Vapor",
+    nicho: "Solo ou Casal",
+    ideia: "Água quente, espuma, vidro embaçado e silhueta sensual — rende prévias perfeitas que não tomam ban."
+  },
+  {
+    tema: "Massagem Tântrica com Óleo Corporal",
+    nicho: "Casal / Collab",
+    ideia: "Começa relaxante com óleo brilhando na pele e evolui lentamente para preliminares pesadas."
+  },
+  {
+    tema: "Lingerie / Fantasia Temática (Couro, Renda ou Uniforme)",
+    nicho: "Fetiche / Visual",
+    ideia: "Faça uma enquete no grupo/VIP deixando os fãs escolherem a cor ou fantasia da próxima gravação."
+  },
+  {
+    tema: "ASMR +18 / Áudio Erótico no Ouvido",
+    nicho: "Áudio / Solo",
+    ideia: "Apenas respiração, gemidos baixinhos e narração de uma fantasia — ideal para vender como mimo avulso."
+  },
+  {
+    tema: "Voyeurismo & Exibicionismo Seguro (Varanda / Espelho)",
+    nicho: "Liberal / Casal",
+    ideia: "Gravação em frente ao espelho grande ou na varanda à noite com iluminação neon."
+  },
+  {
+    tema: "Brinquedos Eróticos & Controle Remoto",
+    nicho: "Solo ou Casal",
+    ideia: "Testar um brinquedo novo ao vivo ou deixar o(a) parceiro(a) controlar a intensidade enquanto conversa."
+  },
+  {
+    tema: "Podolatria / Fetiche por Pés & Mãos",
+    nicho: "Fetiche Específico (Alto Ticket)",
+    ideia: "Close bem iluminado com óleo ou salto alto — nicho extremamente fiel e disposto a pagar por personalizados."
+  },
+  {
+    tema: "Collab / Ménage & Química Real",
+    nicho: "Networking / Criadores",
+    ideia: "Comece com um bate-papo descontraído (tipo entrevista picante) antes da cena principal para aumentar a retenção."
+  },
+  {
+    tema: "Noite do Cuckold / Hotwife (Fetiche Consensual)",
+    nicho: "Meio Liberal",
+    ideia: "Storytelling provocante com provocações faladas para a câmera e jogo de ciúme consensual."
+  },
+  {
+    tema: "Desafio da Roleta de Posições",
+    nicho: "Casal / Interativo",
+    ideia: "Sorteie 3 posições diferentes durante a gravação e cumpra cada uma por alguns minutos."
+  },
+  {
+    tema: "Acordando no Clima (Morning Sex / Luz Natural)",
+    nicho: "Caseiro / Realista",
+    ideia: "Estética 100% caseira, luz da manhã entrando pela janela, sem produção exagerada — um dos formatos que mais converte!"
+  },
+  {
+    tema: "Dirty Talk Pesado em Português",
+    nicho: "Fetiche Auditivo",
+    ideia: "Foco total no áudio limpo com provocações, ordens e elogios explícitos durante o ato."
+  },
+  {
+    tema: "Fetiche por Uniformes / Profissões",
+    nicho: "Roleplay",
+    ideia: "Roteiro rápido de 1 minuto introduzindo o personagem antes de partir para a cena."
+  },
+  {
+    tema: "Sexo no Carro / Garagem Privada",
+    nicho: "Adrenalina / Caseiro",
+    ideia: "Clima de 'quase fomos pegos', câmera fixa no painel e muita pegada no banco de trás."
+  }
+];
+
 const PRENDAS = [
-  "Mandar um elogio sincero e provocativo para um administrador do grupo.",
-  "Mandar um áudio de 3 segundos falando uma frase sedutora no microfone.",
+  "Mandar um elogio sincero e provocativo para alguém do grupo.",
+  "Mandar um áudio de 5 segundos contando uma fantasia ou falando uma frase sedutora.",
+  "Postar uma prévia censurada (ou foto 1x dentro das regras) no grupo agora!",
   "Contar qual a sua posição favorita na cama e por quê.",
-  "Fazer um Pix de R$ 10 para o Casalzaum com /pix10 e receber um vídeo na hora!",
-  "Mandar uma foto do seu copo, cerveja ou drink favorito agora.",
   "Fazer uma pergunta íntima para qualquer membro do grupo responder.",
-  "Você teve sorte! Ganhou o direito de desafiar qualquer pessoa do grupo.",
-  "Confessar qual é o seu maior ponto fraco quando o clima esquenta.",
-  "Mandar uma cantada criativa pra última pessoa que falou no chat.",
   "Escolher 1 fetiche que você ainda quer riscar da sua lista este ano.",
-  "Mandar 3 emojis que resumam sua vida amorosa atual.",
-  "Dizer qual cidade ou lugar você sonha em curtir uma festa liberal.",
-  "Dar nota de 0 a 10 para a animação do grupo hoje.",
-  "Escolher alguém para pagar um drink simbólico no próximo encontro em Salvador.",
-  "Contar em 1 frase o que te faz perder o interesse na hora.",
-  "Mandar a música que não pode faltar na sua playlist de esquenta.",
-  "Confessar se você é mais de provocar no chat ou surpreender pessoalmente.",
-  "Escapar da prenda! Mas só se você puxar um /eununca ou /faria agora.",
-  "Revelar qual foi a melhor noite liberal ou encontro que já teve.",
+  "Propor uma ideia de collab para algum criador(a) ou casal do grupo!",
+  "Confessar qual é o seu maior ponto fraco quando o clima esquenta.",
   "Marcar alguém do grupo para girar a roleta logo depois de você!"
 ];
 
 const CABECALHOS = [
-  "🎰 *ROLETA DO CASALZAUM GIROU!* 🔞",
-  "🎡 *PAROU EM VOCÊ! ROLETA HOT* 🔥",
-  "🚨 *GIRO DA SORTE (OU DO CAOS)!* 😈",
-  "🎰 *ROLETA LIBERAL ATIVADA!* 🥂"
-];
-
-const FECHAMENTOS = [
-  "*Tem 2 minutos para cumprir aqui no grupo ou vai pagar prenda em dobro!* 😈🔥",
-  "*Caiu na roleta, tem que cumprir! O grupo tá de olho.* 👀🥂",
-  "*Sem chororô! Manda ver agora no chat!* 🔥",
-  "*Quero ver coragem pra cumprir essa na hora!* 😈✨"
+  "🎰 *ROLETA DE TEMAS, FETICHES & CONTEÚDO* 🔥",
+  "🎡 *ROLETA CRIATIVA +18 — CLUB CASALZAUM* 🎬",
+  "😈 *GIRO DA INSPIRAÇÃO & PUTARIA!* 🎰"
 ];
 
 export default {
   name: "roleta",
-  description: "Gira a roleta do Casalzaum com prendas e dinâmicas",
+  description:
+    "Sorteia um tema, fetiche ou ideia de conteúdo +18 (ou use !roleta prenda para prenda no chat)",
   commands: ["roleta", "girar", "sorteiohot"],
-  usage: `${PREFIX}roleta`,
+  usage: `${PREFIX}roleta [tema | prenda]`,
 
-  handle: async ({ remoteJid, sendReply, sendReact, userLid }) => {
+  handle: async ({ args, remoteJid, sendReply, sendReact, userLid }) => {
     await sendReact("🎰");
 
     const userNum = userLid ? userLid.split("@")[0] : "membro";
-    const prenda = drawFromDeck(remoteJid, "roleta", PRENDAS);
+    const mode = (args[0] || "").toLowerCase().trim();
+
+    if (mode === "prenda" || mode === "desafio") {
+      const prenda = drawFromDeck(remoteJid, "roleta-prenda", PRENDAS);
+      return await sendReply(
+        `🎰 *ROLETA DE PRENDAS GIROU!* 😈\n\n` +
+        `Parou em você, @${userNum}!\n\n` +
+        `🎯 *Sua prenda:*\n👉 _"${prenda}"_\n\n` +
+        `_Use *${PREFIX}roleta* para sortear temas/ideias de conteúdo!_`,
+        userLid ? [userLid] : []
+      );
+    }
+
+    const sorteado = drawFromDeck(remoteJid, "roleta-tema", TEMAS_CONTEUDO);
 
     const msg =
       `${pickVariant(CABECALHOS)}\n\n` +
-      `A roleta parou em você, @${userNum}!\n\n` +
-      `🎯 *Sua prenda/missão é:*\n` +
-      `👉 _"${prenda}"_\n\n` +
-      `${pickVariant(FECHAMENTOS)}`;
+      `👤 *Sorteado para:* @${userNum}\n\n` +
+      `🔥 *Tema / Fetiche:* ${sorteado.tema}\n` +
+      `🎯 *Nicho:* ${sorteado.nicho}\n` +
+      `🎬 *Ideia para chat ou gravação:*\n_"${sorteado.ideia}"_\n\n` +
+      `💬 _E aí grupo: vocês curtem esse tema ou gravariam?_\n` +
+      `_Dica: use *${PREFIX}roleta prenda* para girar prendas no chat!_`;
 
     await sendReply(msg, userLid ? [userLid] : []);
   }

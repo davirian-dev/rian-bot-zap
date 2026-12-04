@@ -21,7 +21,15 @@ const VERDADES = [
   "Já fantasiou com algum casal famoso ou criador(a) +18?",
   "Qual foi o elogio mais quente que já sussurraram no seu ouvido?",
   "Você toparia gravar um vídeo caseiro no sigilo absoluto?",
-  "Entre beijo no pescoço, mordidinha ou olhar fixo: o que te desmonta primeiro?"
+  "Entre beijo no pescoço, mordidinha ou olhar fixo: o que te desmonta primeiro?",
+  "Qual é a fantasia sexual mais pesada que você já imaginou mas nunca contou no chat?",
+  "Você já gozou assistindo conteúdo de algum criador(a) do grupo ou do meio?",
+  "Qual foi a maior sacanagem que você já topou fazer em uma gravação ou encontro?",
+  "Você prefere preliminar longa no ouvido e boca ou pegada bruta direto ao ponto?",
+  "Já ficou com vontade de chamar alguém específico deste grupo pro motel? Diga a inicial!",
+  "Qual é o fetiche que você considera 'tabu' mas morre de tesão só de pensar?",
+  "O que te dá mais tesão: mandar nudes/prévias, receber ou gravar junto?",
+  "Qual posição sexual você considera nota 1000 e nunca falta na sua cama?"
 ];
 
 const DESAFIOS = [
@@ -44,7 +52,15 @@ const DESAFIOS = [
   "Proponha um tema polêmico para o grupo votar agora.",
   "Mande uma foto do seu copo, garrafa ou cantinho de onde você está agora.",
   "Confesse qual comando desse bot você mais gosta de usar na madrugada.",
-  "Passe a vez desafiando outro membro marcando @ele(a) logo abaixo!"
+  "Passe a vez desafiando outro membro marcando @ele(a) logo abaixo!",
+  "Mande um áudio de até 10 segundos contando uma fantasia picante bem baixinho no microfone! 🎙️🔥",
+  "Poste uma prévia censurada (ou foto de visualização única 1x dentro das regras) para o grupo avaliar! 📸😈",
+  "Escolha alguém do grupo agora e faça um elogio bem ousado marcando a pessoa! 💬🔥",
+  "Mande no chat a frase mais quente que você usaria na legenda de um post +18 hoje.",
+  "Grave um áudio dando uma risada maliciosa e dizendo 'hoje eu não presto'. 😈",
+  "Poste uma foto só de um detalhe provocante (mão, boca, nuca ou look) em visualização única 1x!",
+  "Escolha um criador(a) ou casal do grupo e proponha uma ideia de collab maluca no chat! 🎬",
+  "Confesse em 1 áudio de 5 segundos qual parte do corpo você mais gosta que chupem ou mordam."
 ];
 
 const CABECALHOS = [
@@ -67,24 +83,25 @@ export default {
   commands: ["verdadeoudesafio", "vod", "hot", "verdade", "desafio"],
   usage: `${PREFIX}verdadeoudesafio (ou /verdade ou /desafio)`,
 
-  handle: async ({ args, remoteJid, sendReply, sendReact, userLid }) => {
+  handle: async ({ args, commandName, remoteJid, sendReply, sendReact, userLid }) => {
     await sendReact("🔥");
 
     const userNum = userLid ? userLid.split("@")[0] : "membro";
     const sub = (args[0] || "").toLowerCase();
+    const cmd = (commandName || "").toLowerCase();
 
     let tipo = "";
     let texto = "";
 
-    if (sub.includes("verdade") || sub === "v") {
-      tipo = "💬 *VERDADE*";
+    if (cmd === "verdade" || sub.includes("verdade") || sub === "v") {
+      tipo = "💬 *VERDADE PICANTE*";
       texto = drawFromDeck(remoteJid, "vod-verdade", VERDADES);
-    } else if (sub.includes("desafio") || sub === "d") {
-      tipo = "😈 *DESAFIO*";
+    } else if (cmd === "desafio" || sub.includes("desafio") || sub === "d") {
+      tipo = "😈 *DESAFIO NO WHATSAPP*";
       texto = drawFromDeck(remoteJid, "vod-desafio", DESAFIOS);
     } else {
       const isVerdade = Math.random() > 0.5;
-      tipo = isVerdade ? "💬 *VERDADE*" : "😈 *DESAFIO*";
+      tipo = isVerdade ? "💬 *VERDADE PICANTE*" : "😈 *DESAFIO NO WHATSAPP*";
       texto = isVerdade
         ? drawFromDeck(remoteJid, "vod-verdade", VERDADES)
         : drawFromDeck(remoteJid, "vod-desafio", DESAFIOS);

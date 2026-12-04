@@ -27,6 +27,8 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}desafiohot [@membro] ➔ Desafio liberal ousado para cumprir no grupo
 ▢ • ${p}quizliberal [A, B, C ou D] ➔ Quiz +18 sobre regras, tabus e vivência liberal
 ▢ • ${p}confissao [texto] ➔ Envia confissão/conto anônimo ou sorteia uma da rodada
+▢ • ${p}correio @usuario [msg] ➔ Correio Elegante Anônimo (no grupo ou PV)
+▢ • ${p}gravapegapassa ➔ Sorteia 3 membros: quem grava collab, pega no off ou passa?
 ▢ • ${p}roleta ➔ Roleta do Casalzaum com prendas provocativas
 ▢ • ${p}drink ➔ Carta de receitas de drinks e coquetéis afrodisíacos
 ▢ • ${p}ngl ➔ Caixa de confissões anônimas no grupo
@@ -41,7 +43,10 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}bola8 [pergunta] ➔ Oráculo da Bola 8 Mágica responde tudo
 ▢ • ${p}sortudo ➔ Sorteia um membro aleatório do grupo para destaque/prêmio
 ▢ • ${p}adivinhe [número] ➔ Adivinhe o número secreto de 1 a 100 com dicas
-▢ • ${p}quiz [A, B, C ou D] ➔ Perguntas e curiosidades de conhecimentos gerais
+▢ • ${p}quiz [A, B, C ou D] ➔ Perguntas de conhecimentos gerais, cultura pop e LGBTQIA+
+▢ • ${p}rankquiz ➔ Ranking semanal de pontos do !quiz e !quizliberal
+▢ • ${p}duelo @usuario ➔ Duelo rápido de sorte com prenda leve
+▢ • ${p}jogosoff / ${p}jogoson ➔ Desativa ou ativa sua participação em sorteios de jogos
 ▢ • ${p}ppt [pedra/papel/tesoura] ➔ Disputa de Jokenpô contra o bot
 ▢ • ${p}eununca ➔ Perguntas do Eu Nunca (edição Club Casalzaum)
 ▢
