@@ -235,6 +235,11 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}portaria ➔ Envia instruções da Portaria Oficial (Grupo de Espera)
 ▢ • ${prefix}aprovar ➔ Aprova membro e envia convite VIP
 ▢ • ${prefix}anuncio-vip ➔ Dispara comunicado oficial do Privacy
+▢ • ${prefix}agendar-enquete ➔ Agenda enquete por tempo/horário ou respondendo uma
+▢ • ${prefix}sorteio [qtd] [prêmio] ➔ Sorteia membros aleatórios do grupo
+▢ • ${prefix}verificar @membro ➔ Envia passo a passo de validação +18 no PV
+▢ • ${prefix}filtro on/off/add/listar ➔ Filtro automático de palavras proibidas
+▢ • ${prefix}inativos [dias] ➔ Lista membros fantasmas sem interagir no grupo
 ▢ • ${prefix}configs ➔ Status das travas e proteções do grupo
 ▢
 ▢ 👉 *Painel Completo:* Digite *${prefix}menuadmin* para abrir todas as ferramentas!
