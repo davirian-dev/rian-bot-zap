@@ -1,5 +1,8 @@
 import { PREFIX } from "../../config.js";
-import { getCreatorProfile } from "../../services/creatorProfiles.js";
+import {
+  getCreatorProfile,
+  saveCreatorProfile,
+} from "../../services/creatorProfiles.js";
 import { onlyNumbers } from "../../utils/index.js";
 
 export default {
@@ -26,7 +29,18 @@ export default {
     }
 
     const userDigits = onlyNumbers(userLid);
-    const ficha = getCreatorProfile(userDigits);
+    let ficha = getCreatorProfile(userDigits);
+    if (!ficha && userDigits) {
+      ficha = saveCreatorProfile(userDigits, {
+        jid: userLid,
+        nomeArtistico: pushName || "Criador(a)",
+        pronomes: "Não informado",
+        cidade: "Ver chamada de collab",
+        nicho: texto.slice(0, 80),
+        plataformas: "Criador +18",
+        collab: true,
+      });
+    }
     const autorTag = `@${userLid.split("@")[0]}`;
 
     const cabecalhoCriador = ficha

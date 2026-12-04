@@ -213,6 +213,9 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}setperfil (Cadastra sua ficha fixa de criador/pronomes)
 ▢ • ${prefix}buscar [cidade/nicho] (Encontra criadores cadastrados)
 ▢ • ${prefix}collab [texto] (Destaca chamada para gravação ou RT/SFS)
+▢ • ${prefix}festa [texto] (Divulga festas e rolês liberais com lista de presença)
+▢ • ${prefix}encontro [texto] (Card de apresentação para casais e solteiras)
+▢ • ${prefix}contoerotico [texto/anonimo] (Publica ou sorteia contos eróticos +18)
 ▢ • ${prefix}rankativos (Top 10 membros mais ativos da semana)
 ▢ • ${prefix}ping (Verifica latência e tempo de resposta)
 ▢
