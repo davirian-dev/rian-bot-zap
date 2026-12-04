@@ -45,6 +45,17 @@ function saveState(state) {
   }
 }
 
+const CLUB_CASALZAUM_COMMUNITY_SOURCE_JIDS = [
+  "120363431011611307@g.us", // 🥂 Geral | Club Casalzaum
+  "120363414212554664@g.us", // 💲 Criadores & Network | Club Casalzaum
+  "120363430589324185@g.us", // 📍 Salvador & Região | Club Casalzaum
+  "120363411525326617@g.us", // 🔥 Casais & Solteiras | Club Casalzaum
+  "120363413761989677@g.us", // 💬 Contos Eróticos | Club Casalzaum
+  "120363411572682861@g.us", // 🥳 Festas & Eventos | Club Casalzaum
+  "120363433159833176@g.us", // 40+ Liberal | Club Casalzaum
+  "120363428541092914@g.us", // 👑 Casadas e Solteiras | Club Casalzaum
+];
+
 function getTargetGroupJids() {
   const raw = process.env.DAILY_DIGEST_JIDS || process.env.CLUB_CASALZAUM_GROUP_JID || "";
   return raw
@@ -53,10 +64,20 @@ function getTargetGroupJids() {
     .filter((j) => j.endsWith("@g.us"));
 }
 
+function getSourceGroupJids() {
+  const raw = process.env.NIGHTLY_NEWSPAPER_SOURCE_JIDS || "";
+  const custom = raw
+    .split(",")
+    .map((j) => j.trim())
+    .filter((j) => j.endsWith("@g.us"));
+  if (custom.length > 0) return custom;
+  return CLUB_CASALZAUM_COMMUNITY_SOURCE_JIDS;
+}
+
 export function recordGroupMessageForNewspaper(remoteJid, senderName, text) {
   if (!remoteJid || !remoteJid.endsWith("@g.us")) return;
-  const targets = getTargetGroupJids();
-  if (targets.length > 0 && !targets.includes(remoteJid)) return;
+  const sources = getSourceGroupJids();
+  if (!sources.includes(remoteJid)) return;
 
   const clean = String(text || "").trim();
   if (!clean || clean.length < 4 || clean.startsWith("/") || clean.startsWith("!") || clean.startsWith("#auto-")) return;
