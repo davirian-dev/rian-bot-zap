@@ -338,7 +338,8 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
       await verificarRegraVisualizacaoUnica(socket, webMessage);
 
       // 2.5 Filtro de palavras proibidas por grupo (apaga automaticamente)
-      if (!webMessage?.key?.fromMe && webMessage?.message) {
+      const groupJid = webMessage?.key?.remoteJid;
+      if (groupJid && !webMessage?.key?.fromMe && webMessage?.message) {
         const groupText =
           webMessage.message?.conversation ||
           webMessage.message?.extendedTextMessage?.text ||
@@ -346,11 +347,11 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
           webMessage.message?.videoMessage?.caption ||
           "";
         if (groupText && !/^[!/=]filtro\b/i.test(groupText.trim())) {
-          const blocked = findBlockedWord(remoteJid, groupText);
+          const blocked = findBlockedWord(groupJid, groupText);
           if (blocked) {
             try {
-              await socket.sendMessage(remoteJid, { delete: webMessage.key });
-              infoLog(`[FiltroPalavras] Mensagem apagada em ${remoteJid} (termo bloqueado).`);
+              await socket.sendMessage(groupJid, { delete: webMessage.key });
+              infoLog(`[FiltroPalavras] Mensagem apagada em ${groupJid} (termo bloqueado).`);
             } catch (_) {}
             continue;
           }
