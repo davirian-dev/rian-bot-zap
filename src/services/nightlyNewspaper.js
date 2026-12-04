@@ -102,11 +102,20 @@ export function recordGroupMessageForNewspaper(remoteJid, senderName, text) {
 }
 
 async function generateNewspaperData(messages) {
-  const fallbackHeadlines = [
-    "O grupo ferveu hoje com muito flerte, risadas e resenha aberta!",
-    "Clima esquentando para a noite — quem puxa o próximo !eununca ou !fariaounaofaria?",
-    "Faltou sua fofoca ou opinião nessa edição? Manda no chat agora!",
+  const quietFallbacks = [
+    "URGENTE: Sinais vitais fracos! Hoje só o grilo cantou nos grupos do Club!",
+    "Modo biblioteca ativado: a galera só ficou espiando sem mandar um 'oi'!",
+    "Cadê a resenha? Bora acordar esse grupo agora com um !eununca ou !gravapegapassa!",
   ];
+
+  const fallbackHeadlines =
+    !messages || messages.length < 8
+      ? quietFallbacks
+      : [
+          "O grupo ferveu hoje com muito flerte, risadas e resenha aberta!",
+          "Clima esquentando para a noite — quem puxa o próximo !eununca ou !fariaounaofaria?",
+          "Faltou sua fofoca ou opinião nessa edição? Manda no chat agora!",
+        ];
 
   const buildCaption = (headlines) =>
     [
@@ -137,16 +146,24 @@ async function generateNewspaperData(messages) {
       ...(openrouterKey ? { baseURL: "https://openrouter.ai/api/v1" } : {}),
     });
 
+    const isQuietDay = messages.length < 15;
+    const quietInstruction = isQuietDay
+      ? " ATENÇÃO: Hoje teve POUCAS mensagens (" +
+        messages.length +
+        " no dia) — então coloque bastante humor zoando que o grupo ficou parado, quase morto ou parecendo biblioteca, chamando a galera pra acordar!"
+      : "";
+
     const completion = await client.chat.completions.create({
       model: openrouterKey
         ? process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini"
         : process.env.OPENAI_MODEL || "gpt-4o-mini",
-      temperature: 0.85,
+      temperature: 0.9,
       messages: [
         {
           role: "system",
           content:
-            "Você é o editor bem-humorado e fofoqueiro do 'Jornal do Club Casalzaum'. Leia as mensagens reais do grupo hoje e crie EXATAMENTE 3 manchetes curtas e envolventes (máximo 110 caracteres cada, sem emojis em excesso, sem conteúdo explícito) resumindo os assuntos, nomes/resenhas e clima do grupo para gerar interação.",
+            "Você é o editor bem-humorado, zoeiro e fofoqueiro do 'Jornal do Club Casalzaum'. Leia as mensagens reais dos grupos da comunidade hoje e crie EXATAMENTE 3 manchetes curtas, engraçadas e envolventes (máximo 110 caracteres cada, sem emojis em excesso, sem conteúdo explícito) resumindo os assuntos, resenhas e clima do grupo para gerar interação." +
+            quietInstruction,
         },
         {
           role: "user",
