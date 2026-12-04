@@ -168,6 +168,7 @@ export async function generateNewspaperData(messages) {
 
   try {
     const sample = messages
+      .filter((m) => m?.text && !String(m.text).trim().startsWith("#auto-"))
       .slice(-70)
       .map((m) => `${m.sender}: ${m.text}`)
       .join("\n");
@@ -248,8 +249,15 @@ export async function generateNewspaperData(messages) {
   }
 }
 
+function stripSvgUnsafeEmojis(str) {
+  return String(str || "")
+    .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 function escapeXml(str) {
-  return String(str)
+  return stripSvgUnsafeEmojis(str)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
