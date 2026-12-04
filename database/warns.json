@@ -20,6 +20,39 @@
           "timestamp": 1795709498869,
           "valid": false
         }
+      ],
+      "143044036833342@lid": [
+        {
+          "reason": "Envio de mídia íntima (+18) fora do modo visualização única (1x)",
+          "timestamp": 1796167474966,
+          "valid": true
+        },
+        {
+          "reason": "Envio de mídia íntima (+18) fora do modo visualização única (1x)",
+          "timestamp": 1796253970446,
+          "valid": true
+        }
+      ],
+      "258497639891064@lid": [
+        {
+          "reason": "Envio de mídia íntima (+18) fora do modo visualização única (1x)",
+          "timestamp": 1796230701976,
+          "valid": true
+        }
+      ],
+      "26723789865150@lid": [
+        {
+          "reason": "Envio de mídia íntima (+18) fora do modo visualização única (1x)",
+          "timestamp": 1796267898352,
+          "valid": true
+        }
+      ],
+      "202902861799595@lid": [
+        {
+          "reason": "Envio de mídia íntima (+18) fora do modo visualização única (1x)",
+          "timestamp": 1796278085380,
+          "valid": true
+        }
       ]
     }
   },
@@ -30,6 +63,61 @@
         {
           "reason": "Envio de link não autorizado",
           "timestamp": 1795709499041,
+          "valid": true
+        }
+      ]
+    }
+  },
+  "120363430157797204@g.us": {
+    "warnLimit": 3,
+    "warns": {
+      "163149433028855@lid": [
+        {
+          "reason": "Envio de link não autorizado",
+          "timestamp": 1795878295984,
+          "valid": true
+        },
+        {
+          "reason": "Envio de link não autorizado",
+          "timestamp": 1795978156987,
+          "valid": true
+        }
+      ],
+      "31821999915067@lid": [
+        {
+          "reason": "Envio de mídia íntima (+18) fora do modo visualização única (1x)",
+          "timestamp": 1795948463488,
+          "valid": true
+        }
+      ],
+      "63037369221191@lid": [
+        {
+          "reason": "Envio de mídia íntima (+18) fora do modo visualização única (1x)",
+          "timestamp": 1796304562306,
+          "valid": true
+        }
+      ]
+    }
+  },
+  "120363430747518234@g.us": {
+    "warnLimit": 3,
+    "warns": {
+      "207808486187009@lid": [
+        {
+          "reason": "Envio de mídia íntima (+18) fora do modo visualização única (1x)",
+          "timestamp": 1796164725164,
+          "valid": true
+        }
+      ]
+    }
+  },
+  "120363414212554664@g.us": {
+    "warnLimit": 3,
+    "warns": {
+      "108134425194652@lid": [
+        {
+          "reason": "Envio de mídia íntima (+18) fora do modo visualização única (1x)",
+          "timestamp": 1796326492727,
           "valid": true
         }
       ]

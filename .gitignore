@@ -4,5 +4,6 @@ assets/auth/baileys
 assets/temp/
 assets/temp/wa-logs.txt
 .env
+database/*.json
 *.log
 .idea/

@@ -15,6 +15,44 @@ import {
 import { extractUserLid, onlyNumbers } from "../utils/index.js";
 import { errorLog } from "../utils/logger.js";
 
+const recentParticipantEvents = new Map();
+const DEDUP_TTL_MS = 10_000;
+
+/**
+ * Coleta todos os identificadores numéricos possíveis de um participante
+ * (id, lid, phoneNumber, jid, pn) para evitar disparo duplicado entre
+ * eventos `group-participants.update` e stubs de `messages.upsert`.
+ */
+function extractParticipantDedupIds(data) {
+  let obj = data;
+  if (typeof data === "string") {
+    try {
+      const parsed = JSON.parse(data);
+      if (parsed && typeof parsed === "object") {
+        obj = parsed;
+      }
+    } catch (_) {
+      // string simples (JID/LID)
+    }
+  }
+
+  const candidates = [];
+  if (typeof obj === "string") {
+    candidates.push(obj);
+  } else if (obj && typeof obj === "object") {
+    for (const field of ["id", "lid", "phoneNumber", "jid", "pn"]) {
+      if (obj[field]) candidates.push(obj[field]);
+    }
+  }
+
+  const ids = new Set();
+  for (const raw of candidates) {
+    const num = onlyNumbers(raw);
+    if (num) ids.add(num);
+  }
+  return [...ids];
+}
+
 export async function onGroupParticipantsUpdate({
   data,
   remoteJid,
@@ -32,6 +70,30 @@ export async function onGroupParticipantsUpdate({
 
     const userLid = extractUserLid(data);
     const userNumber = onlyNumbers(userLid);
+    const dedupIds = extractParticipantDedupIds(data);
+
+    if (dedupIds.length > 0 && (action === "add" || action === "remove")) {
+      const now = Date.now();
+      const dedupKeys = dedupIds.map((id) => `${remoteJid}:${action}:${id}`);
+
+      if (
+        dedupKeys.some((key) => {
+          const lastSeen = recentParticipantEvents.get(key);
+          return lastSeen && now - lastSeen < DEDUP_TTL_MS;
+        })
+      ) {
+        return;
+      }
+
+      for (const key of dedupKeys) {
+        recentParticipantEvents.set(key, now);
+      }
+      if (recentParticipantEvents.size > 500) {
+        for (const [k, ts] of recentParticipantEvents) {
+          if (now - ts >= DEDUP_TTL_MS) recentParticipantEvents.delete(k);
+        }
+      }
+    }
 
     if (isActiveWelcomeGroup(remoteJid) && action === "add") {
       let grupoNome = "";
@@ -79,9 +141,8 @@ export async function onGroupParticipantsUpdate({
       const mentions = [];
       let finalExitMessage = templateExit;
 
-      if (hasMemberMention) {
-        const userNumber = onlyNumbers(userLid);
-        finalExitMessage = templateExit.replace("@member", `@${userNumber}`);
+      if (hasMemberMention && userNumber) {
+        finalExitMessage = templateExit.replace(/@member/g, `@${userNumber}`);
         mentions.push(userLid);
       }
 

@@ -125,18 +125,4 @@ export function load(socket) {
       );
     }
   });
-
-  process.on("uncaughtException", (error) => {
-    if (badMacHandler.handleError(error, "uncaughtException")) {
-      return;
-    }
-    errorLog(`Erro não capturado: ${error.message}`);
-  });
-
-  process.on("unhandledRejection", (reason) => {
-    if (badMacHandler.handleError(reason, "unhandledRejection")) {
-      return;
-    }
-    errorLog(`Promessa rejeitada não tratada: ${reason}`);
-  });
 }

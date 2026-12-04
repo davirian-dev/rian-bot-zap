@@ -5,13 +5,17 @@ import { specialTts } from "../../../services/spider-x-api.js";
 const VOZES_DISPONIVEIS = {
   lula: ["lula", "luiz", "petista"],
   bolsonaro: ["bolsonaro", "mito", "jair"],
+  neymar: ["neymar", "ney", "menino-ney"],
+  "capitao-nascimento": ["capitao-nascimento", "capitao", "nascimento", "bope"],
+  goku: ["goku", "kakaroto"],
+  isabela: ["isabela", "isa"],
 };
 
 export default {
   name: "voz-famoso",
   description: "Gera áudio de voz de famoso com inteligência artificial.",
   commands: ["vozfamoso", "famosovoz", "vozes"],
-  usage: `${PREFIX}vozfamoso <lula|bolsonaro> <texto>`,
+  usage: `${PREFIX}vozfamoso <lula|bolsonaro|neymar|capitao|goku|isabela> <texto>`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -29,27 +33,33 @@ export default {
     if (!args.length || args[0].toLowerCase() === "ajuda" || args[0].toLowerCase() === "lista") {
       return sendReply(
         `🎙️ *Vozes de Famosos Disponíveis:*\n\n` +
-          `• *${currentPrefix}vozlula <texto>* (ou ${currentPrefix}lulavoz)\n` +
-          `• *${currentPrefix}vozbolsonaro <texto>* (ou ${currentPrefix}bolsonarovoz)\n` +
-          `• *${currentPrefix}vozfamoso <lula|bolsonaro> <texto>*\n\n` +
+          `• *${currentPrefix}vozlula <texto>*\n` +
+          `• *${currentPrefix}vozbolsonaro <texto>*\n` +
+          `• *${currentPrefix}vozneymar <texto>*\n` +
+          `• *${currentPrefix}voznascimento <texto>* (Capitão Nascimento)\n` +
+          `• *${currentPrefix}vozgoku <texto>*\n` +
+          `• *${currentPrefix}vozisabela <texto>*\n` +
+          `• *${currentPrefix}vozfamoso <voz> <texto>*\n\n` +
           `💡 *Exemplo:* \n` +
-          `${currentPrefix}vozlula Companheiros, o amor venceu!\n` +
-          `${currentPrefix}vozbolsonaro Olha que papelão, talkei?`,
+          `${currentPrefix}voznascimento Pede pra sair, zero um!\n` +
+          `${currentPrefix}vozgoku Oi, eu sou o Goku!`,
       );
     }
 
     const requestedVoice = args[0].toLowerCase();
     let selectedVoice = null;
 
-    if (VOZES_DISPONIVEIS.lula.includes(requestedVoice)) {
-      selectedVoice = "lula";
-    } else if (VOZES_DISPONIVEIS.bolsonaro.includes(requestedVoice)) {
-      selectedVoice = "bolsonaro";
+    for (const [voiceKey, aliases] of Object.entries(VOZES_DISPONIVEIS)) {
+      if (aliases.includes(requestedVoice)) {
+        selectedVoice = voiceKey;
+        break;
+      }
     }
 
     if (!selectedVoice) {
+      const lista = Object.keys(VOZES_DISPONIVEIS).join(", ");
       throw new InvalidParameterError(
-        `Voz não encontrada!\n\nVozes disponíveis: *lula* e *bolsonaro*.\nExemplo: ${currentPrefix}vozfamoso lula Olá povo brasileiro!`,
+        `Voz não encontrada!\n\nVozes disponíveis: *${lista}*.\nExemplo: ${currentPrefix}vozfamoso neymar Fala rapaziada!`,
       );
     }
 

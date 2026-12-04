@@ -10,8 +10,8 @@ export default {
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ sendSuccessReply, sendWaitReply, args }) => {
-    const text = args[0];
+  handle: async ({ sendSuccessReply, sendWaitReply, fullArgs }) => {
+    const text = fullArgs?.trim();
 
     if (!text) {
       throw new InvalidParameterError(

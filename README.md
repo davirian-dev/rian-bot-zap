@@ -837,3 +837,7 @@ O que você não pode fazer:
 - Não pode transformar este código em algo proprietário (fechado) e impedir outras pessoas de acessá-lo ou usá-lo.
 
 Esta licença garante que todos tenham acesso ao código-fonte e podem colaborar livremente, promovendo o compartilhamento e o aprimoramento do projeto.
+
+## Sincronização privada com o painel Club Casalzaum
+
+Para sincronizar triagens e contatos com o painel, configure no `.env` do bot `ADMIN_API_TOKEN` com o mesmo token administrativo definido no site e, opcionalmente, `CLUB_CASALZAUM_ADMIN_API_URL` com a URL da API (padrão: `https://clubcasalzaum.vercel.app/api/admin-data/`). O bot mantém o banco operacional em `database/`, grava uma cópia local privada em `club-casalzaum/dados_privados/migracao-v4/` quando o site está no mesmo computador e envia atualizações à API autenticada do Vercel. Os JSONs com dados pessoais não devem ser gravados dentro de `club-casalzaum/painel/`.

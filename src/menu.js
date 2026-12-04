@@ -26,6 +26,7 @@ export function menuMessage(groupJid) {
 ╭━━⪩ 🧭 NAVEGAÇÃO RÁPIDA ⪨━━
 ▢
 ▢ • ${prefix}menu ➔ Menu completo de membros
+▢ • ${prefix}comousar ➔ Guia passo a passo de como usar o bot e os jogos
 ▢ • ${prefix}exemplos ➔ Menu completo de Exemplos & Rich Messages
 ▢ • ${prefix}jogos ➔ Aba exclusiva de Jogos, Cassino e Brincadeiras
 ▢ • ${prefix}menuadmin ➔ Aba exclusiva da Moderação e Segurança
@@ -90,6 +91,8 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}grupos (Ecossistema dos 12 subgrupos)
 ▢ • ${prefix}roteiro (Dicas de motéis e privacidade)
 ▢ • ${prefix}legenda (Gerador de legendas e posts VIP)
+▢ • ${prefix}indicar (Indique amigos para o Club Casalzaum)
+▢ • ${prefix}suporte (Fale com o suporte oficial)
 ▢ • ${prefix}membros (Admin: Controle de vencimentos 6M e 1 Ano)
 ▢
 ╰━━─「👑」─━━
@@ -136,15 +139,27 @@ export function menuMessage(groupJid) {
 
 ╭━━⪩ 🤖 INTELIGÊNCIA ARTIFICIAL ⪨━━
 ▢
-▢ • ${prefix}deepseek (Conversa profunda com DeepSeek)
+▢ • ${prefix}deepseek (Conversa profunda com DeepSeek V4)
+▢ • ${prefix}deepseek41 (DeepSeek V4.1 Flash — texto + imagem)
+▢ • ${prefix}glm (GLM 5.3 Flash — texto + imagem)
+▢ • ${prefix}gpt6 (GPT-6 Luna — texto + imagem)
+▢ • ${prefix}qwen (Qwen3.8 Flash — texto + imagem)
+▢ • ${prefix}qwen37 (Qwen3.7 Flash — texto + imagem)
 ▢ • ${prefix}gemini (IA Google Gemini)
 ▢ • ${prefix}gpt-5-mini (IA rápida e conversacional)
-▢ • ${prefix}flux (Criação de imagens profissionais por IA)
+▢ • ${prefix}flux (Criação de imagens por IA - Flux)
+▢ • ${prefix}recraft (Criação de imagens - Recraft V4.1 Flash)
+▢ • ${prefix}recraft2 (Criação de imagens 1K - Recraft V4.1 Flash V2)
+▢ • ${prefix}hyimage (Criação de imagens 1K - Tencent Hy Image 3.5)
 ▢ • ${prefix}ia-sticker (Cria figurinhas exclusivas por IA)
 ▢ • ${prefix}transcrever (Transcreve áudio para texto)
 ▢ • ${prefix}tts (Transforma texto em áudio de voz)
 ▢ • ${prefix}vozlula (Áudio com voz de IA do Lula)
 ▢ • ${prefix}vozbolsonaro (Áudio com voz de IA do Bolsonaro)
+▢ • ${prefix}vozneymar (Áudio com voz de IA do Neymar)
+▢ • ${prefix}voznascimento (Áudio com voz de IA do Capitão Nascimento)
+▢ • ${prefix}vozgoku (Áudio com voz de IA do Goku)
+▢ • ${prefix}vozisabela (Áudio com voz de IA da Isabela)
 ▢ • ${prefix}vozes (Lista de vozes de famosos disponíveis)
 ▢
 ╰━━─「🚀」─━━
@@ -155,6 +170,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}play-video (Baixa vídeo do YouTube)
 ▢ • ${prefix}instagram (Baixa mídias do Instagram)
 ▢ • ${prefix}tik-tok (Baixa vídeos do TikTok sem marca)
+▢ • ${prefix}tik-tok-audio (Baixa apenas o áudio de vídeos do TikTok)
 ▢ • ${prefix}facebook (Baixa vídeos do Facebook)
 ▢ • ${prefix}pinterest (Baixa fotos/vídeos do Pinterest)
 ▢ • ${prefix}xtwitter (Baixa vídeos do X / Twitter)
@@ -172,6 +188,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}rename [nome] (Renomeia pacote de figurinha)
 ▢ • ${prefix}meu-lid (Descobre seu LID interno do WhatsApp)
 ▢ • ${prefix}clima [cidade] (Previsão do tempo e temperatura)
+▢ • ${prefix}horoscopo [signo] (Horóscopo diário com imagem)
 ▢ • ${prefix}dolar (Cotação em tempo real de Dólar, Euro e Bitcoin)
 ▢ • ${prefix}letra [música] (Busca letra completa de qualquer música)
 ▢ • ${prefix}sticker (Cria figurinha de foto/vídeo)
@@ -190,6 +207,7 @@ export function menuMessage(groupJid) {
 ╭━━⪩ 🎨 CANVAS & EFEITOS ⪨━━
 ▢
 ▢ • ${prefix}procurado (Cartaz de Procurado / Wanted com a foto)
+▢ • ${prefix}naodenemagua (Montagem meme "Não dê nem água")
 ▢ • ${prefix}lula (Efeito e montagem petista)
 ▢ • ${prefix}bolsonaro (Efeito e montagem Bolsonaro)
 ▢ • ${prefix}blur / ${prefix}contraste / ${prefix}inverter / ${prefix}gray

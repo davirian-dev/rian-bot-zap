@@ -5,7 +5,7 @@ const SIMBOLOS = ["🍒", "🍋", "🍇", "🔔", "⭐", "💎", "7️⃣"];
 export default {
   name: "cassino",
   description: "Aposte no caça-níqueis do Cassino e veja se a sorte está do seu lado",
-  commands: ["cassino", "roleta-cassino", "slot", "slots", "cacaniqueis"],
+  commands: ["cassino", "slot", "slots", "cacaniqueis"],
   usage: `${PREFIX}cassino [valor da aposta opcional]`,
   /**
    * @param {CommandHandleProps} props

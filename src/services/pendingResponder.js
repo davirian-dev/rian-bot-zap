@@ -6,6 +6,7 @@
 
 import { getAiResponse } from "./aiChatbot.js";
 import { infoLog, warningLog, errorLog } from "../utils/logger.js";
+import { isSavedContact } from "./savedContacts.js";
 
 // Conjunto para evitar responder duas vezes para a mesma mensagem ou contato na mesma sessão
 const respondedMessageIds = new Set();
@@ -95,6 +96,10 @@ export async function processPendingConversations(socket, messagesList, chatsLis
     const msgId = lastMsg.key.id;
     if (respondedMessageIds.has(msgId) || recentlyRepliedChats.has(jid)) {
       continue; // Já respondemos nesta sessão
+    }
+
+    if (isSavedContact([jid, lastMsg.key.remoteJidAlt])) {
+      continue; // Contato salvo na agenda: não responder automaticamente
     }
 
     // Regra do Usuário: Se a pessoa mandou foto, áudio, PDF ou comprovante sem texto, deixa para atendimento humano

@@ -38,14 +38,11 @@ class BadMacHandler {
     );
   }
 
-  clearProblematicSessionFiles() {
+  clearProblematicSessionFiles(customFolder = null) {
     try {
-      const baileysFolder = path.resolve(
-        process.cwd(),
-        "assets",
-        "auth",
-        "baileys"
-      );
+      const baileysFolder =
+        customFolder ||
+        path.resolve(process.cwd(), "assets", "auth", "baileys");
 
       if (!fs.existsSync(baileysFolder)) {
         return false;
@@ -57,13 +54,17 @@ class BadMacHandler {
       for (const file of files) {
         const filePath = path.join(baileysFolder, file);
         if (fs.statSync(filePath).isFile()) {
+          // NUNCA apagar creds.json, pre-key-* (chaves privadas publicadas no servidor!),
+          // app-state-sync-*, lid-mapping-*, device-list-* ou tctoken-*.
+          // Apenas sessões 1:1/grupo corrompidas (session-* / sender-key-*) podem ser renegociadas.
           if (
-            file.includes("app-state-sync-key") ||
-            file === "creds.json" ||
-            file.includes("app-state-sync-version")
+            !file.startsWith("session-") &&
+            !file.startsWith("sender-key-")
           ) {
             continue;
           }
+          fs.unlinkSync(filePath);
+          removedCount++;
         }
       }
 

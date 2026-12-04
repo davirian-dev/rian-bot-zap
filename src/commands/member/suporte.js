@@ -13,7 +13,7 @@ import {
 export default {
   name: "suporte",
   description: "Suporte inteligente do Takeshi usando IA treinada",
-  commands: ["suporte", "help", "ajuda"],
+  commands: ["suporte", "ajuda"],
   usage: `${PREFIX}suporte como instalar o Takeshi no Termux?
 
 Você também pode enviar uma imagem com o comando ${PREFIX}suporte

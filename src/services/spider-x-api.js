@@ -127,21 +127,27 @@ export async function gpt5Mini(text) {
   return data.response;
 }
 
-export async function deepseekV4Flash(text) {
+export async function textAIModel(model, text, { image = null, replyText = null } = {}) {
   if (!text) {
     throw new Error("Você precisa informar o parâmetro de texto!");
   }
 
   const spiderApiToken = requireSpiderApiToken();
+  const body = { text, image: image || null };
+  if (replyText !== null) {
+    body.reply_text = replyText;
+  }
 
   const { data } = await axios.post(
-    `${SPIDER_API_BASE_URL}/ai/deepseek-v4-flash?api_key=${spiderApiToken}`,
-    {
-      text,
-    },
+    `${SPIDER_API_BASE_URL}/ai/${encodeURIComponent(model)}?api_key=${spiderApiToken}`,
+    body,
   );
 
   return data.response;
+}
+
+export async function deepseekV4Flash(text) {
+  return textAIModel("deepseek-v4-flash", text);
 }
 
 export async function transcribe(audioBuffer, mimeType, fileName) {
@@ -330,7 +336,7 @@ export function exit(title, description, imageURL) {
   )}&image_url=${encodeURIComponent(imageURL)}&api_key=${spiderApiToken}`;
 }
 
-export async function imageAI(description) {
+export async function imageAIModel(model, description) {
   if (!description) {
     throw new Error("Você precisa informar a descrição da imagem!");
   }
@@ -338,8 +344,28 @@ export async function imageAI(description) {
   const spiderApiToken = requireSpiderApiToken();
 
   const { data } = await axios.get(
-    `${SPIDER_API_BASE_URL}/ai/flux?text=${encodeURIComponent(
+    `${SPIDER_API_BASE_URL}/ai/${encodeURIComponent(model)}?text=${encodeURIComponent(
       description,
+    )}&api_key=${spiderApiToken}`,
+  );
+
+  return data;
+}
+
+export async function imageAI(description) {
+  return imageAIModel("flux", description);
+}
+
+export async function horoscope(sign) {
+  if (!sign) {
+    throw new Error("Você precisa informar o nome do signo!");
+  }
+
+  const spiderApiToken = requireSpiderApiToken();
+
+  const { data } = await axios.get(
+    `${SPIDER_API_BASE_URL}/misc/horoscope?sign=${encodeURIComponent(
+      sign,
     )}&api_key=${spiderApiToken}`,
   );
 

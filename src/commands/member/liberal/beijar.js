@@ -9,7 +9,7 @@ const REACTIONS_DIR = path.join(ASSETS_DIR, "stickers", "reactions");
 export default {
   name: "beijar",
   description: "Interação carinhosa e picante entre membros ou casais com figurinha.",
-  commands: ["beijar", "beijo", "morder", "mordida", "abracar", "abraco"],
+  commands: ["beijar-hot", "beijo-hot", "morder", "mordida", "abracar-hot"],
   usage: `${PREFIX}beijar @parceiro(a) (ou respondendo à mensagem dele)`,
 
   /**

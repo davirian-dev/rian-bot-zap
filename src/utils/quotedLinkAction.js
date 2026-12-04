@@ -1,6 +1,7 @@
 import { BOT_LID, OWNER_LID } from "../config.js";
-import { isAdmin, isLink } from "../middlewares/index.js";
+import { isAdmin, isSpamOrBlockedLink } from "../middlewares/index.js";
 import { errorLog } from "./logger.js";
+import { verifyQuotedAuthor } from "./messageEnvelopeRegistry.js";
 
 const MAX_SCAN_DEPTH = 8;
 const MESSAGE_WRAPPER_KEYS = [
@@ -69,7 +70,7 @@ function findQuotedLinkContext(value, depth = 0, seenObjects = new WeakSet()) {
   if (
     canScanObject(contextInfo) &&
     typeof contextInfo.participant === "string" &&
-    isLink(quotedText)
+    isSpamOrBlockedLink(quotedText)
   ) {
     return {
       participant: contextInfo.participant,
@@ -113,6 +114,21 @@ export async function handleQuotedLinkRestriction({
   const authorLid = quotedLink.participant;
 
   if (authorLid === BOT_LID || authorLid === OWNER_LID) {
+    return false;
+  }
+
+  const { corroborated, contradicted } = verifyQuotedAuthor({
+    groupJid: remoteJid,
+    stanzaId: quotedLink.stanzaId,
+    participant: authorLid,
+  });
+
+  if (!corroborated) {
+    errorLog(
+      `[anti-link] Marcação não corroborada pelo registro (${
+        contradicted ? "forja detectada" : "mensagem original não vista"
+      }). Autor ${authorLid} preservado.`,
+    );
     return false;
   }
 

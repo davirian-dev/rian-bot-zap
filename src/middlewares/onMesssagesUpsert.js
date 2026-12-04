@@ -28,6 +28,8 @@ import { getAiResponse, recordMessage } from "../services/aiChatbot.js";
 import { capturarLead } from "../services/leadCaptor.js";
 import { registrarAtividadeMensagem, verificarRegraVisualizacaoUnica } from "../services/groupActivityTracker.js";
 import { isMensagemTriagem, responderTriagemOficial } from "../services/triagemHandler.js";
+import { isSavedContactForMessage } from "../services/savedContacts.js";
+import { recordViewOnceMedia } from "../utils/viewOnceCache.js";
 
 // Timestamp de inicialização do processo (mensagens enviadas antes disso nunca serão respondidas)
 const BOT_START_TIME = Date.now();
@@ -76,6 +78,9 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
     }
 
     try {
+      // Cacheia envelope original de mídias (View Once) antes de qualquer citação truncar a mediaKey
+      recordViewOnceMedia(webMessage);
+
       // ATENDIMENTO NO PRIVADO COM IA (Mari & Davi) + SUPORTE A COMANDOS
       if (!webMessage?.key?.remoteJid?.endsWith("@g.us") && webMessage?.key?.remoteJid !== "status@broadcast") {
         const remoteJid = webMessage.key.remoteJid;
@@ -92,37 +97,17 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
           webMessage?.message?.videoMessage?.caption || "";
         const trimmed = rawText.trim();
 
-        // 0. TRIAGEM OFICIAL TEM PRIORIDADE MÁXIMA E RESPOSTA IMEDIATA:
-        // Se o cliente mandou a ficha de triagem oficial, responde na hora sem esperar nem pausar!
-        if (trimmed && isMensagemTriagem(trimmed)) {
-          infoLog(`[WhatsApp PV] Ficha de triagem oficial recebida de ${remoteJid}! Processando imediatamente...`);
-          humanPauseMap.delete(remoteJid);
-          try { capturarLead(remoteJid, trimmed); } catch (_) {}
-          try { await socket.sendPresenceUpdate("composing", remoteJid); } catch (_) {}
-          
-          const respostaTriagem = responderTriagemOficial(remoteJid, trimmed);
-          if (respostaTriagem && respostaTriagem.trim()) {
-            const sentMsg = await socket.sendMessage(remoteJid, { text: respostaTriagem });
-            if (sentMsg?.key?.id) {
-              botSentMessageIds.add(sentMsg.key.id);
-            }
-            infoLog(`[WhatsApp PV] Resposta oficial de triagem entregue com sucesso para ${remoteJid} ✅`);
-          }
-          try { await socket.sendPresenceUpdate("paused", remoteJid); } catch (_) {}
-          continue;
-        }
-
         // 1. COMANDOS DO TAKESHI BOT COM PREFIXO (!, /, =)
-        // FUNCIONAM SEMPRE E INDEPENDENTEMENTE (mesmo se o contato estiver em pausa humana!)
+        // FUNCIONAM SEMPRE E INDEPENDENTEMENTE (mesmo se o contato estiver em pausa humana ou salvo!)
         if (trimmed && (trimmed.startsWith("!") || trimmed.startsWith("/") || trimmed.startsWith("="))) {
-          if (trimmed === "!bot on" || trimmed === "/bot on" || trimmed === "=bot on" || trimmed === "!ativar") {
+          if (webMessage?.key?.fromMe && (trimmed === "!bot on" || trimmed === "/bot on" || trimmed === "=bot on" || trimmed === "!ativar")) {
             humanPauseMap.delete(remoteJid);
             infoLog(`[Atendimento Humano] Chatbot reativado manualmente para ${remoteJid}.`);
             const sent = await socket.sendMessage(remoteJid, { text: "✅ Chatbot reativado com sucesso para este contato!" });
             if (sent?.key?.id) botSentMessageIds.add(sent.key.id);
             continue;
           }
-          if (trimmed === "!bot off" || trimmed === "/bot off" || trimmed === "=bot off" || trimmed === "!pausar") {
+          if (webMessage?.key?.fromMe && (trimmed === "!bot off" || trimmed === "/bot off" || trimmed === "=bot off" || trimmed === "!pausar")) {
             humanPauseMap.set(remoteJid, Date.now() + PAUSE_DURATION_MS);
             infoLog(`[Atendimento Humano] Chatbot pausado manualmente para ${remoteJid} por 5 minutos.`);
             const sent = await socket.sendMessage(remoteJid, { text: "⏸️ Chatbot pausado por 5 minutos para este contato." });
@@ -172,6 +157,33 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
             humanPauseMap.set(remoteJid, Date.now() + PAUSE_DURATION_MS);
             infoLog(`[Atendimento Humano] Você respondeu ${remoteJid} no celular há pouco. Chatbot pausado para este contato por 5 minutos.`);
           }
+          continue;
+        }
+
+        // 2.5 CONTATOS SALVOS NA AGENDA: chatbot e triagem automática ficam 100% em silêncio no PV
+        const savedContact = await isSavedContactForMessage(socket, webMessage);
+        if (savedContact) {
+          infoLog(`[Contatos Salvos] ${remoteJid} (${savedContact.name}) já está salvo na agenda. Chatbot em silêncio.`);
+          continue;
+        }
+
+        // 0. TRIAGEM OFICIAL TEM PRIORIDADE MÁXIMA E RESPOSTA IMEDIATA:
+        // Se o cliente mandou a ficha de triagem oficial, responde na hora sem esperar nem pausar!
+        if (trimmed && isMensagemTriagem(trimmed)) {
+          infoLog(`[WhatsApp PV] Ficha de triagem oficial recebida de ${remoteJid}! Processando imediatamente...`);
+          humanPauseMap.delete(remoteJid);
+          try { capturarLead(remoteJid, trimmed); } catch (_) {}
+          try { await socket.sendPresenceUpdate("composing", remoteJid); } catch (_) {}
+          
+          const respostaTriagem = responderTriagemOficial(remoteJid, trimmed);
+          if (respostaTriagem && respostaTriagem.trim()) {
+            const sentMsg = await socket.sendMessage(remoteJid, { text: respostaTriagem });
+            if (sentMsg?.key?.id) {
+              botSentMessageIds.add(sentMsg.key.id);
+            }
+            infoLog(`[WhatsApp PV] Resposta oficial de triagem entregue com sucesso para ${remoteJid} ✅`);
+          }
+          try { await socket.sendPresenceUpdate("paused", remoteJid); } catch (_) {}
           continue;
         }
 
@@ -320,7 +332,7 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
       await verificarRegraVisualizacaoUnica(socket, webMessage);
 
       if (webMessage?.message) {
-        messageHandler(socket, webMessage);
+        await messageHandler(socket, webMessage);
       }
 
       if (isAtLeastMinutesInPast(timestamp)) {
@@ -351,7 +363,7 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
           action,
         });
 
-        return;
+        continue;
       }
       if (
         checkIfMemberIsMuted(
@@ -376,7 +388,7 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
           );
         }
 
-        return;
+        continue;
       }
 
       const commonFunctions = loadCommonFunctions({ socket, webMessage });

@@ -1,6 +1,6 @@
 import { strictEqual } from "node:assert";
 import { describe, it } from "node:test";
-import { isLink } from "../middlewares/index.js";
+import { isLink, isSpamOrBlockedLink } from "../middlewares/index.js";
 
 describe("isLink Middleware", () => {
   const testCases = [
@@ -209,6 +209,24 @@ describe("isLink Middleware", () => {
         expected,
         `Para entrada "${input}", esperado ${expected} mas recebeu ${result}`
       );
+    });
+  });
+
+  describe("isSpamOrBlockedLink", () => {
+    it("allows normal news and non-spam links", () => {
+      strictEqual(isSpamOrBlockedLink("https://share.google/qgHKl3GEto2IurKS5"), false);
+      strictEqual(isSpamOrBlockedLink("https://g1.globo.com/ba/bahia/noticia/2026/11/28/samba.ghtml"), false);
+      strictEqual(isSpamOrBlockedLink("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), false);
+    });
+
+    it("allows telegram and +18/preview links", () => {
+      strictEqual(isSpamOrBlockedLink("https://t.me/outro_grupo_spam"), false);
+      strictEqual(isSpamOrBlockedLink("https://privacy.com.br/perfil"), false);
+    });
+
+    it("blocks group invites and spam phrases", () => {
+      strictEqual(isSpamOrBlockedLink("https://chat.whatsapp.com/AbCdEf123456"), true);
+      strictEqual(isSpamOrBlockedLink("Ganhe dinheiro rápido https://exemplo.com/promo"), true);
     });
   });
 });

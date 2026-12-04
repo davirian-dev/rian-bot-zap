@@ -71,27 +71,15 @@
  *
  * Não modifique nada abaixo, a não ser que saiba o que está fazendo!
  */
+import "./preloadEnv.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-
-// Carregador nativo de .env sem dependências extras
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const envPath = path.resolve(__dirname, "..", ".env");
-if (fs.existsSync(envPath)) {
-  const envContent = fs.readFileSync(envPath, "utf-8");
-  for (const line of envContent.split("\n")) {
-    const trimmed = line.trim();
-    if (trimmed && !trimmed.startsWith("#") && trimmed.includes("=")) {
-      const [key, ...values] = trimmed.split("=");
-      process.env[key.trim()] = values.join("=").trim();
-    }
-  }
-}
-
 import { connect } from "./connection.js";
 import { load } from "./loader.js";
 import { startDailyNewsDigest } from "./services/dailyNewsDigest.js";
+import { startNightlyNewspaper } from "./services/nightlyNewspaper.js";
+import { startWeeklyAgenda } from "./services/weeklyAgenda.js";
 import { badMacHandler } from "./utils/badMacHandler.js";
 import {
   bannerLog,
@@ -145,6 +133,8 @@ async function startBot() {
 
     load(socket);
     startDailyNewsDigest(socket);
+    startNightlyNewspaper(socket);
+    startWeeklyAgenda(socket);
 
     setInterval(() => {
       const currentStats = badMacHandler.getStats();
@@ -170,4 +160,38 @@ async function startBot() {
   }
 }
 
+const LOCK_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "assets", "temp", "bot.lock");
+
+function acquireSingleInstanceLock() {
+  try {
+    fs.mkdirSync(path.dirname(LOCK_FILE), { recursive: true });
+    if (fs.existsSync(LOCK_FILE)) {
+      const existingPid = Number(fs.readFileSync(LOCK_FILE, "utf-8").trim());
+      if (existingPid && existingPid !== process.pid) {
+        try {
+          process.kill(existingPid, 0);
+          warningLog(`[Lock] Outra instância do bot já está rodando (PID ${existingPid}). Encerrando duplicata.`);
+          process.exit(42);
+        } catch (_) {
+          // Processo anterior não existe mais; lock obsoleto será substituído
+        }
+      }
+    }
+    fs.writeFileSync(LOCK_FILE, String(process.pid), "utf-8");
+    const releaseLock = () => {
+      try {
+        if (fs.existsSync(LOCK_FILE) && fs.readFileSync(LOCK_FILE, "utf-8").trim() === String(process.pid)) {
+          fs.unlinkSync(LOCK_FILE);
+        }
+      } catch (_) {}
+    };
+    process.on("exit", releaseLock);
+    process.on("SIGINT", () => { releaseLock(); process.exit(0); });
+    process.on("SIGTERM", () => { releaseLock(); process.exit(0); });
+  } catch (err) {
+    warningLog(`[Lock] Aviso ao criar lockfile: ${err.message}`);
+  }
+}
+
+acquireSingleInstanceLock();
 startBot();

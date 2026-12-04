@@ -21,36 +21,16 @@ export function obterMensagemBoasVindasGrupo(grupoNome) {
     return (
 `👋 Oi @member! Bem-vindo(a) à *Portaria do Club Casalzaum* 🔑🔞
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚠️ *LEIA ANTES DE SAIR — LEVA SÓ 20 SEGUNDOS!*
-━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Aqui é apenas a *triagem* — o conteúdo e a resenha rolam no *Grupo Principal* após a verificação anti-fake.
 
-🤔 *O QUE É O CLUB CASALZAUM?*
-Somos o *Davi & a Mari*, um casal real, liberal e criador de conteúdo adulto (+18) 🔞
-Criamos uma comunidade privada com casais exibicionistas, mulheres, criadores de conteúdo e admiradores — tudo em um ambiente de respeito mútuo, resenha quente e muita liberdade.
+✅ *Grátis:* Mulheres, Casais e Criadores +18
+👑 *Homem Solteiro:* acesso VIP (digite *!planos*)
 
-🚪 *E ESSE GRUPO AQUI, O QUE É?*
-Este é apenas a nossa *PORTARIA* — a sala de triagem e recepção.
-Aqui não rola conteúdo ainda. O movimento de verdade (prévias, exibições, resenha, encontros e muito mais) acontece no *Grupo Principal*, que liberamos após uma verificação rápida anti-fake!
+📸 *Para liberar sua entrada, envie aqui ou no PV:*
+• Foto com 👍 + papel com a data de hoje *OU*
+• Áudio de 5s dizendo seu nome e cidade
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✅ *QUEM ENTRA GRATUITAMENTE:*
-
-💃 *Mulher* (solteira ou casada) — 100% grátis
-👩‍❤️‍👨 *Casal* (liberal ou exibicionista) — 100% grátis
-🎬 *Criador(a) de Conteúdo +18* — 100% grátis (pode divulgar prévias!)
-
-👑 *Homem Solteiro* — acesso VIP mediante taxa (para manter o equilíbrio e proteger a privacidade das mulheres do grupo). Digite *!planos* para ver os valores.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📸 *SEU PRÓXIMO PASSO (1 minuto só):*
-Envie aqui no grupo ou no nosso PV uma das opções abaixo para liberar sua entrada:
-• Foto simples com o sinal de 👍 e um papel com a data de hoje *OU*
-• Áudio rápido de 5 segundos dizendo seu nome e cidade
-
-💬 Chame a moderação no privado: *@casalzaumofc*
-
-Aguarda um instante — já estamos te atendendo! 🥂🔥`
+💬 Moderação: *@casalzaumofc* — já te atendemos! 🥂🔥`
     );
   }
 

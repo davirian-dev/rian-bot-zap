@@ -19,15 +19,15 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}garrafahot ➔ Gira a Garrafa Hot e sorteia ações quentes entre 2 membros
 ▢ • ${p}faria ➔ Faria ou Não Faria? Dilemas e fetiches para o grupo votar
 ▢ • ${p}dadoerotico ➔ Rola 2 dados combinando uma ação e uma parte do corpo
+▢ • ${p}fetiche ➔ Sorteia uma fantasia/fetiche picante (sem repetir!)
 ▢ • ${p}roleta-fetiches ➔ Radar de fetiches (Swing, Ménage, Tantra, Hotwife)
+▢ • ${p}forcahot ➔ Jogo da Forca com palavras quentes do meio liberal
 ▢ • ${p}voceprefere ➔ O Que Você Prefere? Dilemas difíceis e escolhas picantes
-▢ • ${p}drink ➔ Carta de receitas de drinks e coquetéis afrodisíacos
 ▢ • ${p}verdadeoudesafio ➔ Verdades picantes ou desafios para esquentar a noite
 ▢ • ${p}desafiohot [@membro] ➔ Desafio liberal ousado para cumprir no grupo
 ▢ • ${p}roleta ➔ Roleta do Casalzaum com prendas provocativas
-▢ • ${p}shippar [@user1 @user2] ➔ Mede a química e compatibilidade de casal
-▢ • ${p}cantada [@alguém] ➔ Cantadas infalíveis, engraçadas ou sedutoras
-▢ • ${p}topfiel [@alguém] ➔ Termômetro da fidelidade e veredito do golpe
+▢ • ${p}drink ➔ Carta de receitas de drinks e coquetéis afrodisíacos
+▢ • ${p}ngl ➔ Caixa de confissões anônimas no grupo
 ▢
 ╰━━─「😈」─━━
 
@@ -41,7 +41,7 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}adivinhe [número] ➔ Adivinhe o número secreto de 1 a 100 com dicas
 ▢ • ${p}quiz [A, B, C ou D] ➔ Perguntas e curiosidades de conhecimentos gerais
 ▢ • ${p}ppt [pedra/papel/tesoura] ➔ Disputa de Jokenpô contra o bot
-▢ • ${p}eununca ➔ Perguntas clássicas do Eu Nunca para interação
+▢ • ${p}eununca ➔ Perguntas do Eu Nunca (edição Club Casalzaum)
 ▢
 ╰━━─「🎯」─━━
 
@@ -56,17 +56,23 @@ export function menuJogosMessage(groupJid) {
 
 ╭━━⪩ 🔥 DINÂMICAS & FLERTE ⪨━━
 ▢
+▢ • ${p}shippar [@user1 @user2] ➔ Calcula a química e compatibilidade de casal
 ▢ • ${p}cantada [@alguém] ➔ Manda uma cantada inteligente, engraçada ou sedutora
 ▢ • ${p}topfiel [@alguém] ➔ Termômetro da fidelidade e veredito do golpe
 ▢ • ${p}signo [seu signo] ➔ Horóscopo do dia, sorte e conselho astral
 ▢ • ${p}piada ➔ Conta uma piada para animar o grupo
-▢ • ${p}shippar [@user1 @user2] ➔ Calcula a compatibilidade amorosa do casal
-▢ • ${p}verdadeoudesafio ➔ Clássico Verdade ou Desafio
-▢ • ${p}desafiohot [@membro] ➔ Desafio liberal ousado para cumprir no grupo
-▢ • ${p}roleta ➔ Gira a roleta picante do meio liberal
 ▢ • ${p}abracar / ${p}beijar / ${p}tapa ➔ Ações de interação direta
 ▢
 ╰━━─「🌶️」─━━
+
+╭━━⪩ 📖 COMO USAR OS JOGOS ⪨━━
+▢
+▢ • *Votação no grupo:* mande *${p}eununca*, *${p}faria* ou *${p}voceprefere* e reaja com os emojis da mensagem.
+▢ • *Desafios & Roletas:* mande *${p}vod*, *${p}roleta*, *${p}fetiche* ou *${p}desafiohot @membro* (sem repetir perguntas!).
+▢ • *Jogos de turno:* inicie com *${p}forca*, *${p}velha*, *${p}quiz* ou *${p}adivinhe* e jogue enviando seu palpite (ex.: *${p}forca a*, *${p}velha 5*).
+▢ • *Guia completo do bot:* digite *${p}comousar*
+▢
+╰━━─「📖」─━━
 
 💡 *Dica:* Todos os jogos são 100% gratuitos e funcionam tanto aqui no grupo quanto no privado! Divirtam-se! 🥂✨`;
 }

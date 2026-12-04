@@ -18,7 +18,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const ATIVIDADE_DB = path.resolve(__dirname, "../../database/atividade-membros.json");
-const PAINEL_MEMBROS_DB = path.resolve(__dirname, "../../../club-casalzaum/painel/membros-reais.json");
 
 // Controle de alerta para não floodar o grupo
 const alertaDebounceMap = new Map();
@@ -121,7 +120,7 @@ export function registrarAtividadeMensagem(webMessage) {
       contatos[idx].mensagensDia = reg.mensagensDia;
       contatos[idx].mensagensSemana = reg.mensagensSemana;
       contatos[idx].mensagensMes = reg.mensagensMes;
-      salvarContatosGrupos(contatos);
+      salvarContatosGrupos(contatos, { syncRemote: false });
     }
   } catch (err) {
     infoLog(`[ActivityTracker] Erro ao registrar atividade: ${err.message}`);
@@ -168,7 +167,7 @@ async function isNsfwVisualContent(webMessage) {
             content: [
               {
                 type: "text",
-                text: 'Analise esta imagem com rigor. Responda APENAS um JSON válido: {"nsfw": true} ou {"nsfw": false}. Marque true SOMENTE se houver nudez explícita, genitália, seios/nádegas expostos, sexo explícito ou conteúdo íntimo adulto +18. Objetos comuns, ventilador, fogo, paisagens, memes, comida, textos, prints ou pessoas vestidas DEVEM retornar {"nsfw": false}.',
+                text: 'Analise esta imagem com rigor. Responda APENAS um JSON válido: {"nsfw": true} ou {"nsfw": false}. Marque true SOMENTE se houver nudez explícita real: genitália exposta, seios femininos totalmente expostos ou ato sexual explícito. Homens sem camisa, selfies de rosto ou tronco, fotos de praia, piscina, biquíni, academia, roupas íntimas sem nudez explícita, memes, textos ou paisagens DEVEM retornar {"nsfw": false}. Em caso de dúvida, retorne {"nsfw": false}.',
               },
               {
                 type: "image_url",

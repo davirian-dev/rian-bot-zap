@@ -127,7 +127,7 @@ export async function connect() {
     auth: state,
     shouldIgnoreJid: (jid) =>
       isJidBroadcast(jid) || isJidStatusBroadcast(jid) || isJidNewsletter(jid),
-    connectTimeoutMs: 30_000,
+    connectTimeoutMs: 60_000,
     keepAliveIntervalMs: 25_000,
     maxMsgRetryCount: 5,
     markOnlineOnConnect: true,
@@ -138,11 +138,24 @@ export async function connect() {
   });
 
   activeSocket = socket;
+  socket.ev.on("creds.update", saveCreds);
 
-  // Inicia o Watchdog 24/7 para verificar a saúde do WebSocket a cada 60 segundos
+  // Inicia o Watchdog 24/7 para verificar a saúde do WebSocket e detectar retorno de suspensão
   if (watchdogInterval) clearInterval(watchdogInterval);
+  let lastWatchdogTick = Date.now();
   watchdogInterval = setInterval(() => {
+    const now = Date.now();
+    const drift = now - lastWatchdogTick;
+    lastWatchdogTick = now;
+
     try {
+      // Se o relógio saltou > 90s para um intervalo de 60s, o PC dormiu/pausou e o socket pode estar zumbi
+      if (drift > 90_000 && !isReconnecting) {
+        warningLog(`[Watchdog 24/7] Pausa de energia detectada (${Math.round(drift / 1000)}s). Reconectando socket...`);
+        triggerSafeReconnect();
+        return;
+      }
+
       if (socket && socket.ws) {
         // readyState: 0=CONNECTING, 1=OPEN, 2=CLOSING, 3=CLOSED
         const state = socket.ws?.readyState ?? socket.ws?.socket?.readyState;
@@ -157,12 +170,18 @@ export async function connect() {
   }, 60_000);
 
   if (!socket.authState.creds.registered) {
+    // Em background (sem terminal), nunca travar esperando digitação: encerra para o loop reiniciar
+    if (!process.stdin.isTTY && !process.env.BOT_PHONE_NUMBER) {
+      errorLog("[Auth] Sessão não registrada e sem terminal interativo. Encerrando para o loop reiniciar (verifique se precisa parear de novo).");
+      await delay(15000);
+      process.exit(1);
+    }
     clearScreenWithBanner();
     console.log(
       'Informe o número do bot (SP/RJ exigem 9º dígito). \nExemplo: "+5511912345678", demais estados: "+554112345678":',
     );
 
-    const phoneNumber = await question("Número: ");
+    const phoneNumber = process.env.BOT_PHONE_NUMBER || (await question("Número: "));
 
     if (!phoneNumber) {
       errorLog(
@@ -230,7 +249,8 @@ export async function connect() {
             warningLog("Conexão perdida!");
             break;
           case DisconnectReason.connectionReplaced:
-            warningLog("Conexão substituída!");
+            warningLog("Conexão substituída por outra instância! Aguardando 60s antes de reconectar para evitar guerra de sessões...");
+            await delay(60_000);
             break;
           case DisconnectReason.multideviceMismatch:
             warningLog("Dispositivo incompatível!");
@@ -265,8 +285,6 @@ O prefixo padrão definido no config.js é ${PREFIX}`,
       infoLog("Atualizando conexão...");
     }
   });
-
-  socket.ev.on("creds.update", saveCreds);
 
   return socket;
 }

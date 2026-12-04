@@ -8,14 +8,14 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { infoLog, errorLog, successLog } from "../utils/logger.js";
+import { salvarDadosPainelPrivados } from "./clubCasalzaumSync.js";
+import { getActiveSocket } from "../connection.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const BOT_GRUPOS_DB = path.resolve(__dirname, "../../database/contatos-grupos.json");
-const PAINEL_GRUPOS_DB = path.resolve(__dirname, "../../../club-casalzaum/painel/contatos-grupos.json");
 const TRIAGENS_DB = path.resolve(__dirname, "../../database/triagens-club.json");
-const PAINEL_TRIAGENS_DB = path.resolve(__dirname, "../../../club-casalzaum/painel/dados-triagem.json");
 
 /**
  * Lê os contatos salvos de grupos
@@ -33,14 +33,13 @@ export function lerContatosGrupos() {
 /**
  * Salva a lista de contatos dos grupos no banco e sincroniza com o Painel Web
  */
-export function salvarContatosGrupos(lista) {
+export function salvarContatosGrupos(lista, { syncRemote = true } = {}) {
   try {
     const jsonStr = JSON.stringify(lista, null, 2);
     fs.writeFileSync(BOT_GRUPOS_DB, jsonStr, "utf-8");
 
-    const painelDir = path.dirname(PAINEL_GRUPOS_DB);
-    if (fs.existsSync(painelDir)) {
-      fs.writeFileSync(PAINEL_GRUPOS_DB, jsonStr, "utf-8");
+    if (syncRemote) {
+      salvarDadosPainelPrivados("contatos-grupos", lista);
     }
   } catch (err) {
     errorLog(`[GroupMembersSaver] Erro ao salvar contatos dos grupos: ${err.message}`);
@@ -211,12 +210,8 @@ export async function registrarEventoParticipante(socket, data) {
 
     // Sincroniza triagens atualizadas com a nova entrada
     try {
-      const jsonStr = JSON.stringify(triagens, null, 2);
-      fs.writeFileSync(TRIAGENS_DB, jsonStr, "utf-8");
-      const painelDir = path.dirname(PAINEL_TRIAGENS_DB);
-      if (fs.existsSync(painelDir)) {
-        fs.writeFileSync(PAINEL_TRIAGENS_DB, jsonStr, "utf-8");
-      }
+      fs.writeFileSync(TRIAGENS_DB, JSON.stringify(triagens, null, 2), "utf-8");
+      salvarDadosPainelPrivados("dados-triagem", triagens);
     } catch (_) {}
 
     successLog(`[GroupTracker] ✅ Contato(s) de quem entrou no grupo "${grupoNome}" salvo(s) com sucesso no banco e painel!`);
@@ -225,17 +220,32 @@ export async function registrarEventoParticipante(socket, data) {
   }
 }
 
+let groupSyncTimeout = null;
+let groupSyncInterval = null;
+
 /**
  * Inicia o rastreamento periódico dos grupos
  */
 export function iniciarRastreamentoGrupos(socket) {
+  if (groupSyncTimeout) clearTimeout(groupSyncTimeout);
+  if (groupSyncInterval) clearInterval(groupSyncInterval);
+
+  const runSync = () => {
+    const liveSocket = getActiveSocket() || socket;
+    const readyState = liveSocket?.ws?.readyState ?? liveSocket?.ws?.socket?.readyState;
+    if (
+      !liveSocket ||
+      !liveSocket.authState?.creds?.registered ||
+      (readyState !== undefined && readyState !== 1)
+    ) {
+      return;
+    }
+    sincronizarTodosGrupos(liveSocket);
+  };
+
   // Executa uma varredura após 8 segundos para estabilização da conexão
-  setTimeout(() => {
-    sincronizarTodosGrupos(socket);
-  }, 8000);
+  groupSyncTimeout = setTimeout(runSync, 8000);
 
   // Reexecuta periodicamente a cada 15 minutos para manter 100% atualizado
-  setInterval(() => {
-    sincronizarTodosGrupos(socket);
-  }, 15 * 60 * 1000);
+  groupSyncInterval = setInterval(runSync, 15 * 60 * 1000);
 }

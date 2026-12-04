@@ -13,6 +13,8 @@
  *
  * @author Dev Gui
  */
+import { recordGroupMessageForNewspaper } from "../services/nightlyNewspaper.js";
+
 export async function customMiddleware({
   socket,
   webMessage,
@@ -21,6 +23,11 @@ export async function customMiddleware({
   action,
   data,
 }) {
-  // Adicione sua lógica customizada aqui
-  // Este arquivo é SEU - modifique à vontade!
+  if (type === "message" && commonFunctions?.isGroup) {
+    recordGroupMessageForNewspaper(
+      commonFunctions.remoteJid,
+      webMessage?.pushName,
+      commonFunctions.fullMessage
+    );
+  }
 }

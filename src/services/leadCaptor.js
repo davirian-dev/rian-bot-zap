@@ -8,12 +8,12 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { infoLog, errorLog } from "../utils/logger.js";
+import { salvarDadosPainelPrivados } from "./clubCasalzaumSync.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const BOT_DB_PATH = path.resolve(__dirname, "../../database/triagens-club.json");
-const PAINEL_DB_PATH = path.resolve(__dirname, "../../../club-casalzaum/painel/dados-triagem.json");
 
 /**
  * Lê a lista atual de triagens
@@ -36,11 +36,7 @@ export function salvarTriagens(triagens) {
     const jsonStr = JSON.stringify(triagens, null, 2);
     fs.writeFileSync(BOT_DB_PATH, jsonStr, "utf-8");
 
-    // Sincroniza diretamente com o painel web se a pasta existir
-    const painelDir = path.dirname(PAINEL_DB_PATH);
-    if (fs.existsSync(painelDir)) {
-      fs.writeFileSync(PAINEL_DB_PATH, jsonStr, "utf-8");
-    }
+    salvarDadosPainelPrivados("dados-triagem", triagens);
   } catch (err) {
     errorLog(`[LeadCaptor] Erro ao salvar triagens: ${err.message}`);
   }
@@ -123,7 +119,7 @@ function parseTriagemMessage(text) {
 
   const getField = (pattern) => {
     const match = text.match(pattern);
-    return match ? match[1].trim().replace(/^[*_~`]+|[*_~`]+$/g, "") : "";
+    return match && match[1] ? match[1].trim().replace(/^[*_~`]+|[*_~`]+$/g, "") : "";
   };
 
   const nome = getField(/(?:Nome \/ Identificação|Nome|Identificação):?\*?\s*([^\n\r*]+)/i) || "Candidato";
@@ -133,7 +129,7 @@ function parseTriagemMessage(text) {
   const cidade = getField(/Cidade\/Estado:\*?\s*([^\n\r*]+)/i) || "Salvador";
   const experiencia = getField(/Experiência:\*?\s*([^\n\r*]+)/i) || "Iniciante";
   const referencia = getField(/(?:Perfil de Referência|Link do Perfil de Criador|Link Criador)[^:]*:\*?\s*([^\n\r*]+)/i) || "Não informado";
-  const objetivo = getField(/Objetivo Principal|Objetivo:\*?\s*([^\n\r*]+)/i) || "Encontros e conexões liberais";
+  const objetivo = getField(/(?:Objetivo Principal|Objetivo):?\*?\s*([^\n\r*]+)/i) || "Encontros e conexões liberais";
   const vendeConteudo = getField(/Produz\/Vende Conteúdo:\*?\s*([^\n\r*]+)/i) || "Não";
   const collab = getField(/Interesse em Collab:\*?\s*([^\n\r*]+)/i) || "Não";
   const festas = getField(/Interesse em Festas:\*?\s*([^\n\r*]+)/i) || "Não";

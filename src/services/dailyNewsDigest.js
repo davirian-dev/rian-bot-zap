@@ -9,28 +9,62 @@ import { encodeNewsletterMessage, generateMessageIDV2 } from "../../node_modules
 import { DEFAULT_ORIGIN } from "../../node_modules/baileys/lib/Defaults/index.js";
 import { WAProto } from "../../node_modules/baileys/lib/Types/index.js";
 import { getActiveSocket } from "../connection.js";
+import { imageAIModel } from "./spider-x-api.js";
+import { buildNewspaperCoverBuffer } from "./nightlyNewspaper.js";
 import { errorLog, infoLog, warningLog } from "../utils/logger.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.resolve(__dirname, "../../database/daily-digest-state.json");
 const DB_PATH = "C:\\Projetos\\portal-noticias-liberal\\backend\\data\\noticias.db";
+const LOCAL_FALLBACK_IMAGES = [
+  "C:\\Projetos\\club-casalzaum\\assets\\og_brasao_1200x630.jpg",
+  path.resolve(__dirname, "../../assets/images/perfil-casal.png"),
+];
+const REMOTE_FALLBACK_IMAGE = "https://clubcasalzaum.vercel.app/assets/og_brasao_1200x630.jpg";
 
-function queryNoticiasFromDb(limit = 20, maxAgeDays = 14) {
+function getFallbackDigestImage() {
+  if (process.env.DAILY_DIGEST_FALLBACK_IMAGE) {
+    return process.env.DAILY_DIGEST_FALLBACK_IMAGE;
+  }
+  const localFound = LOCAL_FALLBACK_IMAGES.find((p) => fs.existsSync(p));
+  return localFound || REMOTE_FALLBACK_IMAGE;
+}
+
+function isSupportedImageSource(src) {
+  return Boolean(src && typeof src === "string" && (src.startsWith("http") || fs.existsSync(src)));
+}
+
+function queryNoticiasFromDb(limit = 20, maxAgeDays = 14, { excludeSentIds = [], onlyUnsent = true } = {}) {
   try {
     const db = new Database(DB_PATH, { readonly: true });
-    const rows = db
-      .prepare("SELECT * FROM noticias WHERE status = 'published' ORDER BY id DESC LIMIT ?")
-      .all(limit * 3);
+    const sql = onlyUnsent
+      ? "SELECT * FROM noticias WHERE status = 'published' AND COALESCE(whatsapp_sent, 0) = 0 ORDER BY id DESC LIMIT ?"
+      : "SELECT * FROM noticias WHERE status = 'published' ORDER BY id DESC LIMIT ?";
+    const rows = db.prepare(sql).all(limit * 4);
     db.close();
 
+    const excluded = new Set(excludeSentIds);
+    const seenTitles = new Set();
     const cutoffMs = Date.now() - maxAgeDays * 86_400_000;
     const recent = (rows || [])
+      .filter((r) => !excluded.has(r.id))
       .map((r) => {
         const ts = Date.parse(r.published_date || "") || 0;
-        return { ...r, _pubTs: ts };
+        const text = `${r.title || ""} ${r.summary || ""} ${r.category || ""}`.toLowerCase();
+        let priority = 0;
+        if (r.image_url && r.image_url.startsWith("http")) priority += 3;
+        if (/salvador|bahia|lauro de freitas/.test(text)) priority += 4;
+        if (/swing|casa de swing|liberal|onlyfans|privacy|creator|famoso|famosa|\+18/.test(text)) priority += 2;
+        return { ...r, _pubTs: ts, _priority: priority };
       })
       .filter((r) => r._pubTs >= cutoffMs)
-      .sort((a, b) => b._pubTs - a._pubTs);
+      .sort((a, b) => b._priority - a._priority || b._pubTs - a._pubTs)
+      .filter((r) => {
+        const key = (r.original_title || r.title || "").trim().toLowerCase();
+        if (key && seenTitles.has(key)) return false;
+        if (key) seenTitles.add(key);
+        return true;
+      });
 
     return recent.slice(0, limit);
   } catch (err) {
@@ -39,69 +73,202 @@ function queryNoticiasFromDb(limit = 20, maxAgeDays = 14) {
   }
 }
 
-export async function buildTopicStyleNewsletter(limit = 4) {
-  const rows = queryNoticiasFromDb(15);
+function markNoticiasAsSentInDb(articleIds = []) {
+  if (!Array.isArray(articleIds) || articleIds.length === 0) return;
+  try {
+    const db = new Database(DB_PATH);
+    const nowStr = new Date().toISOString().replace("T", " ").slice(0, 19);
+    const stmt = db.prepare(
+      "UPDATE noticias SET whatsapp_sent = 1, whatsapp_sent_at = ? WHERE id = ?",
+    );
+    const tx = db.transaction((ids) => {
+      for (const id of ids) {
+        stmt.run(nowStr, id);
+      }
+    });
+    tx(articleIds);
+    db.close();
+    infoLog(`DailyDigest: ${articleIds.length} notícia(s) marcada(s) como enviadas (IDs: ${articleIds.join(", ")})`);
+  } catch (err) {
+    warningLog(`DailyDigest: não foi possível marcar notícias como enviadas no SQLite: ${err.message}`);
+  }
+}
+
+async function triggerPortalCollectorIfNeeded(minUnsent = 4, excludeSentIds = []) {
+  const current = queryNoticiasFromDb(minUnsent, 14, { excludeSentIds, onlyUnsent: true });
+  if (current.length >= minUnsent) return;
+
+  const portalUrl = process.env.PORTAL_NOTICIAS_URL || "http://127.0.0.1:8080";
+  const adminKey = process.env.PORTAL_ADMIN_KEY || "casalzaum2026";
+  try {
+    infoLog(`DailyDigest: apenas ${current.length} notícia(s) inédita(s) no banco — acionando coletor do portal...`);
+    const res = await fetch(`${portalUrl}/admin/trigger-collector`, {
+      method: "POST",
+      body: new URLSearchParams({ key: adminKey }),
+      signal: AbortSignal.timeout(45_000),
+    });
+    infoLog(`DailyDigest: coletor do portal respondeu com status ${res.status}`);
+  } catch (err) {
+    warningLog(`DailyDigest: não foi possível acionar coletor do portal: ${err.message}`);
+  }
+}
+
+async function generateControversialCaptions(mainItem) {
+  const fallbackGroup = [
+    `🔥 *${mainItem.title}*`,
+    "",
+    mainItem.summary,
+    "",
+    "💬 *E aí, qual a opinião de vocês? Concordam ou é exagero?*",
+    mainItem.original_url ? `🔗 ${mainItem.original_url}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const fallbackChannel = [
+    `🚨 *${mainItem.title}*`,
+    "",
+    mainItem.summary,
+    "",
+    "🔥 *Concordo*  |  🤡 *Exagero* — reaja abaixo!",
+    mainItem.original_url ? `🔗 ${mainItem.original_url}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    return { groupCaption: fallbackGroup, channelCaption: fallbackChannel };
+  }
+
+  try {
+    const openai = new OpenAI({ apiKey });
+    const completion = await openai.chat.completions.create({
+      model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+      temperature: 0.85,
+      response_format: { type: "json_object" },
+      messages: [
+        {
+          role: "system",
+          content:
+            "Você é o editor do Club Casalzaum (meio liberal, casas de swing, creators +18, famosos do meio, com foco em Brasil e Salvador/BA). Escreva em português do Brasil, tom provocativo, atual e polêmico para gerar debate, sem usar palavras explícitas/pornográficas que derrubem o WhatsApp. Retorne apenas JSON válido com as chaves groupCaption e channelCaption.",
+        },
+        {
+          role: "user",
+          content: `Transforme esta notícia em 2 versões curtas (máximo 5 linhas cada):
+Título: ${mainItem.title}
+Resumo: ${mainItem.summary}
+Link: ${mainItem.original_url || ""}
+
+Regras:
+- groupCaption: resumo direto + pergunta polêmica que divida opiniões no Grupo Geral.
+- channelCaption: manchete forte + gancho curioso + CTA de reação por emoji ("🔥 Concordo | 🤡 Exagero").
+- Inclua o link no final se existir.`,
+        },
+      ],
+    });
+
+    const raw = completion.choices?.[0]?.message?.content;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.groupCaption && parsed.channelCaption) {
+        return {
+          groupCaption: parsed.groupCaption,
+          channelCaption: parsed.channelCaption,
+        };
+      }
+    }
+  } catch (err) {
+    warningLog(`DailyDigest: erro ao gerar copy polêmica na OpenAI, usando fallback: ${err.message}`);
+  }
+
+  return { groupCaption: fallbackGroup, channelCaption: fallbackChannel };
+}
+
+function extractDigestHeadlines(text, max = 3) {
+  const lines = String(text || "")
+    .split("\n")
+    .map((l) => l.replace(/[*_`]/g, "").trim())
+    .filter((l) => l.startsWith("•") || l.startsWith("-") || l.startsWith("🔥") || l.startsWith("💬") || l.startsWith("🔞"));
+
+  const cleaned = lines
+    .map((l) => l.replace(/^[•\-\s]+/, "").trim())
+    .filter((l) => l.length >= 12);
+
+  if (cleaned.length > 0) return cleaned.slice(0, max);
+
+  return [
+    "Destaques do meio liberal, eventos e tendências de hoje!",
+    "Veja os temas mais comentados na comunidade Club Casalzaum.",
+    "Comente no grupo qual assunto você quer ver amanhã!",
+  ];
+}
+
+async function generateDigestAICoverFile(headlines, backgroundImageUrl = null) {
+  try {
+    let bgUrl = backgroundImageUrl;
+    if (!bgUrl) {
+      const imgData = await imageAIModel(
+        "recraft-v4-1-flash-v2",
+        "Fotografia editorial realista de casal elegante em lounge noturno moderno com iluminação neon quente e clima sofisticado de revista lifestyle, sem texto, sem letras, sem palavras"
+      );
+      if (imgData?.image) bgUrl = imgData.image;
+    }
+
+    const coverBuffer = await buildNewspaperCoverBuffer(headlines, bgUrl, {
+      badgePrefix: "GIRO DE NOTÍCIAS",
+      title: "CASALZAUM NEWS",
+      subtitle: "DESTAQUES DO MEIO LIBERAL & COMUNIDADE",
+      footer: "💬 Qual sua opinião sobre os destaques de hoje?",
+    });
+
+    const outPath = path.resolve(__dirname, "../../assets/temp/daily-digest-cover.jpg");
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, coverBuffer);
+    return outPath;
+  } catch (err) {
+    warningLog(`DailyDigest: falha ao gerar capa IA (${err.message})`);
+    return null;
+  }
+}
+
+export async function buildTopicStyleNewsletter(limit = 4, { onlyUnsent = true } = {}) {
+  const state = loadState();
+  const excludeSentIds = onlyUnsent ? state.sentArticleIds || [] : [];
+  const rows = queryNoticiasFromDb(15, 14, { excludeSentIds, onlyUnsent });
   let items = rows.filter((n) => n.image_url && n.image_url.startsWith("http"));
   if (items.length === 0) {
     items = rows;
   }
 
   if (items.length === 0) {
+    const fallback = await generateClubCasalzaumDigest();
+    const aiCoverPath = await generateDigestAICoverFile(extractDigestHeadlines(fallback));
     return {
-      imageUrl: null,
-      caption: await generateClubCasalzaumDigest(),
+      imageUrl: aiCoverPath || getFallbackDigestImage(),
+      caption: fallback,
+      groupCaption: fallback,
+      channelCaption: fallback,
+      articleIds: [],
     };
   }
 
   const mainItem = items[0];
-  const selectedItems = items.slice(0, limit);
-
-  const lines = [
-    "🔥 *Club Casalzaum News • Universo Liberal, Festas & Creators*",
-    "Edição Matinal",
-    "",
-    "⭐ *Notícia em Destaque*",
-    `📝 *${mainItem.title}*`,
-    mainItem.summary,
-    `🔗 ${mainItem.original_url}`,
-    "",
-    "---",
-    "",
-  ];
-
-  const grouped = {};
-  for (const item of selectedItems.slice(1)) {
-    const cat = item.category || "Geral";
-    if (!grouped[cat]) grouped[cat] = [];
-    grouped[cat].push(item);
-  }
-
-  for (const [catName, catItems] of Object.entries(grouped)) {
-    let icon = "💬";
-    if (catName.includes("Salvador")) icon = "📍";
-    else if (catName.includes("Brasil")) icon = "🇧🇷";
-    else if (catName.includes("Mundo")) icon = "🌍";
-    else if (catName.includes("Criadores")) icon = "💎";
-    else if (catName.includes("Eventos")) icon = "🥂";
-    else if (catName.includes("Comportamento")) icon = "✨";
-
-    lines.push(`${icon} *${catName}*`);
-    for (const it of catItems) {
-      lines.push(`📝 *${it.title}*`);
-      lines.push(it.summary);
-      lines.push(`🔗 ${it.original_url}`);
-      lines.push("");
-    }
-  }
-
-  lines.push("📢 *Acompanhe tudo em tempo real no nosso Canal Oficial:*");
-  lines.push("👉 https://whatsapp.com/channel/0029VbEHUMvFnSz2CnO59y3L");
-  lines.push("");
-  lines.push("_Club Casalzaum • Liberdade com elegância_");
+  const { groupCaption, channelCaption } = await generateControversialCaptions(mainItem);
+  const finalImage =
+    mainItem.image_url ||
+    (await generateDigestAICoverFile([
+      mainItem.titulo || "Destaque do dia no Portal Liberal",
+      ...extractDigestHeadlines(groupCaption, 2),
+    ])) ||
+    getFallbackDigestImage();
 
   return {
-    imageUrl: mainItem.image_url,
-    caption: lines.join("\n"),
+    imageUrl: finalImage,
+    caption: groupCaption,
+    groupCaption,
+    channelCaption,
+    articleIds: [mainItem.id],
   };
 }
 
@@ -241,103 +408,114 @@ function waitForMessageAck(socket, msgId, timeoutMs = 8000) {
   });
 }
 
-export async function sendDigestToTarget(socket, jid, digestData) {
-  const isNewsletter = jid.endsWith("@newsletter");
-  const hasImage = Boolean(digestData.imageUrl && digestData.imageUrl.startsWith("http"));
+async function trySendNewsletterImage(socket, jid, imageSource, targetCaption) {
+  let tempFilePath = null;
+  try {
+    const { filePath, fileSha256, fileLength } = await getRawMediaUploadData(
+      { url: imageSource },
+      "image",
+    );
+    tempFilePath = filePath;
 
-  if (isNewsletter && hasImage) {
-    let tempFilePath = null;
-    try {
-      const { filePath, fileSha256, fileLength } = await getRawMediaUploadData(
-        { url: digestData.imageUrl },
-        "image",
-      );
-      tempFilePath = filePath;
+    const token = fileSha256
+      .toString("base64")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "");
 
-      const token = fileSha256
-        .toString("base64")
-        .replace(/\+/g, "-")
-        .replace(/\//g, "_")
-        .replace(/=+$/, "");
-
-      const uploadInfo = await socket.refreshMediaConn(false);
-      let uploadRes = null;
-      for (const { hostname } of uploadInfo.hosts || []) {
-        const auth = encodeURIComponent(uploadInfo.auth);
-        const uploadUrl = `https://${hostname}/newsletter/newsletter-image/${token}?auth=${auth}&token=${token}`;
-        try {
-          const res = await uploadWithNodeHttp({
-            url: uploadUrl,
-            filePath,
-            headers: { "Content-Type": "application/octet-stream", Origin: DEFAULT_ORIGIN },
-            timeoutMs: 30_000,
-          });
-          if (res && (res.url || res.direct_path)) {
-            uploadRes = res;
-            break;
-          }
-        } catch {
-          // try next CDN host
-        }
-      }
-
-      if (uploadRes) {
-        const msg = WAProto.Message.fromObject({
-          imageMessage: WAProto.Message.ImageMessage.fromObject({
-            url: uploadRes.url,
-            directPath: uploadRes.direct_path,
-            mimetype: "image/jpeg",
-            caption: digestData.caption,
-            fileSha256,
-            fileLength,
-          }),
+    const uploadInfo = await socket.refreshMediaConn(false);
+    let uploadRes = null;
+    for (const { hostname } of uploadInfo.hosts || []) {
+      const auth = encodeURIComponent(uploadInfo.auth);
+      const uploadUrl = `https://${hostname}/newsletter/newsletter-image/${token}?auth=${auth}&token=${token}`;
+      try {
+        const res = await uploadWithNodeHttp({
+          url: uploadUrl,
+          filePath,
+          headers: { "Content-Type": "application/octet-stream", Origin: DEFAULT_ORIGIN },
+          timeoutMs: 30_000,
         });
-        const bytes = encodeNewsletterMessage(msg);
-        const msgId = generateMessageIDV2(socket.user?.id);
-        const ackPromise = waitForMessageAck(socket, msgId);
-
-        await socket.sendNode({
-          tag: "message",
-          attrs: {
-            to: jid,
-            id: msgId,
-            type: "media",
-            ...(uploadRes.handle ? { media_id: uploadRes.handle } : {}),
-          },
-          content: [{ tag: "plaintext", attrs: { mediatype: "image" }, content: bytes }],
-        });
-
-        const ack = await ackPromise;
-        if (ack.ok) {
-          return { ok: true, withImage: true, serverId: ack.serverId, msgId };
+        if (res && (res.url || res.direct_path)) {
+          uploadRes = res;
+          break;
         }
-        warningLog(`DailyDigest: newsletter image ACK error=${ack.error}, tentando fallback texto`);
-      }
-    } catch (imgErr) {
-      warningLog(`DailyDigest: falha ao enviar imagem para canal (${imgErr.message}), usando texto`);
-    } finally {
-      if (tempFilePath) {
-        await fsp.unlink(tempFilePath).catch(() => {});
+      } catch {
+        // try next CDN host
       }
     }
 
-    const res = await socket.sendMessage(jid, { text: digestData.caption });
+    if (uploadRes) {
+      const msg = WAProto.Message.fromObject({
+        imageMessage: WAProto.Message.ImageMessage.fromObject({
+          url: uploadRes.url,
+          directPath: uploadRes.direct_path,
+          mimetype: "image/jpeg",
+          caption: targetCaption,
+          fileSha256,
+          fileLength,
+        }),
+      });
+      const bytes = encodeNewsletterMessage(msg);
+      const msgId = generateMessageIDV2(socket.user?.id);
+      const ackPromise = waitForMessageAck(socket, msgId);
+
+      await socket.sendNode({
+        tag: "message",
+        attrs: {
+          to: jid,
+          id: msgId,
+          type: "media",
+          ...(uploadRes.handle ? { media_id: uploadRes.handle } : {}),
+        },
+        content: [{ tag: "plaintext", attrs: { mediatype: "image" }, content: bytes }],
+      });
+
+      const ack = await ackPromise;
+      if (ack.ok) {
+        return { ok: true, withImage: true, serverId: ack.serverId, msgId };
+      }
+      warningLog(`DailyDigest: newsletter image ACK error=${ack.error}`);
+    }
+  } catch (imgErr) {
+    warningLog(`DailyDigest: falha ao enviar imagem (${imageSource}) para canal (${imgErr.message})`);
+  } finally {
+    if (tempFilePath) {
+      await fsp.unlink(tempFilePath).catch(() => {});
+    }
+  }
+  return null;
+}
+
+export async function sendDigestToTarget(socket, jid, digestData) {
+  const isNewsletter = jid.endsWith("@newsletter");
+  const targetCaption = isNewsletter
+    ? digestData.channelCaption || digestData.caption
+    : digestData.groupCaption || digestData.caption;
+  const fallbackImage = getFallbackDigestImage();
+  const candidateImages = [...new Set([digestData.imageUrl, fallbackImage])].filter(isSupportedImageSource);
+
+  if (isNewsletter) {
+    for (const imgSrc of candidateImages) {
+      const sent = await trySendNewsletterImage(socket, jid, imgSrc, targetCaption);
+      if (sent) return sent;
+    }
+    const res = await socket.sendMessage(jid, { text: targetCaption });
     return { ok: true, withImage: false, msgId: res?.key?.id };
   }
 
-  if (hasImage) {
+  for (const imgSrc of candidateImages) {
     try {
       const res = await socket.sendMessage(jid, {
-        image: { url: digestData.imageUrl },
-        caption: digestData.caption,
+        image: { url: imgSrc },
+        caption: targetCaption,
       });
       return { ok: true, withImage: true, msgId: res?.key?.id };
     } catch (imgErr) {
-      warningLog(`DailyDigest: falha ao enviar imagem para grupo (${imgErr.message}), usando texto`);
+      warningLog(`DailyDigest: falha ao enviar imagem (${imgSrc}) para grupo (${imgErr.message})`);
     }
   }
 
-  const res = await socket.sendMessage(jid, { text: digestData.caption });
+  const res = await socket.sendMessage(jid, { text: targetCaption });
   return { ok: true, withImage: false, msgId: res?.key?.id };
 }
 
@@ -353,7 +531,12 @@ export function startDailyNewsDigest(socket) {
     .split(",")
     .map((j) => j.trim())
     .filter(Boolean);
-  const targetTime = process.env.DAILY_DIGEST_TIME || "08:00";
+  const rawTimes = process.env.DAILY_DIGEST_TIMES || process.env.DAILY_DIGEST_TIME || "08:00";
+  const targetTimes = rawTimes
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .sort();
 
   // Auto-resolução do canal Club Casalzaum caso ainda não esteja na lista
   const defaultChannelCode = process.env.DAILY_DIGEST_CHANNEL_CODE || "0029VbEHUMvFnSz2CnO59y3L";
@@ -374,28 +557,41 @@ export function startDailyNewsDigest(socket) {
   }
 
   infoLog(
-    `DailyDigest: agendado diariamente a partir das ${targetTime} (BRT) para ${targetJids.length} destino(s): ${targetJids.join(", ")}`,
+    `DailyDigest: agendado diariamente nos horários ${targetTimes.join(", ")} (BRT) para ${targetJids.length} destino(s): ${targetJids.join(", ")}`,
   );
 
+  let isSendingDigest = false;
+
   const runDailyCheck = async () => {
+    if (isSendingDigest) return;
+    isSendingDigest = true;
     try {
       const nowTime = getCurrentTimeBR();
-      if (nowTime < targetTime) return;
-
       const todayKey = getTodayKey();
       const state = loadState();
-      if (state.lastSentDate === todayKey) return;
+      const sentSlots = Array.isArray(state.sentSlots) ? state.sentSlots : [];
+
+      const dueSlot = targetTimes.find(
+        (slot) => nowTime >= slot && !sentSlots.includes(`${todayKey}|${slot}`),
+      );
+      if (!dueSlot) return;
 
       const liveSocket = getActiveSocket() || socket;
       if (!liveSocket?.user) return;
 
-      const digestData = await buildTopicStyleNewsletter(4);
+      await triggerPortalCollectorIfNeeded(4, state.sentArticleIds || []);
+      const digestData = await buildTopicStyleNewsletter(4, { onlyUnsent: true });
       let anySent = false;
 
-      for (const jid of targetJids) {
+      for (let i = 0; i < targetJids.length; i++) {
+        const jid = targetJids[i];
+        if (i > 0) {
+          const jitterMs = 20_000 + Math.floor(Math.random() * 25_000);
+          await new Promise((resolve) => setTimeout(resolve, jitterMs));
+        }
         try {
           const result = await sendDigestToTarget(liveSocket, jid, digestData);
-          infoLog(`DailyDigest: boletim diário enviado para ${jid} (imagem=${result.withImage})`);
+          infoLog(`DailyDigest: pauta enviada (${dueSlot}) para ${jid} (imagem=${result.withImage})`);
           anySent = true;
         } catch (sendErr) {
           errorLog(`DailyDigest: falha ao enviar para ${jid}: ${sendErr.message}`);
@@ -403,10 +599,21 @@ export function startDailyNewsDigest(socket) {
       }
 
       if (anySent) {
-        saveState({ lastSentDate: todayKey, sentAt: new Date().toISOString() });
+        markNoticiasAsSentInDb(digestData.articleIds);
+        const prevIds = Array.isArray(state.sentArticleIds) ? state.sentArticleIds : [];
+        const mergedIds = [...new Set([...prevIds, ...(digestData.articleIds || [])])].slice(-200);
+        const mergedSlots = [...new Set([...sentSlots, `${todayKey}|${dueSlot}`])].slice(-30);
+        saveState({
+          lastSentDate: todayKey,
+          sentAt: new Date().toISOString(),
+          sentArticleIds: mergedIds,
+          sentSlots: mergedSlots,
+        });
       }
     } catch (err) {
       errorLog(`DailyDigest: falha ao enviar boletim: ${err.message}`);
+    } finally {
+      isSendingDigest = false;
     }
   };
 

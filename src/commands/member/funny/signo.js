@@ -18,7 +18,7 @@ const SIGNOS = {
 export default {
   name: "signo",
   description: "Mostra a previsão astrológica e o humor do seu signo",
-  commands: ["signo", "horoscopo", "astrologia"],
+  commands: ["signo", "astrologia"],
   usage: `${PREFIX}signo [seu signo]`,
   /**
    * @param {CommandHandleProps} props

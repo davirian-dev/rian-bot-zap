@@ -17,10 +17,12 @@ import {
   isAdmin,
   isBotOwner,
   isLink,
+  isSpamOrBlockedLink,
   verifyPrefix,
 } from "../middlewares/index.js";
 import { processAutoSticker } from "../services/sticker.js";
 import { badMacHandler } from "./badMacHandler.js";
+import { checkCommandCooldown } from "./commandCooldown.js";
 import {
   getAutoResponderResponse,
   getPrefix,
@@ -55,7 +57,7 @@ export async function dynamicCommand(paramsHandler, startProcess) {
   const isGroup = remoteJid?.endsWith("@g.us");
   const activeGroup = isGroup && isActiveGroup(remoteJid);
 
-  if (activeGroup && isActiveAntiLinkGroup(remoteJid) && isLink(fullMessage)) {
+  if (activeGroup && isActiveAntiLinkGroup(remoteJid) && isSpamOrBlockedLink(fullMessage)) {
     if (!userLid) {
       return;
     }
@@ -88,7 +90,7 @@ export async function dynamicCommand(paramsHandler, startProcess) {
         );
       } else {
         await sendReply(
-          `⚠️ *@${userNum}*, links não são permitidos neste grupo!
+          `⚠️ *@${userNum}*, links de outros grupos ou spam não são permitidos neste grupo!
 Sua mensagem foi apagada.
 
 📌 *Advertência:* ${warns}/${limit} (Ao atingir o limite você será removido).`,
@@ -108,17 +110,15 @@ Sua mensagem foi apagada.
     }
   }
 
-  const { type, command } = await findCommandImport(commandName);
-
   if (ONLY_GROUP_ID && ONLY_GROUP_ID !== remoteJid) {
     return;
   }
 
+  let type = null;
+  let command = null;
+
   if (activeGroup) {
-    if (
-      !verifyPrefix(prefix, remoteJid) ||
-      !hasTypeAndCommand({ type, command })
-    ) {
+    if (!verifyPrefix(prefix, remoteJid)) {
       if (isActiveAutoResponderGroup(remoteJid)) {
         const response = getAutoResponderResponse(fullMessage);
 
@@ -138,6 +138,12 @@ Sua mensagem foi apagada.
       return;
     }
 
+    ({ type, command } = await findCommandImport(commandName));
+
+    if (!hasTypeAndCommand({ type, command })) {
+      return;
+    }
+
     if (!(await checkPermission({ type, ...paramsHandler }))) {
       await sendErrorReply(
         "Você não tem permissão para executar este comando!"
@@ -154,6 +160,13 @@ Sua mensagem foi apagada.
       );
       return;
     }
+  }
+
+  if (!activeGroup) {
+    if (!verifyPrefix(prefix, remoteJid)) {
+      return;
+    }
+    ({ type, command } = await findCommandImport(commandName));
   }
 
   if (isGroup && !isBotOwner({ userLid }) && !activeGroup) {
@@ -207,6 +220,18 @@ Sua mensagem foi apagada.
     if (!(await checkPermission({ type, ...paramsHandler }))) {
       await sendErrorReply(
         "⛔ Apenas os administradores (Davi & Mari / Casalzaum) podem executar este comando!"
+      );
+      return;
+    }
+  }
+
+  // Cooldown por usuário em comandos pagos de Audio AI / Image AI (dono isento)
+  const isOwnerUser = await checkPermission({ type: "owner", ...paramsHandler }).catch(() => false);
+  if (!isOwnerUser) {
+    const cooldown = checkCommandCooldown(command?.name, userLid || remoteJid);
+    if (!cooldown.allowed) {
+      await sendWarningReply(
+        `⏳ Aguarde *${cooldown.remainingSeconds}s* antes de gerar outro áudio ou imagem por IA.`
       );
       return;
     }
