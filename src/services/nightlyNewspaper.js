@@ -162,12 +162,12 @@ async function generateNewspaperData(messages) {
         {
           role: "system",
           content:
-            "Você é o editor bem-humorado, zoeiro e fofoqueiro do 'Jornal do Club Casalzaum'. Leia as mensagens reais dos grupos da comunidade hoje e crie EXATAMENTE 3 manchetes curtas, engraçadas e envolventes (máximo 110 caracteres cada, sem emojis em excesso, sem conteúdo explícito) resumindo os assuntos, resenhas e clima do grupo para gerar interação." +
+            "Você é o editor bem-humorado, zoeiro e fofoqueiro do 'Jornal do Club Casalzaum'. Leia as mensagens reais dos grupos da comunidade hoje e crie EXATAMENTE 5 manchetes curtas, engraçadas e envolventes (máximo 95 caracteres cada, sem emojis em excesso, sem conteúdo explícito) resumindo os assuntos, resenhas e clima dos grupos para gerar interação." +
             quietInstruction,
         },
         {
           role: "user",
-          content: `Mensagens reais de hoje no grupo:\n\n${sample}\n\nResponda APENAS um JSON válido neste formato:\n{"headlines": ["Manchete 1", "Manchete 2", "Manchete 3"]}`,
+          content: `Mensagens reais de hoje no grupo:\n\n${sample}\n\nResponda APENAS um JSON válido neste formato:\n{"headlines": ["Manchete 1", "Manchete 2", "Manchete 3", "Manchete 4", "Manchete 5"]}`,
         },
       ],
     });
@@ -180,7 +180,7 @@ async function generateNewspaperData(messages) {
         const headlines = parsed.headlines
           .map((h) => String(h).trim())
           .filter(Boolean)
-          .slice(0, 4);
+          .slice(0, 5);
         if (headlines.length > 0) {
           return { headlines, caption: buildCaption(headlines) };
         }
@@ -271,24 +271,31 @@ export async function buildNewspaperCoverBuffer(
   }).format(new Date());
 
   const cards = [];
-  let cursorY = 670;
-  const items = (headlines || []).slice(0, 3);
+  const items = (headlines || []).slice(0, 5);
+  const compact = items.length > 3;
+  let cursorY = compact ? 460 : 670;
 
   items.forEach((headline, idx) => {
-    const lines = wrapTextLines(headline, 50, 3);
-    const cardHeight = 46 + lines.length * 40;
+    const lines = wrapTextLines(headline, compact ? 54 : 50, compact ? 2 : 3);
+    const lineStep = compact ? 34 : 38;
+    const cardHeight = (compact ? 44 : 46) + lines.length * (compact ? 34 : 40);
+    const labelSize = compact ? 19 : 21;
+    const textSize = compact ? 27 : 30;
+    const labelY = cursorY + (compact ? 30 : 38);
+    const textStartY = cursorY + (compact ? 62 : 76);
+
     cards.push(`
       <rect x="64" y="${cursorY}" width="952" height="${cardHeight}" rx="18" fill="rgba(12, 10, 18, 0.84)" stroke="#ff3b7f" stroke-width="2"/>
       <rect x="64" y="${cursorY}" width="10" height="${cardHeight}" rx="5" fill="#ffd447"/>
-      <text x="96" y="${cursorY + 38}" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="800" fill="#ffd447">DESTAQUE #${idx + 1}</text>
+      <text x="96" y="${labelY}" font-family="Segoe UI, Arial, sans-serif" font-size="${labelSize}" font-weight="800" fill="#ffd447">DESTAQUE #${idx + 1}</text>
       ${lines
         .map(
           (line, li) =>
-            `<text x="96" y="${cursorY + 76 + li * 38}" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#ffffff">${escapeXml(line)}</text>`
+            `<text x="96" y="${textStartY + li * lineStep}" font-family="Segoe UI, Arial, sans-serif" font-size="${textSize}" font-weight="700" fill="#ffffff">${escapeXml(line)}</text>`
         )
         .join("")}
     `);
-    cursorY += cardHeight + 22;
+    cursorY += cardHeight + (compact ? 16 : 22);
   });
 
   const overlaySvg = `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
