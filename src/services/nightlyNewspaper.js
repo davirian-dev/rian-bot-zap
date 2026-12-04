@@ -59,7 +59,7 @@ export function recordGroupMessageForNewspaper(remoteJid, senderName, text) {
   if (targets.length > 0 && !targets.includes(remoteJid)) return;
 
   const clean = String(text || "").trim();
-  if (!clean || clean.length < 4 || clean.startsWith("/") || clean.startsWith("!")) return;
+  if (!clean || clean.length < 4 || clean.startsWith("/") || clean.startsWith("!") || clean.startsWith("#auto-")) return;
 
   const today = getTodayKey();
   const state = loadState();

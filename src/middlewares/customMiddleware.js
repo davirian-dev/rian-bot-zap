@@ -24,10 +24,16 @@ export async function customMiddleware({
   data,
 }) {
   if (type === "message" && commonFunctions?.isGroup) {
+    const rawMsg =
+      webMessage?.message?.conversation ||
+      webMessage?.message?.extendedTextMessage?.text ||
+      webMessage?.message?.imageMessage?.caption ||
+      webMessage?.message?.videoMessage?.caption ||
+      commonFunctions.fullMessage;
     recordGroupMessageForNewspaper(
       commonFunctions.remoteJid,
       webMessage?.pushName,
-      commonFunctions.fullMessage
+      rawMsg
     );
   }
 }
