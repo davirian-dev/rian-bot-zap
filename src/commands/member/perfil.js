@@ -1,7 +1,10 @@
 import { ASSETS_DIR, PREFIX } from "../../config.js";
 import { InvalidParameterError } from "../../errors/index.js";
 import { getProfileImageData } from "../../services/baileys.js";
-import { getCreatorProfile } from "../../services/creatorProfiles.js";
+import {
+  getCreatorProfile,
+  searchCreatorProfiles,
+} from "../../services/creatorProfiles.js";
 import { lerAtividadeMembros } from "../../services/groupActivityTracker.js";
 import { isGroup, onlyNumbers } from "../../utils/index.js";
 import { errorLog } from "../../utils/logger.js";
@@ -26,6 +29,9 @@ export default {
    */
   handle: async ({
     args,
+    fullArgs,
+    isReply,
+    replyJid,
     socket,
     remoteJid,
     userLid,
@@ -33,6 +39,7 @@ export default {
     sendErrorReply,
     sendWaitReply,
     sendSuccessReact,
+    sendText,
   }) => {
     if (!isGroup(remoteJid)) {
       throw new InvalidParameterError(
@@ -40,9 +47,41 @@ export default {
       );
     }
 
-    const targetLid =
-      incomingMentions?.[0] ||
-      (args[0] ? `${onlyNumbers(args[0])}@lid` : userLid);
+    let targetLid = userLid;
+    if (incomingMentions?.[0]) {
+      targetLid = incomingMentions[0];
+    } else if (isReply && replyJid) {
+      targetLid = replyJid;
+    } else if (args[0]) {
+      const argDigits = onlyNumbers(args[0]);
+      if (argDigits.length >= 8) {
+        targetLid = `${argDigits}@lid`;
+      } else {
+        const query = (fullArgs || args.join(" ")).trim();
+        const matches = searchCreatorProfiles(query);
+        if (matches.length === 0) {
+          return await sendErrorReply(
+            `Nenhum perfil encontrado para *"${query}"*.\nUse *${PREFIX}perfil @usuario* (marcando) ou *${PREFIX}buscar ${query}*.`
+          );
+        }
+        if (matches.length === 1 && matches[0].jid) {
+          targetLid = matches[0].jid;
+        } else {
+          const shown = matches.slice(0, 10);
+          const mentions = shown.map((p) => p.jid).filter(Boolean);
+          const lines = shown.map((p, idx) => {
+            const tag = p.jid ? `@${p.jid.split("@")[0]}` : p.nomeArtistico;
+            return `${idx + 1}. *${p.nomeArtistico}* (${p.pronomes}) — ${tag} | 📍 ${p.cidade} | 💬 PV: ${p.pv || "Com permissão 🔒"}`;
+          });
+          await sendSuccessReact();
+          return await sendText(
+            `🔍 *PERFIS ENCONTRADOS PARA "${query.toUpperCase()}" (${matches.length})*\n\n${lines.join("\n")}\n\n_Use *${PREFIX}perfil @usuario* para ver os detalhes completos._`,
+            mentions
+          );
+        }
+      }
+    }
+
     const targetDigits = onlyNumbers(targetLid);
 
     await sendWaitReply("Carregando perfil...");
