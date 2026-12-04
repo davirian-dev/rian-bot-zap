@@ -296,13 +296,92 @@ async function buildTabloidCoverBuffer(tabloid) {
   const closingLines = wrapTextLines(tabloid.closingText || "", 46, 3);
 
   const cardPalette = [
-    { header: "#db2777", titleColor: "#ffffff", accent: "#f472b6", badge: "HOT" },
-    { header: "#eab308", titleColor: "#111111", accent: "#fde047", badge: "ALERTA" },
-    { header: "#dc2626", titleColor: "#ffffff", accent: "#f87171", badge: "PLANTÃO" },
-    { header: "#5b21b6", titleColor: "#ffffff", accent: "#a78bfa", badge: "BASTIDOR" },
-    { header: "#15803d", titleColor: "#ffffff", accent: "#4ade80", badge: "PAPO RETO" },
-    { header: "#c2410c", titleColor: "#ffffff", accent: "#fb923c", badge: "+18" },
+    { header: "#db2777", titleColor: "#ffffff", bg: "#3b0724", accent: "#f472b6" },
+    { header: "#eab308", titleColor: "#111111", bg: "#26210c", accent: "#fde047" },
+    { header: "#dc2626", titleColor: "#ffffff", bg: "#2b0909", accent: "#f87171" },
+    { header: "#5b21b6", titleColor: "#ffffff", bg: "#1e1038", accent: "#c084fc" },
+    { header: "#15803d", titleColor: "#ffffff", bg: "#0c2416", accent: "#4ade80" },
+    { header: "#c2410c", titleColor: "#ffffff", bg: "#291207", accent: "#fb923c" },
   ];
+
+  const getIllustrationSvg = (idx, x, y, w, h, pal) => {
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    if (idx === 0) {
+      // Silhueta glamourosa com coroa dourada e corações
+      return `
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${pal.bg}"/>
+        <circle cx="${cx}" cy="${cy - 12}" r="26" fill="#09090b"/>
+        <path d="M${cx - 56} ${y + h} Q${cx} ${cy + 4} ${cx + 56} ${y + h} Z" fill="#09090b"/>
+        <polygon points="${cx - 18},${cy - 36} ${cx - 12},${cy - 52} ${cx},${cy - 41} ${cx + 12},${cy - 52} ${cx + 18},${cy - 36}" fill="#fde047"/>
+        <circle cx="${x + 48}" cy="${cy - 16}" r="12" fill="#f472b6" opacity="0.85"/>
+        <circle cx="${x + 62}" cy="${cy - 16}" r="12" fill="#f472b6" opacity="0.85"/>
+        <polygon points="${x + 37},${cy - 11} ${x + 73},${cy - 11} ${x + 55},${cy + 10}" fill="#f472b6" opacity="0.85"/>
+        <circle cx="${x + w - 58}" cy="${cy + 6}" r="9" fill="#fb7185" opacity="0.85"/>
+        <circle cx="${x + w - 47}" cy="${cy + 6}" r="9" fill="#fb7185" opacity="0.85"/>
+        <polygon points="${x + w - 66},${cy + 10} ${x + w - 39},${cy + 10} ${x + w - 52},${cy + 25}" fill="#fb7185" opacity="0.85"/>
+      `;
+    }
+    if (idx === 1) {
+      // Silhueta misteriosa com ponto de interrogação gigante
+      return `
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${pal.bg}"/>
+        <circle cx="${cx}" cy="${cy}" r="52" fill="#fde047" opacity="0.16"/>
+        <circle cx="${cx}" cy="${cy - 14}" r="28" fill="#09090b"/>
+        <path d="M${cx - 58} ${y + h} Q${cx} ${cy + 2} ${cx + 58} ${y + h} Z" fill="#09090b"/>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="60" fill="#fde047">?</text>
+      `;
+    }
+    if (idx === 2) {
+      // Carimbo inclinado PLANTÃO + sirene vermelha
+      return `
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${pal.bg}"/>
+        <circle cx="${x + 44}" cy="${cy}" r="24" fill="#ef4444" opacity="0.25"/>
+        <circle cx="${x + 44}" cy="${cy}" r="14" fill="#ef4444"/>
+        <g transform="translate(${cx + 18}, ${cy}) rotate(-8)">
+          <rect x="-92" y="-26" width="184" height="52" rx="6" fill="none" stroke="#ef4444" stroke-width="5"/>
+          <text x="0" y="13" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="34" letter-spacing="3" fill="#ef4444">PLANTÃO!</text>
+        </g>
+      `;
+    }
+    if (idx === 3) {
+      // Dois perfis frente a frente com coração/faísca no meio
+      return `
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${pal.bg}"/>
+        <circle cx="${x + 68}" cy="${cy - 12}" r="22" fill="#09090b"/>
+        <path d="M${x + 26} ${y + h} Q${x + 68} ${cy + 6} ${x + 108} ${y + h} Z" fill="#09090b"/>
+        <circle cx="${x + w - 68}" cy="${cy - 12}" r="22" fill="#09090b"/>
+        <path d="M${x + w - 108} ${y + h} Q${x + w - 68} ${cy + 6} ${x + w - 26} ${y + h} Z" fill="#09090b"/>
+        <circle cx="${cx - 10}" cy="${cy - 16}" r="13" fill="#e11d48"/>
+        <circle cx="${cx + 10}" cy="${cy - 16}" r="13" fill="#e11d48"/>
+        <polygon points="${cx - 22},${cy - 11} ${cx + 22},${cy - 11} ${cx},${cy + 14}" fill="#e11d48"/>
+      `;
+    }
+    if (idx === 4) {
+      // Grupo conversando com balões de fala
+      return `
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${pal.bg}"/>
+        <rect x="${x + 36}" y="${y + 14}" width="84" height="34" rx="14" fill="#ffffff"/>
+        <text x="${x + 78}" y="${y + 39}" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="900" fill="#18181b">•••</text>
+        <rect x="${x + w - 120}" y="${y + 18}" width="84" height="34" rx="14" fill="#4ade80"/>
+        <text x="${x + w - 78}" y="${y + 43}" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="900" fill="#09090b">•••</text>
+        <circle cx="${x + 72}" cy="${y + h - 34}" r="17" fill="#09090b"/>
+        <path d="M${x + 42} ${y + h} Q${x + 72} ${y + h - 20} ${x + 102} ${y + h} Z" fill="#09090b"/>
+        <circle cx="${cx}" cy="${y + h - 38}" r="19" fill="#09090b"/>
+        <path d="M${cx - 34} ${y + h} Q${cx} ${y + h - 22} ${cx + 34} ${y + h} Z" fill="#09090b"/>
+        <circle cx="${x + w - 72}" cy="${y + h - 34}" r="17" fill="#09090b"/>
+        <path d="M${x + w - 102} ${y + h} Q${x + w - 72} ${y + h - 20} ${x + w - 42} ${y + h} Z" fill="#09090b"/>
+      `;
+    }
+    // Selo +18 neon + triângulo de alerta
+    return `
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${pal.bg}"/>
+      <circle cx="${cx - 34}" cy="${cy}" r="38" fill="none" stroke="#ef4444" stroke-width="6"/>
+      <text x="${cx - 34}" y="${cy + 13}" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="36" fill="#ef4444">18+</text>
+      <polygon points="${cx + 52},${cy - 34} ${cx + 90},${cy + 30} ${cx + 14},${cy + 30}" fill="none" stroke="#fb923c" stroke-width="5"/>
+      <text x="${cx + 52}" y="${cy + 20}" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="34" fill="#fb923c">!</text>
+    `;
+  };
 
   const stories = (tabloid.stories || []).slice(0, 6);
   const colW = 324;
@@ -320,25 +399,23 @@ async function buildTabloidCoverBuffer(tabloid) {
       const pal = cardPalette[idx % cardPalette.length];
 
       const titleLines = wrapTextLines(story.title || `Destaque #${idx + 1}`, 19, 2);
-      const bodyLines = wrapTextLines(story.body || "", 30, 8);
+      const bodyLines = wrapTextLines(story.body || "", 26, 7);
 
       return `
         <g>
           <rect x="${x}" y="${y}" width="${colW}" height="${cardH}" fill="#fbf8f0" stroke="#18181b" stroke-width="2.5"/>
-          <rect x="${x}" y="${y}" width="${colW}" height="64" fill="${pal.header}"/>
+          <rect x="${x}" y="${y}" width="${colW}" height="62" fill="${pal.header}"/>
           ${titleLines
             .map(
               (tl, ti) =>
-                `<text x="${x + colW / 2}" y="${y + (titleLines.length === 1 ? 40 : 27 + ti * 24)}" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" font-weight="800" fill="${pal.titleColor}">${escapeXml(tl)}</text>`
+                `<text x="${x + colW / 2}" y="${y + (titleLines.length === 1 ? 39 : 26 + ti * 24)}" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" font-weight="800" fill="${pal.titleColor}">${escapeXml(tl)}</text>`
             )
             .join("")}
-          <rect x="${x + 10}" y="${y + 74}" width="${colW - 20}" height="74" rx="4" fill="#18181b"/>
-          <rect x="${x + 10}" y="${y + 74}" width="8" height="74" fill="${pal.accent}"/>
-          <text x="${x + colW / 2}" y="${y + 120}" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="30" letter-spacing="3" fill="${pal.accent}">${pal.badge} #${idx + 1}</text>
+          ${getIllustrationSvg(idx, x + 10, y + 70, colW - 20, 118, pal)}
           ${bodyLines
             .map(
               (bl, bi) =>
-                `<text x="${x + 14}" y="${y + 174 + bi * 24}" font-family="Georgia, Times New Roman, serif" font-size="18.5" font-weight="600" fill="#18181b">${escapeXml(bl)}</text>`
+                `<text x="${x + 14}" y="${y + 214 + bi * 24}" font-family="Georgia, Times New Roman, serif" font-size="19" font-weight="600" fill="#18181b">${escapeXml(bl)}</text>`
             )
             .join("")}
         </g>
