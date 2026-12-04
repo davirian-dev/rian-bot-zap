@@ -93,6 +93,8 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}legenda (Gerador de legendas e posts VIP)
 ▢ • ${prefix}indicar (Indique amigos para o Club Casalzaum)
 ▢ • ${prefix}suporte (Fale com o suporte oficial)
+▢ • ${prefix}atendente (Pausa a automação no PV e chama humano)
+▢ • ${prefix}denunciar [motivo] (Responda uma msg para denunciar à moderação)
 ▢ • ${prefix}membros (Admin: Controle de vencimentos 6M e 1 Ano)
 ▢
 ╰━━─「👑」─━━
@@ -100,6 +102,7 @@ export function menuMessage(groupJid) {
 ╭━━⪩ 🔞 CASALZAUM OFC (VENDAS VIP) ⪨━━
 ▢
 ▢ • ${prefix}vip (Cardápio completo de conteúdos sem censura)
+▢ • ${prefix}kamaclub (Links oficiais do App KamaClub & Club Casalzaum)
 ▢ • ${prefix}pix10 (PIX rápido de R$ 10 para 1 vídeo avulso)
 ▢ • ${prefix}pix69 (PIX de R$ 69,90 para o VIP Telegram Vitalício)
 ▢ • ${prefix}mimo (Pix Anônimo e Mimos via LivePix - 100% Sigilo)
@@ -126,6 +129,8 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}piada (Conta uma piada engraçada)
 ▢ • ${prefix}verdadeoudesafio (Verdade ou Desafio liberal)
 ▢ • ${prefix}desafiohot (Desafio liberal ousado)
+▢ • ${prefix}quizliberal (Quiz +18 sobre regras, tabus e meio liberal)
+▢ • ${prefix}confissao (Confissão/conto anônimo ou da rodada)
 ▢ • ${prefix}shippar (Calcula química de casal)
 ▢ • ${prefix}roleta (Gira roleta liberal)
 ▢ • ${prefix}bola8 [pergunta] (Bola 8 mágica responde seu futuro)
@@ -199,7 +204,11 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}attp / ${prefix}ttp (Figurinhas animadas de texto)
 ▢ • ${prefix}brat / ${prefix}bratvid (Efeito Brat)
 ▢ • ${prefix}cep (Consulta endereço por CEP)
-▢ • ${prefix}perfil (Exibe suas estatísticas no grupo)
+▢ • ${prefix}perfil (Estatísticas, nível de atividade e patente)
+▢ • ${prefix}setperfil (Cadastra sua ficha fixa de criador/pronomes)
+▢ • ${prefix}buscar [cidade/nicho] (Encontra criadores cadastrados)
+▢ • ${prefix}collab [texto] (Destaca chamada para gravação ou RT/SFS)
+▢ • ${prefix}rankativos (Top 10 membros mais ativos da semana)
 ▢ • ${prefix}ping (Verifica latência e tempo de resposta)
 ▢
 ╰━━─「🚀」─━━

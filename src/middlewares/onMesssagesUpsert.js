@@ -25,6 +25,7 @@ import { hasPaymentMessage } from "../utils/paymentMessage.js";
 import { handleAfkReferences } from "./afkHandler.js";
 import { onGroupParticipantsUpdate } from "./onGroupParticipantsUpdate.js";
 import { getAiResponse, recordMessage } from "../services/aiChatbot.js";
+import { findBlockedWord } from "../services/wordFilter.js";
 import { capturarLead } from "../services/leadCaptor.js";
 import { registrarAtividadeMensagem, verificarRegraVisualizacaoUnica } from "../services/groupActivityTracker.js";
 import { isMensagemTriagem, responderTriagemOficial } from "../services/triagemHandler.js";
@@ -47,6 +48,11 @@ const userDebounceMap = new Map();
 // Quando Davi ou Mari respondem no PV pelo celular, o bot pausa para aquele contato por 5 minutos
 const humanPauseMap = new Map();
 const PAUSE_DURATION_MS = 5 * 60 * 1000; // 5 minutos (configurado a pedido de Davi & Mari)
+
+export function pauseHumanChat(jid, durationMs = 30 * 60 * 1000) {
+  if (!jid) return;
+  humanPauseMap.set(jid, Date.now() + durationMs);
+}
 
 export async function onMessagesUpsert({ socket, messages, startProcess }) {
   if (!messages.length) {
@@ -330,6 +336,26 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
 
       // 2. Fiscaliza regra de nudes/mídias em grupos: obrigatoriedade de visualização única no Zap e incentivo ao Telegram
       await verificarRegraVisualizacaoUnica(socket, webMessage);
+
+      // 2.5 Filtro de palavras proibidas por grupo (apaga automaticamente)
+      if (!webMessage?.key?.fromMe && webMessage?.message) {
+        const groupText =
+          webMessage.message?.conversation ||
+          webMessage.message?.extendedTextMessage?.text ||
+          webMessage.message?.imageMessage?.caption ||
+          webMessage.message?.videoMessage?.caption ||
+          "";
+        if (groupText && !/^[!/=]filtro\b/i.test(groupText.trim())) {
+          const blocked = findBlockedWord(remoteJid, groupText);
+          if (blocked) {
+            try {
+              await socket.sendMessage(remoteJid, { delete: webMessage.key });
+              infoLog(`[FiltroPalavras] Mensagem apagada em ${remoteJid} (termo bloqueado).`);
+            } catch (_) {}
+            continue;
+          }
+        }
+      }
 
       if (webMessage?.message) {
         await messageHandler(socket, webMessage);

@@ -25,6 +25,8 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}voceprefere ➔ O Que Você Prefere? Dilemas difíceis e escolhas picantes
 ▢ • ${p}verdadeoudesafio ➔ Verdades picantes ou desafios para esquentar a noite
 ▢ • ${p}desafiohot [@membro] ➔ Desafio liberal ousado para cumprir no grupo
+▢ • ${p}quizliberal [A, B, C ou D] ➔ Quiz +18 sobre regras, tabus e vivência liberal
+▢ • ${p}confissao [texto] ➔ Envia confissão/conto anônimo ou sorteia uma da rodada
 ▢ • ${p}roleta ➔ Roleta do Casalzaum com prendas provocativas
 ▢ • ${p}drink ➔ Carta de receitas de drinks e coquetéis afrodisíacos
 ▢ • ${p}ngl ➔ Caixa de confissões anônimas no grupo

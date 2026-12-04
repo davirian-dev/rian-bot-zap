@@ -63,6 +63,11 @@ export function menuAdminMessage(groupJid) {
 ▢ • ${p}list-auto-responder ➔ Lista todas as automações salvas
 ▢ • ${p}delete-auto-responder ➔ Remove uma resposta automática
 ▢ • ${p}agendar-mensagem ➔ Programa recados e avisos para data/hora
+▢ • ${p}agendar-enquete ➔ Agenda enquete por tempo/horário ou respondendo uma
+▢ • ${p}sorteio ➔ Sorteia membros aleatórios do grupo para prêmios/VIP
+▢ • ${p}verificar @membro ➔ Envia passo a passo de validação +18 no PV
+▢ • ${p}filtro on/off/add/listar ➔ Filtro automático de palavras proibidas
+▢ • ${p}inativos [dias] ➔ Lista membros fantasmas sem interagir no grupo
 ▢
 ╰━━─「🤖」─━━`;
 }

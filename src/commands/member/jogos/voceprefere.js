@@ -26,7 +26,30 @@ const DILEMAS = [
   "Sair com um casal super experiente no meio OU ser o primeiro casal na experiência de alguém?",
   "Perder a timidez 100% por uma noite OU poder ler a mente de quem te olha na festa?",
   "Ficar preso(a) no elevador com seu crush secreto OU dividir um quarto de hotel só com 1 cama com ele(a)?",
-  "Ter uma noite inesquecível com um desconhecido(a) em viagem OU realizar sua maior fantasia com alguém próximo?"
+  "Ter uma noite inesquecível com um desconhecido(a) em viagem OU realizar sua maior fantasia com alguém próximo?",
+  "Transar no chuveiro quente OU na beira da piscina de madrugada?",
+  "Ficar com alguém que geme alto demais OU com alguém que fica 100% em silêncio?",
+  "Receber sexo oral por 30 minutos OU fazer em quem você deseja por 30 minutos?",
+  "Ter uma noite de puro romantismo com velas e vinho OU uma noite selvagem sem regras?",
+  "Ficar com um(a) ex que sabe exatamente o que você gosta OU experimentar alguém totalmente novo?",
+  "Usar brinquedos eróticos na hora H OU só usar as mãos, boca e criatividade?",
+  "Ter um encontro secreto numa cobertura com vista pro mar OU numa cabana isolada na serra?",
+  "Ser surpreendido(a) com um beijo roubado no meio da festa OU com um convite direto no ouvido?",
+  "Passar a noite inteira só nas preliminares sem penetração OU ir direto ao ponto sem preliminares?",
+  "Ficar com alguém que tem o mesmo signo e vibe que você OU alguém totalmente oposto?",
+  "Descobrir que alguém do grupo tem tesão em você OU descobrir quem já falou bem de você no PV?",
+  "Fazer uma viagem de casal só vocês dois OU viajar em grupo com outros casais liberais?",
+  "Tomar um drink afrodisíaco antes do encontro OU fazer uma massagem relaxante com óleo quente?",
+  "Ter o poder de parar o tempo por 10 minutos no encontro OU de ler exatamente o que a pessoa quer?",
+  "Ficar com alguém pela voz sedutora mesmo sem ver foto OU só pela foto sem nunca ouvir a voz?",
+  "Realizar uma fantasia no escurinho de um cinema OU numa varanda de hotel?",
+  "Ser chamado(a) pelo nome no ouvido bem baixinho OU receber um tapa leve na hora certa?",
+  "Ter um sábado inteiro na cama sem sair do quarto OU uma noite inteira em uma festa privê?",
+  "Ficar com alguém que beija muito bem mas é tímido(a) OU alguém super ousado(a) mas apressado(a)?",
+  "Receber uma massagem tântrica completa OU um strip-tease exclusivo só pra você?",
+  "Dormir de conchinha depois de uma noite intensa OU partir pro segundo round logo cedo?",
+  "Ter um código secreto com seu(sua) parceiro(a) pra sair da festa direto pro motel OU improvisar na hora?",
+  "Confessar qual é a sua posição favorita no grupo OU mostrar a última música da sua playlist hot?"
 ];
 
 const CABECALHOS = [

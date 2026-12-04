@@ -1,4 +1,5 @@
 import { PREFIX } from "../../../config.js";
+import { drawFromDeck } from "../../../utils/gameDeck.js";
 
 const QUIZZES = [
   {
@@ -30,6 +31,126 @@ const QUIZZES = [
     opcoes: ["A) Vincent van Gogh", "B) Leonardo da Vinci", "C) Pablo Picasso", "D) Michelangelo"],
     correta: "B",
     explicacao: "Leonardo da Vinci pintou a Mona Lisa no início do século XVI."
+  },
+  {
+    pergunta: "Qual é o maior oceano do planeta Terra?",
+    opcoes: ["A) Atlântico", "B) Índico", "C) Pacífico", "D) Ártico"],
+    correta: "C",
+    explicacao: "O Oceano Pacífico cobre cerca de um terço da superfície da Terra."
+  },
+  {
+    pergunta: "Em que ano o Brasil foi campeão mundial de futebol pela quinta vez (Penta)?",
+    opcoes: ["A) 1994", "B) 1998", "C) 2002", "D) 2006"],
+    correta: "C",
+    explicacao: "Em 2002, na Coreia e Japão, com dois gols de Ronaldo na final contra a Alemanha."
+  },
+  {
+    pergunta: "Qual é o menor país do mundo em território?",
+    opcoes: ["A) Mônaco", "B) Vaticano", "C) Malta", "D) San Marino"],
+    correta: "B",
+    explicacao: "O Vaticano tem apenas cerca de 0,44 km² de área."
+  },
+  {
+    pergunta: "Qual é o nome do primeiro satélite artificial lançado no espaço?",
+    opcoes: ["A) Apollo 11", "B) Sputnik 1", "C) Voyager 1", "D) Hubble"],
+    correta: "B",
+    explicacao: "O Sputnik 1 foi lançado pela União Soviética em 1957."
+  },
+  {
+    pergunta: "Quantos ossos tem aproximadamente o corpo humano adulto?",
+    opcoes: ["A) 186", "B) 206", "C) 226", "D) 256"],
+    correta: "B",
+    explicacao: "Um adulto possui 206 ossos; bebês nascem com cerca de 300 que se fundem."
+  },
+  {
+    pergunta: "Qual é a capital da Bahia?",
+    opcoes: ["A) Feira de Santana", "B) Ilhéus", "C) Salvador", "D) Porto Seguro"],
+    correta: "C",
+    explicacao: "Salvador foi também a primeira capital do Brasil, fundada em 1549."
+  },
+  {
+    pergunta: "Qual gás as plantas absorvem da atmosfera para fazer fotossíntese?",
+    opcoes: ["A) Oxigênio", "B) Nitrogênio", "C) Gás Carbônico (CO₂)", "D) Hélio"],
+    correta: "C",
+    explicacao: "As plantas absorvem CO₂ e liberam oxigênio durante a fotossíntese."
+  },
+  {
+    pergunta: "Quem escreveu o clássico brasileiro 'Dom Casmurro'?",
+    opcoes: ["A) José de Alencar", "B) Machado de Assis", "C) Jorge Amado", "D) Clarice Lispector"],
+    correta: "B",
+    explicacao: "Publicado em 1899 por Machado de Assis, famoso pelo mistério de Capitu."
+  },
+  {
+    pergunta: "Qual é o animal terrestre mais rápido do mundo?",
+    opcoes: ["A) Leão", "B) Guepardo (Chita)", "C) Antílope", "D) Cavalo"],
+    correta: "B",
+    explicacao: "O guepardo pode ultrapassar 100 km/h em corridas curtas."
+  },
+  {
+    pergunta: "Qual vitamina é produzida principalmente quando tomamos sol?",
+    opcoes: ["A) Vitamina A", "B) Vitamina C", "C) Vitamina D", "D) Vitamina K"],
+    correta: "C",
+    explicacao: "A exposição solar estimula a síntese de vitamina D na pele."
+  },
+  {
+    pergunta: "Qual é a moeda oficial do Japão?",
+    opcoes: ["A) Yuan", "B) Won", "C) Iene", "D) Dólar"],
+    correta: "C",
+    explicacao: "A moeda japonesa é o Iene (JPY)."
+  },
+  {
+    pergunta: "Em qual cidade fica o famoso monumento do Cristo Redentor?",
+    opcoes: ["A) São Paulo", "B) Belo Horizonte", "C) Rio de Janeiro", "D) Curitiba"],
+    correta: "C",
+    explicacao: "O Cristo Redentor fica no topo do Morro do Corcovado, no Rio de Janeiro."
+  },
+  {
+    pergunta: "Quantos minutos tem um dia inteiro (24 horas)?",
+    opcoes: ["A) 1.240", "B) 1.440", "C) 1.640", "D) 1.840"],
+    correta: "B",
+    explicacao: "24 horas × 60 minutos = 1.440 minutos."
+  },
+  {
+    pergunta: "Qual é o planeta mais próximo do Sol?",
+    opcoes: ["A) Vênus", "B) Marte", "C) Mercúrio", "D) Terra"],
+    correta: "C",
+    explicacao: "Mercúrio é o primeiro planeta do Sistema Solar, apesar de Vênus ser o mais quente."
+  },
+  {
+    pergunta: "Qual instrumento musical tem 88 teclas na versão padrão?",
+    opcoes: ["A) Acordeão", "B) Piano", "C) Órgão", "D) Cravo"],
+    correta: "B",
+    explicacao: "O piano padrão possui 52 teclas brancas e 36 pretas, totalizando 88."
+  },
+  {
+    pergunta: "Qual país é conhecido como a 'Terra do Sol Nascente'?",
+    opcoes: ["A) China", "B) Coreia do Sul", "C) Japão", "D) Tailândia"],
+    correta: "C",
+    explicacao: "O nome do Japão (Nihon/Nippon) significa literalmente 'origem do sol'."
+  },
+  {
+    pergunta: "Qual é o maior órgão do corpo humano?",
+    opcoes: ["A) Fígado", "B) Pulmão", "C) Pele", "D) Intestino"],
+    correta: "C",
+    explicacao: "A pele é o maior órgão do corpo humano em área e peso."
+  },
+  {
+    pergunta: "Quem foi o primeiro homem a pisar na Lua?",
+    opcoes: ["A) Buzz Aldrin", "B) Yuri Gagarin", "C) Neil Armstrong", "D) Michael Collins"],
+    correta: "C",
+    explicacao: "Neil Armstrong pisou na Lua em 20 de julho de 1969, na missão Apollo 11."
+  },
+  {
+    pergunta: "Qual é o único mamífero capaz de voar naturalmente?",
+    opcoes: ["A) Esquilo-voador", "B) Morcego", "C) Ornitorrinco", "D) Pinguim"],
+    correta: "B",
+    explicacao: "Os morcegos são os únicos mamíferos com voo verdadeiro; esquilos apenas planam."
+  },
+  {
+    pergunta: "Qual bebida é tradicionalmente feita a partir da fermentação da uva?",
+    opcoes: ["A) Cerveja", "B) Vinho", "C) Saquê", "D) Rum"],
+    correta: "B",
+    explicacao: "O vinho é produzido pela fermentação do suco de uva."
   }
 ];
 
@@ -76,7 +197,7 @@ export default {
     }
 
     // Iniciar novo quiz
-    const questao = QUIZZES[Math.floor(Math.random() * QUIZZES.length)];
+    const questao = drawFromDeck(remoteJid, "quiz", QUIZZES);
     quizzesAtivos.set(remoteJid, questao);
 
     await sendReact("🧠");

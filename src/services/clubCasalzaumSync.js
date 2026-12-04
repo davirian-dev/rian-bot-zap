@@ -10,6 +10,7 @@ const DATASET_FILES = new Map([
   ["contatos-grupos", "contatos-grupos.json"],
   ["dados-triagem", "dados-triagem.json"],
   ["membros-reais", "membros-reais.json"],
+  ["perfis-criadores", "perfis-criadores.json"],
 ]);
 const REMOTE_SYNC_DEBOUNCE_MS = 10 * 60 * 1000; // no máximo 1 POST a cada 10 min por dataset
 const BACKOFF_ON_ERROR_MS = 30 * 60 * 1000; // pausa de 30 min após HTTP 5xx

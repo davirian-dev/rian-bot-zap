@@ -1,14 +1,26 @@
 import { ASSETS_DIR, PREFIX } from "../../config.js";
 import { InvalidParameterError } from "../../errors/index.js";
 import { getProfileImageData } from "../../services/baileys.js";
+import { getCreatorProfile } from "../../services/creatorProfiles.js";
+import { lerAtividadeMembros } from "../../services/groupActivityTracker.js";
 import { isGroup, onlyNumbers } from "../../utils/index.js";
 import { errorLog } from "../../utils/logger.js";
 
+function getPatente(totalMensagens) {
+  if (totalMensagens >= 1000) return "👑 Lenda do Club";
+  if (totalMensagens >= 500) return "🔥 VIP Ouro";
+  if (totalMensagens >= 200) return "💎 Veterano(a)";
+  if (totalMensagens >= 80) return "⚡ Super Ativo(a)";
+  if (totalMensagens >= 20) return "✨ Participativo(a)";
+  return "👀 Novato(a) / Observador(a)";
+}
+
 export default {
   name: "perfil",
-  description: "Mostra informações de um usuário",
-  commands: ["perfil", "profile"],
-  usage: `${PREFIX}perfil ou perfil @usuario`,
+  description:
+    "Mostra a ficha de criador e estatísticas de atividade do usuário no grupo",
+  commands: ["perfil", "profile", "rank"],
+  usage: `${PREFIX}perfil ou ${PREFIX}perfil @usuario`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -17,6 +29,7 @@ export default {
     socket,
     remoteJid,
     userLid,
+    mentions: incomingMentions,
     sendErrorReply,
     sendWaitReply,
     sendSuccessReact,
@@ -27,7 +40,10 @@ export default {
       );
     }
 
-    const targetLid = args[0] ? `${onlyNumbers(args[0])}@lid` : userLid;
+    const targetLid =
+      incomingMentions?.[0] ||
+      (args[0] ? `${onlyNumbers(args[0])}@lid` : userLid);
+    const targetDigits = onlyNumbers(targetLid);
 
     await sendWaitReply("Carregando perfil...");
 
@@ -50,36 +66,52 @@ export default {
       }
 
       const groupMetadata = await socket.groupMetadata(remoteJid);
-
       const participant = groupMetadata.participants.find(
-        (participant) => participant.id === targetLid
+        (p) => p.id === targetLid || onlyNumbers(p.id) === targetDigits
       );
 
       if (participant?.admin) {
         userRole = "Administrador";
       }
 
-      const randomPercent = Math.floor(Math.random() * 100);
-      const programPrice = (Math.random() * 5000 + 1000).toFixed(2);
-      const beautyLevel = Math.floor(Math.random() * 100) + 1;
+      const atividade = lerAtividadeMembros();
+      const reg = atividade[targetDigits] || null;
+      const total = reg?.totalMensagens || 0;
+      const semana = reg?.mensagensSemana || 0;
+      const hoje = reg?.mensagensDia || 0;
+      const status =
+        reg?.statusClassificado === "ativo" ? "🟢 Ativo" : "👀 Observador";
+      const patente = getPatente(total);
 
-      const mensagem = `
-👤 *Nome:* @${targetLid.split("@")[0]}
+      const ficha = getCreatorProfile(targetDigits);
+      const blocoFicha = ficha
+        ? `\n🎬 *FICHA DE CRIADOR(A):*\n` +
+          `• Nome artístico: *${ficha.nomeArtistico}*\n` +
+          `• Pronomes: *${ficha.pronomes}*\n` +
+          `• Cidade/UF: *${ficha.cidade}*\n` +
+          `• Nicho: *${ficha.nicho}*\n` +
+          `• Plataformas: *${ficha.plataformas}*\n` +
+          `• Collabs: *${ficha.collab ? "Aberto ✅" : "Fechado ❌"}*\n`
+        : `\n_Sem ficha cadastrada. Use *${PREFIX}setperfil* para criar a sua!_\n`;
+
+      const mensagem = `👤 *PERFIL & ATIVIDADE*
+
+🏷️ *Membro:* @${targetLid.split("@")[0]}
 🎖️ *Cargo:* ${userRole}
-
-🌚 *Programa:* R$ ${programPrice}
-🐮 *Gado:* ${randomPercent + 7 || 5}%
-🎱 *Passiva:* ${randomPercent + 5 || 10}%
-✨ *Beleza:* ${beautyLevel}%`;
-
-      const mentions = [targetLid];
+🏆 *Patente:* ${patente}
+📡 *Nível:* ${status}
+${blocoFicha}
+📊 *Estatísticas no Grupo:*
+• Hoje: *${hoje}* msg(s)
+• Semana: *${semana}* msg(s)
+• Total registrado: *${total}* msg(s)`;
 
       await sendSuccessReact();
 
       await socket.sendMessage(remoteJid, {
         image: { url: profilePicUrl },
         caption: mensagem,
-        mentions: mentions,
+        mentions: [targetLid],
       });
     } catch (error) {
       console.error(error);
