@@ -33,10 +33,11 @@ ${PREFIX}buscar Privacy`,
     const lines = matches.map((p, idx) => {
       const tag = p.jid ? `@${p.jid.split("@")[0]}` : p.nomeArtistico;
       const collabIcon = p.collab ? "🤝 Collab ON" : "🔒 Collab OFF";
+      const pvStatus = p.pv || "Com permissão 🔒";
       return (
         `${idx + 1}. *${p.nomeArtistico}* (${p.pronomes}) — ${tag}\n` +
         `   📍 ${p.cidade} | 🎯 ${p.nicho} | ${collabIcon}\n` +
-        `   🔗 ${p.plataformas}`
+        `   💬 PV: ${pvStatus} | 🔗 ${p.plataformas}`
       );
     });
 

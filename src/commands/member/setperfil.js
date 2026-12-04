@@ -9,16 +9,24 @@ function parseCollabFlag(raw) {
   return true;
 }
 
+function parsePvStatus(raw) {
+  const v = String(raw || "").trim().toLowerCase();
+  if (!v) return "Com permissão 🔒";
+  if (/^(liberado|aberto|sim|on|livre|pode)/.test(v)) return "Liberado 🔓";
+  if (/^(fechado|nao|não|off|bloqueado|proibido)/.test(v)) return "Fechado 🚫";
+  return "Com permissão 🔒";
+}
+
 export default {
   name: "setperfil",
   description:
-    "Cadastra sua ficha fixa no Club (nome, pronomes, cidade/UF, perfil/nicho, interesses ou plataformas e encontros/collabs)",
+    "Cadastra sua ficha fixa no Club (nome, pronomes, cidade/UF, perfil/nicho, interesses/plataformas, PV e collabs)",
   commands: ["setperfil", "criarperfil", "meuperfil"],
-  usage: `${PREFIX}setperfil Nome, Pronomes, Cidade/UF, Perfil/Nicho, Interesses ou Plataformas, Encontros/Collabs (Sim/Não)
+  usage: `${PREFIX}setperfil Nome, Pronomes, Cidade/UF, Perfil/Nicho, Interesses/Plataformas, PV (Liberado/Permissão/Fechado), Collab (Sim/Não)
 
 Exemplos:
-${PREFIX}setperfil Davi e Mari, ele/ela, Salvador/BA, Casal HM, Festas e encontros, Sim
-${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Sim`,
+${PREFIX}setperfil Davi e Mari, ele/ela, Salvador/BA, Casal HM, Festas e encontros, Liberado, Sim
+${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Permissão, Sim`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -33,11 +41,11 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Sim`,
     if (!raw) {
       return await sendErrorReply(
         `📝 *Como cadastrar sua ficha no Club:*\n\n` +
-        `${PREFIX}setperfil Nome, Pronomes, Cidade/UF, Perfil/Nicho, Interesses ou Plataformas, Encontros/Collabs (Sim/Não)\n\n` +
+        `${PREFIX}setperfil Nome, Pronomes, Cidade/UF, Perfil/Nicho, Interesses/Plataformas, PV (Liberado/Permissão/Fechado), Collab (Sim/Não)\n\n` +
         `*Exemplo (Meio Liberal):*\n` +
-        `${PREFIX}setperfil Davi e Mari, ele/ela, Salvador/BA, Casal HM, Festas e encontros, Sim\n\n` +
+        `${PREFIX}setperfil Davi e Mari, ele/ela, Salvador/BA, Casal HM, Festas e encontros, Liberado, Sim\n\n` +
         `*Exemplo (Criador +18):*\n` +
-        `${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Sim`
+        `${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Permissão, Sim`
       );
     }
 
@@ -60,6 +68,10 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Sim`,
     }
 
     const userDigits = onlyNumbers(userLid);
+    const hasPvField = parts.length >= 7 || /liberado|permiss|fechado|aberto/i.test(parts[5] || "");
+    const pvValue = hasPvField ? parsePvStatus(parts[5]) : "Com permissão 🔒";
+    const collabRaw = hasPvField ? parts[6] : parts[5];
+
     const saved = saveCreatorProfile(userDigits, {
       jid: userLid,
       nomeArtistico: parts[0] || pushName || "Criador(a)",
@@ -67,7 +79,8 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Sim`,
       cidade: parts[2] || "Não informada",
       nicho: parts[3] || "Conteúdo +18",
       plataformas: parts[4] || "Não informadas",
-      collab: parseCollabFlag(parts[5]),
+      pv: pvValue,
+      collab: parseCollabFlag(collabRaw),
     });
 
     await sendSuccessReply(
@@ -77,6 +90,7 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Sim`,
       `📍 *Cidade/UF:* ${saved.cidade}\n` +
       `🎯 *Perfil/Nicho:* ${saved.nicho}\n` +
       `🔗 *Interesses/Plataformas:* ${saved.plataformas}\n` +
+      `💬 *PV:* ${saved.pv}\n` +
       `🤝 *Encontros/Collabs:* ${saved.collab ? "Aberto ✅" : "Fechado no momento ❌"}\n\n` +
       `_Qualquer membro pode ver usando *${PREFIX}perfil* ou encontrar com *${PREFIX}buscar*._`
     );

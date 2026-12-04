@@ -91,6 +91,7 @@ export default {
           `• Cidade/UF: *${ficha.cidade}*\n` +
           `• Perfil/Nicho: *${ficha.nicho}*\n` +
           `• Interesses/Plataformas: *${ficha.plataformas}*\n` +
+          `• PV: *${ficha.pv || "Com permissão 🔒"}*\n` +
           `• Encontros/Collabs: *${ficha.collab ? "Aberto ✅" : "Fechado ❌"}*\n`
         : `\n_Sem ficha cadastrada. Use *${PREFIX}setperfil* para criar a sua!_\n`;
 
