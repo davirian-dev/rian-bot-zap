@@ -101,43 +101,74 @@ export function recordGroupMessageForNewspaper(remoteJid, senderName, text) {
   saveState(state);
 }
 
-async function generateNewspaperData(messages) {
-  const quietFallbacks = [
-    "URGENTE: Sinais vitais fracos! Hoje só o grilo cantou nos grupos do Club!",
-    "Modo biblioteca ativado: a galera só ficou espiando sem mandar um 'oi'!",
-    "Cadê a resenha? Bora acordar esse grupo agora com um !eununca ou !gravapegapassa!",
-  ];
+export async function generateNewspaperData(messages) {
+  const isQuietDay = !messages || messages.length < 15;
 
-  const fallbackHeadlines =
-    !messages || messages.length < 8
-      ? quietFallbacks
-      : [
-          "O grupo ferveu hoje com muito flerte, risadas e resenha aberta!",
-          "Clima esquentando para a noite — quem puxa o próximo !eununca ou !fariaounaofaria?",
-          "Faltou sua fofoca ou opinião nessa edição? Manda no chat agora!",
-        ];
+  const fallbackTabloid = isQuietDay
+    ? {
+        mainHeadline: "PLANTÃO: CADÊ A RESENHA DO CLUB?",
+        subHeadline: "GRUPO EM MODO BIBLIOTECA, GRILO CANTANDO E GALERA SÓ ESPIANDO!",
+        leadText:
+          "Hoje o clima no Club Casalzaum parecia até sala de espera! Poucas mensagens, muito mistério e a galera tímida no chat. Confira o giro completo:",
+        stories: [
+          { title: "Sinais vitais fracos", body: "Hoje o grupo quase entrou em modo silêncio total. Só os guerreiros de plantão mantiveram o chat respirando." },
+          { title: "Só na espiadinha", body: "Muita gente visualizando todas as mensagens, mas na hora de mandar um 'oi' ou puxar assunto ninguém se mexe!" },
+          { title: "Cadê o fogo?", body: "A turma que promete causar no fim de semana sumiu justo hoje. Será que estão guardando energia pra madrugada?" },
+          { title: "Jogos esperando", body: "Os comandos !eununca, !gravapegapassa e !duelo ficaram parados esperando alguém puxar a primeira rodada." },
+          { title: "PV sob suspeita", body: "Se o grupo ficou quieto, tem gente apostando que a verdadeira movimentação tá rolando escondida nos privados!" },
+          { title: "Hora de acordar!", body: "Ainda dá tempo de salvar o dia: quem vai ter coragem de mandar a primeira provocação e agitar a noite?" },
+        ],
+        closingTitle: "E AÍ, VAI ACORDAR?",
+        closingText: "Bora tirar o grupo do gelo! Manda um !eununca, !roleta ou puxa resenha agora porque a noite tá só começando!",
+      }
+    : {
+        mainHeadline: "FOGO NO PARQUINHO DO CLUB!",
+        subHeadline: "FLERTES, RESENHA SEM FILTRO E NOVIDADES AGITAM OS GRUPOS HOJE!",
+        leadText:
+          "O dia no Club Casalzaum não deixou ninguém em paz! Entre provocações, apresentações quentes e risadas sem censura, confira as quentinhas do dia:",
+        stories: [
+          { title: "Clima lá em cima", body: "A resenha rolou solta nos grupos da comunidade com muita troca de ideia, risadas e aquele flerte de respeito." },
+          { title: "Apresentações on", body: "Casais e solteiras marcaram presença no chat mostrando que o networking e a sintonia do Club estão afiados." },
+          { title: "Jogos pegando fogo", body: "A galera testou as dinâmicas e comandos novos no grupo, garantindo risadas e respostas que deram o que falar." },
+          { title: "PV na pauta", body: "O papo sobre privacidade, respeito e PV liberado voltou com força — lembrando sempre que consentimento é lei!" },
+          { title: "Esquenta pro rolê", body: "O pessoal já começou a combinar os planos, festas e encontros pra não deixar a noite passar em branco." },
+          { title: "De olho na noite", body: "Com a Dinâmica da Semana das 21h chegando, todo mundo já tá preparando o terreno pra movimentar o chat." },
+        ],
+        closingTitle: "E AÍ, QUAL A BOA?",
+        closingText: "Com esse saldo explosivo hoje, a pergunta que não quer calar: o grupo vai pegar fogo na madrugada ou vai dormir cedo?",
+      };
 
-  const buildCaption = (headlines) =>
-    [
-      "🗞️ *JORNAL DO CLUB CASALZAUM — EDIÇÃO DAS 20H* 🔥",
+  const buildCaption = (tabloid) => {
+    const bullets = (tabloid.stories || [])
+      .slice(0, 6)
+      .map((s) => `• *${s.title}:* ${s.body}`);
+    return [
+      "🗞️ *JORNAL CASALZÃO — EDIÇÃO EXTRA DAS 20H* 🔥",
       "",
-      "📰 *ASSUNTOS DO DIA NO GRUPO:*",
-      ...headlines.map((h) => `• ${h}`),
+      `🚨 *${tabloid.mainHeadline}*`,
+      `_${tabloid.subHeadline}_`,
       "",
-      "💬 *E aí, faltou alguma fofoca nessa edição? Manda no chat!* 😈🥂",
+      ...bullets,
+      "",
+      `💬 *${tabloid.closingTitle}* ${tabloid.closingText} 😈🥂`,
     ].join("\n");
+  };
 
   const openrouterKey = process.env.OPENROUTER_API_KEY;
   const openaiKey = process.env.OPENAI_API_KEY;
   const apiKey = openrouterKey || openaiKey;
 
   if (!apiKey || !messages || messages.length < 3) {
-    return { headlines: fallbackHeadlines, caption: buildCaption(fallbackHeadlines) };
+    return {
+      tabloid: fallbackTabloid,
+      headlines: fallbackTabloid.stories.map((s) => `${s.title}: ${s.body}`),
+      caption: buildCaption(fallbackTabloid),
+    };
   }
 
   try {
     const sample = messages
-      .slice(-60)
+      .slice(-70)
       .map((m) => `${m.sender}: ${m.text}`)
       .join("\n");
 
@@ -146,11 +177,8 @@ async function generateNewspaperData(messages) {
       ...(openrouterKey ? { baseURL: "https://openrouter.ai/api/v1" } : {}),
     });
 
-    const isQuietDay = messages.length < 15;
     const quietInstruction = isQuietDay
-      ? " ATENÇÃO: Hoje teve POUCAS mensagens (" +
-        messages.length +
-        " no dia) — então coloque bastante humor zoando que o grupo ficou parado, quase morto ou parecendo biblioteca, chamando a galera pra acordar!"
+      ? ` ATENÇÃO: Hoje teve POUCAS mensagens (${messages.length} no dia) — então zoe bastante com humor que o grupo ficou parado, quase morto ou parecendo biblioteca, chamando a galera pra acordar!`
       : "";
 
     const completion = await client.chat.completions.create({
@@ -158,16 +186,17 @@ async function generateNewspaperData(messages) {
         ? process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini"
         : process.env.OPENAI_MODEL || "gpt-4o-mini",
       temperature: 0.9,
+      response_format: { type: "json_object" },
       messages: [
         {
           role: "system",
           content:
-            "Você é o editor bem-humorado, zoeiro e fofoqueiro do 'Jornal do Club Casalzaum'. Leia as mensagens reais dos grupos da comunidade hoje e crie EXATAMENTE 5 manchetes curtas, engraçadas e envolventes (máximo 95 caracteres cada, sem emojis em excesso, sem conteúdo explícito) resumindo os assuntos, resenhas e clima dos grupos para gerar interação." +
+            "Você é o editor zoeiro, fofoqueiro e bem-humorado do tabloide 'JORNAL CASALZÃO' (comunidade Club Casalzaum). Leia as mensagens reais de hoje e crie uma edição estilo tabloide de fofocas (sem conteúdo sexual explícito, sem expor telefones, mantendo o humor divertido e provocativo)." +
             quietInstruction,
         },
         {
           role: "user",
-          content: `Mensagens reais de hoje no grupo:\n\n${sample}\n\nResponda APENAS um JSON válido neste formato:\n{"headlines": ["Manchete 1", "Manchete 2", "Manchete 3", "Manchete 4", "Manchete 5"]}`,
+          content: `Mensagens reais de hoje nos grupos do Club Casalzaum:\n\n${sample}\n\nResponda APENAS um JSON válido com estas chaves exatas:\n{\n  "mainHeadline": "MANCHETE PRINCIPAL EM MAIÚSCULAS (máx 34 caracteres)",\n  "subHeadline": "SUBMANCHETE EM MAIÚSCULAS (máx 70 caracteres)",\n  "leadText": "Parágrafo introdutório divertido resumindo o clima do dia (máx 170 caracteres)",\n  "stories": [\n    {"title": "Título curto (máx 26 chars)", "body": "Texto fofoqueiro curto (máx 175 chars)"} // EXATAMENTE 6 matérias\n  ],\n  "closingTitle": "CHAMADA FINAL CURTA (ex: E AÍ, SEXTOU!)",\n  "closingText": "Frase final divertida chamando a galera pra comentar (máx 140 chars)"\n}`,
         },
       ],
     });
@@ -176,20 +205,46 @@ async function generateNewspaperData(messages) {
     const jsonMatch = raw.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
       const parsed = JSON.parse(jsonMatch[0]);
-      if (Array.isArray(parsed?.headlines) && parsed.headlines.length > 0) {
-        const headlines = parsed.headlines
-          .map((h) => String(h).trim())
-          .filter(Boolean)
-          .slice(0, 5);
-        if (headlines.length > 0) {
-          return { headlines, caption: buildCaption(headlines) };
+      if (parsed?.mainHeadline && Array.isArray(parsed?.stories) && parsed.stories.length >= 4) {
+        const stories = parsed.stories
+          .slice(0, 6)
+          .map((s) => ({
+            title: String(s?.title || "Destaque").trim().slice(0, 32),
+            body: String(s?.body || "").trim().slice(0, 210),
+          }))
+          .filter((s) => s.body);
+
+        while (stories.length < 6) {
+          stories.push(fallbackTabloid.stories[stories.length]);
         }
+
+        const tabloid = {
+          mainHeadline: String(parsed.mainHeadline).trim().toUpperCase().slice(0, 42),
+          subHeadline: String(parsed.subHeadline || fallbackTabloid.subHeadline).trim().toUpperCase().slice(0, 82),
+          leadText: String(parsed.leadText || fallbackTabloid.leadText).trim().slice(0, 200),
+          stories,
+          closingTitle: String(parsed.closingTitle || fallbackTabloid.closingTitle).trim().toUpperCase().slice(0, 28),
+          closingText: String(parsed.closingText || fallbackTabloid.closingText).trim().slice(0, 175),
+        };
+        return {
+          tabloid,
+          headlines: stories.map((s) => `${s.title}: ${s.body}`),
+          caption: buildCaption(tabloid),
+        };
       }
     }
-    return { headlines: fallbackHeadlines, caption: buildCaption(fallbackHeadlines) };
+    return {
+      tabloid: fallbackTabloid,
+      headlines: fallbackTabloid.stories.map((s) => `${s.title}: ${s.body}`),
+      caption: buildCaption(fallbackTabloid),
+    };
   } catch (err) {
     warningLog(`NightlyNewspaper: erro na IA, usando fallback: ${err.message}`);
-    return { headlines: fallbackHeadlines, caption: buildCaption(fallbackHeadlines) };
+    return {
+      tabloid: fallbackTabloid,
+      headlines: fallbackTabloid.stories.map((s) => `${s.title}: ${s.body}`),
+      caption: buildCaption(fallbackTabloid),
+    };
   }
 }
 
@@ -223,16 +278,171 @@ function wrapTextLines(text, maxChars = 42, maxLines = 3) {
   return lines;
 }
 
+async function buildTabloidCoverBuffer(tabloid) {
+  const W = 1080;
+  const H = 1620;
+
+  const dataExtenso = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(new Date());
+  const dataFormatada = dataExtenso.charAt(0).toUpperCase() + dataExtenso.slice(1);
+
+  const subLines = wrapTextLines(tabloid.subHeadline || "", 36, 2);
+  const leadLines = wrapTextLines(tabloid.leadText || "", 68, 3);
+  const closingLines = wrapTextLines(tabloid.closingText || "", 46, 3);
+
+  const cardPalette = [
+    { header: "#db2777", titleColor: "#ffffff", accent: "#f472b6", badge: "HOT" },
+    { header: "#eab308", titleColor: "#111111", accent: "#fde047", badge: "ALERTA" },
+    { header: "#dc2626", titleColor: "#ffffff", accent: "#f87171", badge: "PLANTÃO" },
+    { header: "#5b21b6", titleColor: "#ffffff", accent: "#a78bfa", badge: "BASTIDOR" },
+    { header: "#15803d", titleColor: "#ffffff", accent: "#4ade80", badge: "PAPO RETO" },
+    { header: "#c2410c", titleColor: "#ffffff", accent: "#fb923c", badge: "+18" },
+  ];
+
+  const stories = (tabloid.stories || []).slice(0, 6);
+  const colW = 324;
+  const gapX = 18;
+  const startX = 36;
+  const rowY = [598, 998];
+  const cardH = 382;
+
+  const storyCardsSvg = stories
+    .map((story, idx) => {
+      const col = idx % 3;
+      const row = Math.floor(idx / 3);
+      const x = startX + col * (colW + gapX);
+      const y = rowY[row];
+      const pal = cardPalette[idx % cardPalette.length];
+
+      const titleLines = wrapTextLines(story.title || `Destaque #${idx + 1}`, 19, 2);
+      const bodyLines = wrapTextLines(story.body || "", 30, 8);
+
+      return `
+        <g>
+          <rect x="${x}" y="${y}" width="${colW}" height="${cardH}" fill="#fbf8f0" stroke="#18181b" stroke-width="2.5"/>
+          <rect x="${x}" y="${y}" width="${colW}" height="64" fill="${pal.header}"/>
+          ${titleLines
+            .map(
+              (tl, ti) =>
+                `<text x="${x + colW / 2}" y="${y + (titleLines.length === 1 ? 40 : 27 + ti * 24)}" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="22" font-weight="800" fill="${pal.titleColor}">${escapeXml(tl)}</text>`
+            )
+            .join("")}
+          <rect x="${x + 10}" y="${y + 74}" width="${colW - 20}" height="74" rx="4" fill="#18181b"/>
+          <rect x="${x + 10}" y="${y + 74}" width="8" height="74" fill="${pal.accent}"/>
+          <text x="${x + colW / 2}" y="${y + 120}" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="30" letter-spacing="3" fill="${pal.accent}">${pal.badge} #${idx + 1}</text>
+          ${bodyLines
+            .map(
+              (bl, bi) =>
+                `<text x="${x + 14}" y="${y + 174 + bi * 24}" font-family="Georgia, Times New Roman, serif" font-size="18.5" font-weight="600" fill="#18181b">${escapeXml(bl)}</text>`
+            )
+            .join("")}
+        </g>
+      `;
+    })
+    .join("\n");
+
+  const svg = `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="paperBg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f6f1e4"/>
+        <stop offset="50%" stop-color="#efe8d5"/>
+        <stop offset="100%" stop-color="#f5efe0"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Fundo papel de jornal -->
+    <rect width="${W}" height="${H}" fill="url(#paperBg)"/>
+    <rect x="18" y="18" width="${W - 36}" height="${H - 36}" fill="none" stroke="#18181b" stroke-width="3"/>
+
+    <!-- Faixa topo EDIÇÃO EXTRA -->
+    <rect x="280" y="28" width="520" height="46" rx="4" fill="#111111"/>
+    <text x="540" y="61" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="30" letter-spacing="4" fill="#ffffff">EDIÇÃO EXTRA • 20H</text>
+    <circle cx="315" cy="51" r="10" fill="#ef4444"/>
+    <circle cx="765" cy="51" r="10" fill="#ef4444"/>
+
+    <!-- Selo esquerdo -->
+    <g transform="translate(115, 165)">
+      <circle cx="0" cy="0" r="68" fill="#111111" stroke="#c81e1e" stroke-width="5"/>
+      <text x="0" y="-12" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="24" fill="#ffe135">CLUB</text>
+      <text x="0" y="22" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="34" fill="#ffffff">+18</text>
+      <text x="0" y="45" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#f87171">SEM FILTRO</text>
+    </g>
+
+    <!-- Título JORNAL CASALZÃO -->
+    <text x="515" y="160" text-anchor="middle" font-family="Georgia, Impact, serif" font-size="94" font-weight="900" letter-spacing="2" fill="#111111">JORNAL</text>
+    <text x="515" y="236" text-anchor="middle" font-family="Georgia, Impact, serif" font-size="88" font-weight="900" letter-spacing="1" fill="#c81e1e">CASALZÃO</text>
+
+    <!-- Tagline lateral inclinada -->
+    <g transform="translate(920, 152) rotate(-7)">
+      <text x="0" y="-26" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="800" fill="#18181b">O seu boletim</text>
+      <text x="0" y="0" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="800" fill="#18181b">diário de fofocas,</text>
+      <text x="0" y="26" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="800" fill="#18181b">tretas e resenha</text>
+      <text x="0" y="52" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="900" fill="#c81e1e">sem filtro!</text>
+    </g>
+
+    <!-- Barra de metadados -->
+    <line x1="36" y1="256" x2="${W - 36}" y2="256" stroke="#18181b" stroke-width="3"/>
+    <text x="540" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="800" fill="#18181b">Grupo: Club Casalzaum   |   Circulação: WhatsApp / Grupos   |   Data: ${escapeXml(dataFormatada)}</text>
+    <line x1="36" y1="292" x2="${W - 36}" y2="292" stroke="#18181b" stroke-width="3"/>
+
+    <!-- Faixa amarela manchete principal -->
+    <rect x="36" y="304" width="${W - 72}" height="76" fill="#ffe135" stroke="#111111" stroke-width="2"/>
+    <text x="540" y="357" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="48" letter-spacing="1" fill="#111111">${escapeXml(tabloid.mainHeadline || "PLANTÃO DO CLUB CASALZAUM")}</text>
+
+    <!-- Faixa preta submanchete -->
+    <rect x="36" y="384" width="${W - 72}" height="96" fill="#111111"/>
+    ${subLines
+      .map(
+        (sl, si) =>
+          `<text x="540" y="${subLines.length === 1 ? 444 : 424 + si * 40}" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="34" letter-spacing="1" fill="#ffffff">${escapeXml(sl)}</text>`
+      )
+      .join("")}
+
+    <!-- Texto de abertura -->
+    ${leadLines
+      .map(
+        (ll, li) =>
+          `<text x="540" y="${512 + li * 28}" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-size="22" font-weight="700" fill="#18181b">${escapeXml(ll)}</text>`
+      )
+      .join("")}
+
+    <!-- Grade 3x2 de 6 matérias -->
+    ${storyCardsSvg}
+
+    <!-- Rodapé final chamativo -->
+    <rect x="36" y="1402" width="${W - 72}" height="178" fill="#111111" stroke="#c81e1e" stroke-width="3"/>
+    <rect x="36" y="1402" width="14" height="178" fill="#ffe135"/>
+    <text x="540" y="1458" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="48" letter-spacing="2" fill="#ffe135">${escapeXml(tabloid.closingTitle || "E AÍ, QUAL A BOA?")}</text>
+    ${closingLines
+      .map(
+        (cl, ci) =>
+          `<text x="540" y="${1498 + ci * 28}" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#ffffff">${escapeXml(cl)}</text>`
+      )
+      .join("")}
+  </svg>`;
+
+  return await sharp(Buffer.from(svg)).jpeg({ quality: 92 }).toBuffer();
+}
+
 export async function buildNewspaperCoverBuffer(
-  headlines,
+  headlinesOrTabloid,
   backgroundImageUrl = null,
   {
     badgePrefix = "EDIÇÃO DAS 20H",
-    title = "JORNAL CASALZAUM",
+    title = "JORNAL CASALZÃO",
     subtitle = "O PLANTÃO OFICIAL DO QUE ROLOU HOJE NO GRUPO",
     footer = "💬 Concorda ou faltou fofoca? Comenta aí embaixo!",
   } = {}
 ) {
+  if (headlinesOrTabloid && !Array.isArray(headlinesOrTabloid) && Array.isArray(headlinesOrTabloid.stories)) {
+    return await buildTabloidCoverBuffer(headlinesOrTabloid);
+  }
+  const headlines = headlinesOrTabloid;
   const W = 1080;
   const H = 1350;
 
@@ -355,24 +565,13 @@ export function startNightlyNewspaper(socket) {
       const liveSocket = getActiveSocket() || socket;
       if (!liveSocket?.user) return;
 
-      const { headlines, caption } = await generateNewspaperData(
+      const { tabloid, caption } = await generateNewspaperData(
         state.date === todayKey ? state.messages : []
       );
 
-      let bgUrl = null;
-      try {
-        const imgData = await imageAIModel(
-          "recraft-v4-1-flash-v2",
-          "Fotografia editorial realista de casal e amigos em lounge noturno elegante com iluminação neon quente e clima de festa, foco na parte superior/central, sem absolutamente nenhum texto, sem letras, sem palavras, sem placas, sem revista"
-        );
-        if (imgData?.image) bgUrl = imgData.image;
-      } catch (imgErr) {
-        warningLog(`NightlyNewspaper: falha ao gerar foto de fundo (${imgErr.message})`);
-      }
-
       let coverBuffer = null;
       try {
-        coverBuffer = await buildNewspaperCoverBuffer(headlines, bgUrl);
+        coverBuffer = await buildNewspaperCoverBuffer(tabloid);
       } catch (compErr) {
         warningLog(`NightlyNewspaper: falha ao compor capa do jornal (${compErr.message})`);
       }
