@@ -21,6 +21,7 @@ export function menuAdminMessage(groupJid) {
 ▢ • ${p}aprovar ➔ Aprova e dá boas-vindas oficiais ao membro triado
 ▢ • ${p}portaria ➔ Envia o link da Portaria Oficial (Grupo de Espera) anti-fake
 ▢ • ${p}anuncio-vip ➔ Dispara o comunicado oficial de vendas do Club Casalzaum
+▢ • ${p}aviso-grupos [--todos] [msg] ➔ Envia comunicado para todos os grupos ativos (dono)
 ▢ • ${p}membros ➔ Relatório de membros e controle de vencimentos
 ▢ • ${p}salvar-contatos ➔ Sincroniza e exporta contatos da comunidade
 ▢ • ${p}link-grupo ➔ Envia o link de convite do grupo atual
@@ -30,6 +31,8 @@ export function menuAdminMessage(groupJid) {
 ╭━━⪩ 🛡️ SEGURANÇA & ANTIS (1/0) ⪨━━
 ▢
 ▢ • ${p}anti-link (1/0) ➔ Bloqueia links de outros grupos e sites
+▢ • ${p}anti-spam (on/off/status) ➔ Bloqueia flood/spam automático no grupo
+▢ • ${p}anti-delete (on/off/status) ➔ Log de mensagens apagadas no PV do dono (dono)
 ▢ • ${p}anti-call (1/0) ➔ Bloqueia ligações indesejadas no bot
 ▢ • ${p}anti-image (1/0) ➔ Bloqueia fotos não autorizadas
 ▢ • ${p}anti-video (1/0) ➔ Bloqueia vídeos pesados
