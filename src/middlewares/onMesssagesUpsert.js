@@ -31,6 +31,10 @@ import { registrarAtividadeMensagem, verificarRegraVisualizacaoUnica } from "../
 import { isMensagemTriagem, responderTriagemOficial } from "../services/triagemHandler.js";
 import { isSavedContactForMessage } from "../services/savedContacts.js";
 import { recordViewOnceMedia } from "../utils/viewOnceCache.js";
+import {
+  registrarMensagemAntiDelete,
+  verificarMensagemApagada,
+} from "../services/antiDelete.js";
 
 // Timestamp de inicialização do processo (mensagens enviadas antes disso nunca serão respondidas)
 const BOT_START_TIME = Date.now();
@@ -330,6 +334,10 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
       // Registra o envelope (id -> autor/estado) de TODA mensagem de grupo,
       // para corroborar marcações de pagamento e impedir forja (banir inocente).
       recordMessageEnvelope(webMessage, hasPaymentMessage(webMessage));
+
+      // Anti-delete (log de moderação no PV do dono, ignorando mídias 1x)
+      registrarMensagemAntiDelete(webMessage);
+      await verificarMensagemApagada(socket, webMessage);
 
       // 1. Rastreia atividade de envio para classificar Ativo vs Observador
       registrarAtividadeMensagem(webMessage);

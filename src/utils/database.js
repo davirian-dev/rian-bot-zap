@@ -583,3 +583,27 @@ export function activateHotModeGroup(groupId) {
     writeJSON(filename, groups, []);
   }
 }
+
+const ANTI_DELETE_GROUPS_FILE = "anti-delete-groups";
+
+export function isActiveAntiDeleteGroup(groupId) {
+  const groups = readJSON(ANTI_DELETE_GROUPS_FILE, []);
+  return Array.isArray(groups) && groups.includes(groupId);
+}
+
+export function activateAntiDeleteGroup(groupId) {
+  const groups = readJSON(ANTI_DELETE_GROUPS_FILE, []);
+  if (!groups.includes(groupId)) {
+    groups.push(groupId);
+    writeJSON(ANTI_DELETE_GROUPS_FILE, groups, []);
+  }
+}
+
+export function deactivateAntiDeleteGroup(groupId) {
+  const groups = readJSON(ANTI_DELETE_GROUPS_FILE, []);
+  const index = groups.indexOf(groupId);
+  if (index !== -1) {
+    groups.splice(index, 1);
+    writeJSON(ANTI_DELETE_GROUPS_FILE, groups, []);
+  }
+}
