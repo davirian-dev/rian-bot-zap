@@ -111,7 +111,7 @@ export function isLink(text) {
 
 const OFFICIAL_SAFE_LINK_FRAGMENTS = [
   "whatsapp.com/channel/0029VbEHUMvFnSz2CnO59y3L",
-  "t.me/+1bPY_rOD7n85YjZh",
+  "t.me/+mRdx7YbjWwk5ZGVh",
   "t.me/casalzaumofc",
   "t.me/+ncfKomCDBQliNjVh",
   "clubcasalzaum.vercel.app",

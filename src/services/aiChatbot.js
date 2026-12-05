@@ -132,7 +132,7 @@ ${instrucaoAprovado}
 
 3. ⏳ PEDIDO PENDENTE / GRUPO DE ESPERA (PORTARIA):
    - Se o cliente disser que o pedido ficou pendente no grupo ou perguntar cadê o grupo principal:
-     Explique que a Portaria de Espera (WhatsApp: https://chat.whatsapp.com/CuqFrtYkz2B9KWlPhTcAcI | Telegram: https://t.me/casalzaumofc) é a recepção e que a aprovação da entrada nos grupos temáticos é feita MANUALMENTE pela moderação e pelo Davi para barrar perfis fake, bastando aguardar um instante.
+     Explique que a Portaria de Espera (WhatsApp: https://chat.whatsapp.com/CuqFrtYkz2B9KWlPhTcAcI | Telegram: https://t.me/+mRdx7YbjWwk5ZGVh) é a recepção e que a aprovação da entrada nos grupos temáticos é feita MANUALMENTE pela moderação e pelo Davi para barrar perfis fake, bastando aguardar um instante.
 
 4. 🙋 HOMENS SOLTEIROS (COMUNS / NÃO CRIADORES):
    - Se o homem solteiro for CRIADOR DE CONTEÚDO (+18, Sexlog, Privacy, OnlyFans, Twitter/X, produtor de conteúdo adulto, collab):

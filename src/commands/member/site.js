@@ -28,7 +28,7 @@ https://www.instagram.com/casalzaumofc
 _(@casalzaumofc - Lifestyle e bastidores)_
 
 🔞 *Portaria Club Casal no Telegram (+18):*
-https://t.me/casalzaumofc
+https://t.me/+mRdx7YbjWwk5ZGVh
 
 🎵 *TikTok Oficial:*
 https://www.tiktok.com/@casalzauum

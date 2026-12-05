@@ -258,7 +258,7 @@ export async function verificarRegraVisualizacaoUnica(socket, webMessage) {
         `_(Com ${limit} advertências, o membro é banido automaticamente do grupo!)_\n\n` +
         `🔞 *QUER POSTAR E ASSISTIR CONTEÚDOS ABERTOS SEM CENSURA?*\n` +
         `Todo o nosso acervo completo e trocas livres de mídias acontecem na nossa comunidade no *Telegram*:\n` +
-        `👉 *Acesse o Telegram VIP:* https://t.me/casalzaumofc\n\n` +
+        `👉 *Acesse o Telegram VIP:* https://t.me/+mRdx7YbjWwk5ZGVh\n\n` +
         `_Vamos manter o grupo seguro e no sigilo!_ 🥂✨`;
 
       if (warnCount >= limit) {

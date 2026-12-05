@@ -26,7 +26,7 @@ E aí @${userNum}! Quer ganhar um **vídeo exclusivo e inédito de Davi & Mari**
 🔥 *VOCÊ PRECISA CONHECER O CLUB CASALZAUM!* 😈
 As melhores prévias e bastidores quentes de Davi & Mari sem enrolação!
 Acesse a portaria oficial do Telegram agora:
-👉 https://t.me/casalzaumofc
+👉 https://t.me/+mRdx7YbjWwk5ZGVh
 ━━━━━━━━━━━━━━━━━━━━
 
 📸 *Para resgatar sua recompensa:*

@@ -67,7 +67,7 @@ export default {
     const isMulher = !isCasal && (argsStr.includes("mulher") || lead?.perfil?.toLowerCase().includes("mulher"));
     const isPagante = !isCasal && !isMulher && (argsStr.includes("solteiro") || lead?.perfil?.toLowerCase().includes("homem"));
 
-    const linkPortariaTelegram = "https://t.me/casalzaumofc";
+    const linkPortariaTelegram = "https://t.me/+mRdx7YbjWwk5ZGVh";
     const linkPortariaWhatsApp = "https://chat.whatsapp.com/CuqFrtYkz2B9KWlPhTcAcI";
 
     let mensagem = "";
