@@ -50,7 +50,7 @@ const AGENDA_BY_DAY = {
     message:
       "Dia de dar destaque para as nossas criadoras parceiras e conteúdos VIP! 💎🔥\n\n" +
       "Criadoras de plantão: podem divulgar suas prévias e responder perguntas da galera! Membros: qual estilo de conteúdo vocês mais curtem?\n\n" +
-      "👉 _Confira o cardápio oficial com `/vip` ou `/acervo`!_",
+      `👉 _Confira o cardápio oficial com \`${PREFIX}vip\` ou \`${PREFIX}acervo\`!_`,
   },
   5: {
     key: "sexta",
@@ -69,7 +69,7 @@ const AGENDA_BY_DAY = {
     title: "🔥 *SÁBADO LIVRE, BENEFÍCIOS & JOGOS*",
     message:
       "Sabadão chegou! Hoje é dia de aproveitar os benefícios do clube e animar a resenha! 😈🥂\n\n" +
-      "Bora esquentar o grupo agora? Puxe um `/eununca`, `/faria` ou `/vod` aqui no chat e quero ver quem tem coragem de responder!\n\n" +
+      `Bora esquentar o grupo agora? Puxe um \`${PREFIX}eununca\`, \`${PREFIX}faria\` ou \`${PREFIX}vod\` aqui no chat e quero ver quem tem coragem de responder!\n\n` +
       "🎟️ _Fique de olho nos cupons e ofertas parceiras da semana!_",
   },
   0: {
@@ -79,7 +79,7 @@ const AGENDA_BY_DAY = {
     title: "🔥 *DOMINGO DE RESENHA & JOGOS DO CLUB*",
     message:
       "Domingão de resenha leve antes da semana começar! 🍻✨\n\n" +
-      "Como foi o fim de semana de vocês? Bora fechar o domingo jogando `/voceprefere`, `/roleta` ou `/fetiche` aqui no grupo!\n\n" +
+      `Como foi o fim de semana de vocês? Bora fechar o domingo jogando \`${PREFIX}voceprefere\`, \`${PREFIX}roleta\` ou \`${PREFIX}fetiche\` aqui no grupo!\n\n` +
       "💬 _Quem tá online agora manda um 🔥!_",
   },
 };
