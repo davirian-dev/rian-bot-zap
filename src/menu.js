@@ -218,6 +218,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}toimage (Converte figurinha de volta para foto)
 ▢ • ${prefix}togif (Converte figurinha animada em GIF)
 ▢ • ${prefix}to-mp3 (Extrai áudio de qualquer vídeo)
+▢ • ${prefix}efeitos-audio (8 efeitos de áudio: grave, esquilo, lento, eco, robô...)
 ▢ • ${prefix}removebg (Remove fundo de imagem)
 ▢ • ${prefix}attp / ${prefix}ttp (Figurinhas animadas de texto)
 ▢ • ${prefix}brat / ${prefix}bratvid (Efeito Brat)
