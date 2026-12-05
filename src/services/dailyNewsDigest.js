@@ -462,6 +462,11 @@ function formatMultiNewsCaptions(items) {
     bodyBlocks.push(...salvadorItems.map(formatItem));
   }
 
+  const channelFooter = [
+    "📢 *Quer receber essas notícias todo dia em primeira mão?* Siga nosso Canal Oficial:",
+    "👉 https://whatsapp.com/channel/0029VbEHUMvFnSz2CnO59y3L",
+  ].join("\n");
+
   const groupCaption = [
     `☀️ *GIRO LIBERAL — BOM DIA, CLUB CASALZAUM!* (${today}) 🔥`,
     "",
@@ -469,7 +474,7 @@ function formatMultiNewsCaptions(items) {
     "",
     "📍 *Vai colar em algum desses rolês em Salvador ou curtiu alguma pauta?* Comenta aqui ou no grupo *Salvador & Região* pra juntar a galera do Club! 🔥👇",
     "",
-    "👑 *@casalzaumofc*",
+    channelFooter,
   ].join("\n");
 
   const channelCaption = [
@@ -479,7 +484,7 @@ function formatMultiNewsCaptions(items) {
     "",
     "🔥 *Curti*  |  🤯 *Chocado* — reaja abaixo!",
     "",
-    "👑 *@casalzaumofc*",
+    channelFooter,
   ].join("\n");
 
   return { groupCaption, channelCaption };
