@@ -68,7 +68,7 @@ export default {
           return sendReply(
             `⚠️ Esse link não pertence ao domínio oficial do *${jogo.nome}* (${jogo.dominios.join(", ")}).\n\n` +
             `👉 Crie a sala em: ${jogo.url}\n` +
-            `Depois mande: *${PREFIX}salas ${tipo} <link-da-sala>*`
+            `Depois mande: *${PREFIX}salas ${tipo} https://...*`
           );
         }
 
@@ -89,7 +89,7 @@ export default {
         `🛠️ *Como criar sala:* ${jogo.comoCriar}\n\n` +
         `🔗 *Link oficial:* ${jogo.url}\n\n` +
         `📢 *Já criou a sala?* Anuncie com destaque usando:\n` +
-        `*${PREFIX}salas ${tipo} <link-da-sala>*`
+        `*${PREFIX}salas ${tipo} https://...*`
       );
     }
 
@@ -103,8 +103,8 @@ export default {
       `🟩 *Termo* — Palavra diária de 5 letras (compartilhe os quadradinhos!)\n` +
       `👉 https://term.ooo\n\n` +
       `📢 *Para anunciar sua sala no grupo com destaque:*\n` +
-      `• *${PREFIX}salas gartic <link>*\n` +
-      `• *${PREFIX}salas stopots <link>*\n\n` +
+      `• *${PREFIX}salas gartic https://...*\n` +
+      `• *${PREFIX}salas stopots https://...*\n\n` +
       `💡 *Prefere jogar direto aqui no WhatsApp?*\n` +
       `Use *${PREFIX}termo* (ou *${PREFIX}termo hot*) e *${PREFIX}stop* (ou *${PREFIX}stop hot*)! 🔥`
     );

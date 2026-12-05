@@ -161,7 +161,7 @@ export default {
         `🟩 Letra certa no lugar certo\n` +
         `🟨 Existe na palavra, mas em outro lugar\n` +
         `⬛ Não existe na palavra\n\n` +
-        `👉 Chute usando: *${PREFIX}termo <palavra>*\n` +
+        `👉 Chute usando: *${PREFIX}termo noite*\n` +
         `💡 Dica: *${PREFIX}termo dica* | 🏳️ Encerrar: *${PREFIX}termo parar*\n` +
         `🌐 _Quer jogar o diário oficial? Use *${PREFIX}salas termo*_`
       );
@@ -244,7 +244,7 @@ export default {
     return sendReply(
       `🟩 *TERMO (${jogo.modo}) — Tentativa ${jogo.historico.length}/${MAX_TENTATIVAS}*\n\n` +
       `${montarGrade(jogo.historico)}\n\n` +
-      `⏳ Restam *${restantes}* tentativa(s). Chute: *${PREFIX}termo <5 letras>*`
+      `⏳ Restam *${restantes}* tentativa(s). Chute: *${PREFIX}termo noite*`
     );
   }
 };

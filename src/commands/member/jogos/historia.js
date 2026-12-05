@@ -34,7 +34,7 @@ export default {
   name: "historia",
   description: "História coletiva no grupo: cada membro envia uma frase para continuar o conto",
   commands: ["historia", "contohot", "historiacoletiva", "contocoletivo"],
-  usage: `${PREFIX}historia [nova | hot | <sua frase> | ler | fim]`,
+  usage: `${PREFIX}historia [nova | hot | sua frase | ler | fim]`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -62,7 +62,7 @@ export default {
         `📖 *HISTÓRIA COLETIVA INICIADA — ${isHot ? "MODO HOT 🔥" : "MODO CLÁSSICO"}*\n\n` +
         `✍️ _"${abertura}"_\n\n` +
         `👉 Continue a história enviando:\n` +
-        `*${PREFIX}historia <sua frase aqui>*\n\n` +
+        `*${PREFIX}historia sua frase aqui*\n\n` +
         `📚 Ver completa: *${PREFIX}historia ler* | 🏁 Finalizar: *${PREFIX}historia fim*`
       );
     }
@@ -79,7 +79,7 @@ export default {
         `📚 *HISTÓRIA ATÉ AGORA (${historia.modo})*\n` +
         `📝 _${historia.trechos.length}/${MAX_FRASES} trechos_\n\n` +
         `_${textoCompleto}_\n\n` +
-        `👉 Continue com *${PREFIX}historia <sua frase>* ou encerre com *${PREFIX}historia fim*!`
+        `👉 Continue com *${PREFIX}historia sua frase* ou encerre com *${PREFIX}historia fim*!`
       );
     }
 
@@ -129,7 +129,7 @@ export default {
     return sendReply(
       `✍️ *${autor} continuou a história!* (${historia.trechos.length}/${MAX_FRASES})\n\n` +
       `... _${ultimos}_\n\n` +
-      `👉 Próximo(a): *${PREFIX}historia <frase>* | 📚 *${PREFIX}historia ler* | 🏁 *${PREFIX}historia fim*`
+      `👉 Próximo(a): *${PREFIX}historia sua frase* | 📚 *${PREFIX}historia ler* | 🏁 *${PREFIX}historia fim*`
     );
   }
 };

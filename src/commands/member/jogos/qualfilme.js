@@ -74,7 +74,7 @@ export default {
         `└────────────────────────┘\n\n` +
         `🏷️ *Categoria:* ${item.categoria}\n` +
         `💡 *Dica:* ${item.dica}\n\n` +
-        `👉 Chute: *${PREFIX}qualfilme <nome>*\n` +
+        `👉 Chute: *${PREFIX}qualfilme titanic*\n` +
         `🔍 Pista extra: *${PREFIX}qualfilme dica* | 🏳️ Parar: *${PREFIX}qualfilme parar*`
       );
     }
@@ -142,7 +142,7 @@ export default {
       `   ${jogo.emojis}\n` +
       `└────────────────────────┘\n\n` +
       `💡 *Dica:* ${jogo.dica}\n` +
-      `👉 Tente de novo: *${PREFIX}qualfilme <nome>* ou *${PREFIX}qualfilme dica*`
+      `👉 Tente de novo: *${PREFIX}qualfilme titanic* ou *${PREFIX}qualfilme dica*`
     );
   }
 };

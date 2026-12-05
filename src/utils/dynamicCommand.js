@@ -32,8 +32,54 @@ import {
   isActiveGroup,
   isActiveOnlyAdmins,
 } from "./database.js";
-import { findCommandImport } from "./index.js";
+import { findCommandImport, formatCommand, readCommandImports } from "./index.js";
 import { errorLog } from "./logger.js";
+
+function levenshtein(a, b) {
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[m][n];
+}
+
+async function findClosestCommand(rawName) {
+  const input = formatCommand(rawName || "");
+  if (!input || input.length < 3) return null;
+
+  const imported = await readCommandImports();
+  let best = null;
+
+  for (const [scope, cmds] of Object.entries(imported)) {
+    if (scope === "owner") continue;
+    for (const cmd of cmds) {
+      if (!Array.isArray(cmd?.commands)) continue;
+      for (const alias of cmd.commands) {
+        const norm = formatCommand(alias);
+        if (!norm || norm.length < 3) continue;
+        const dist = levenshtein(input, norm);
+        const maxDist = input.length <= 4 ? 1 : 2;
+        const isPrefixMatch =
+          input.length >= 4 && (norm.startsWith(input) || input.startsWith(norm)) && Math.abs(norm.length - input.length) <= 3;
+
+        if (dist <= maxDist || isPrefixMatch) {
+          const score = isPrefixMatch ? Math.min(dist, 1.5) : dist;
+          if (!best || score < best.score) {
+            best = { score, alias, cmd };
+          }
+        }
+      }
+    }
+  }
+  return best;
+}
 
 /**
  * @param {CommandHandleProps} paramsHandler
@@ -141,6 +187,17 @@ Sua mensagem foi apagada.
     ({ type, command } = await findCommandImport(commandName));
 
     if (!hasTypeAndCommand({ type, command })) {
+      const suggestion = await findClosestCommand(commandName);
+      if (suggestion) {
+        const groupPrefix = getPrefix(remoteJid);
+        const usageLine = suggestion.cmd.usage ? `\n📌 *Como usar:* ${suggestion.cmd.usage}` : "";
+        const descLine = suggestion.cmd.description ? `\n📝 *O que faz:* ${suggestion.cmd.description}` : "";
+        await sendWarningReply(
+          `Não encontrei o comando *${groupPrefix}${commandName}*.\n\n` +
+          `💡 *Você quis dizer:* *${groupPrefix}${suggestion.alias}*?` +
+          `${descLine}${usageLine}`
+        );
+      }
       return;
     }
 
@@ -208,9 +265,20 @@ Sua mensagem foi apagada.
   }
 
   if (!hasTypeAndCommand({ type, command })) {
-    await sendWarningReply(
-      `Comando não encontrado! Use ${groupPrefix}menu para ver os comandos disponíveis!`
-    );
+    const suggestion = await findClosestCommand(commandName);
+    if (suggestion) {
+      const usageLine = suggestion.cmd.usage ? `\n📌 *Como usar:* ${suggestion.cmd.usage}` : "";
+      const descLine = suggestion.cmd.description ? `\n📝 *O que faz:* ${suggestion.cmd.description}` : "";
+      await sendWarningReply(
+        `Comando *${groupPrefix}${commandName}* não encontrado!\n\n` +
+        `💡 *Você quis dizer:* *${groupPrefix}${suggestion.alias}*?` +
+        `${descLine}${usageLine}`
+      );
+    } else {
+      await sendWarningReply(
+        `Comando não encontrado! Use ${groupPrefix}menu para ver os comandos disponíveis!`
+      );
+    }
 
     return;
   }
@@ -262,7 +330,9 @@ Sua mensagem foi apagada.
     }
 
     if (error instanceof InvalidParameterError) {
-      await sendWarningReply(`Parâmetros inválidos! ${error.message}`);
+      const hasUsageInMsg = command?.usage && error.message?.includes(command.usage);
+      const usageTip = command?.usage && !hasUsageInMsg ? `\n\n📌 *Como usar:* ${command.usage}` : "";
+      await sendWarningReply(`Parâmetros inválidos! ${error.message}${usageTip}`);
     } else if (error instanceof WarningError) {
       await sendWarningReply(error.message);
     } else if (error instanceof DangerError) {
