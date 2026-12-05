@@ -291,30 +291,52 @@ async function shortenUrl(url) {
 }
 
 const OFF_TOPIC_NEWS_PATTERN =
-  /\b(missa|missas|prociss[aã]o|padroeira|igreja|cat[oó]lic|evang[eé]lic|pr[oó]prios para banho|impr[oó]prias para banho|balneabilidade|previs[aã]o do tempo|homic[ií]dio|assassinato|acidente|latroc[ií]nio|tr[aá]fico)\b/i;
+  /\b(missa|missas|prociss[aã]o|padroeira|igreja|cat[oó]lic|evang[eé]lic|pr[oó]prios para banho|impr[oó]prias para banho|balneabilidade|previs[aã]o do tempo|homic[ií]dio|assassinato|acidente|latroc[ií]nio|tr[aá]fico|novela|avenida brasil|cap[ií]tulo|trama|personagem|folhetim)\b/i;
+
+function normalizeTopicTokens(title = "") {
+  return String(title)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 4);
+}
+
+function isSimilarTitle(title, existingTitles) {
+  const tokens = new Set(normalizeTopicTokens(title));
+  if (tokens.size === 0) return false;
+  for (const prev of existingTitles) {
+    const prevTokens = normalizeTopicTokens(prev);
+    let overlap = 0;
+    for (const t of prevTokens) {
+      if (tokens.has(t)) overlap++;
+    }
+    if (overlap >= 3) return true;
+  }
+  return false;
+}
 
 export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
   const excluded = new Set((excludeIds || []).map(String));
   const feeds = [
     {
+      section: "liberal",
       topic: "🔥",
       label: "Meio Liberal & Relacionamentos",
-      query: '"relacionamento aberto" OR "não monogamia" OR poliamor OR "casa de swing" Brasil',
+      query: '"relacionamento aberto" OR "não monogamia" OR poliamor OR "casa de swing" OR "clube liberal" Brasil',
     },
     {
+      section: "liberal",
       topic: "🔞",
-      label: "Creators & Famosos",
-      query: '(OnlyFans OR Privacy) ("criadora de conteúdo" OR "criador de conteúdo" OR famosos) Brasil',
+      label: "Creators & Conteúdo +18",
+      query: 'OnlyFans OR Privacy OR "conteúdo adulto" OR "criadora de conteúdo" Brasil',
     },
     {
+      section: "salvador",
       topic: "🎉",
-      label: "Eventos & Salvador",
-      query: 'Salvador Bahia (show OR balada OR "casa noturna" OR festival OR "festa eletrônica" OR "casa de swing")',
-    },
-    {
-      topic: "💬",
-      label: "Comportamento & Polêmica",
-      query: '(famosos OR casal) ("relacionamento aberto" OR swing OR "vida a dois") Brasil',
+      label: "Rolês & Shows em Salvador",
+      query: '(Salvador OR "Lauro de Freitas") Bahia (show OR balada OR festa OR festival OR "casa noturna" OR "agenda cultural")',
     },
   ];
 
@@ -352,6 +374,7 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
             summary: source ? `Via ${source}` : "",
             original_url: link,
             image_url: null,
+            section: feed.section,
             topic: feed.topic,
             category: feed.label,
             _pubTs: pubTs,
@@ -365,18 +388,34 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
     }),
   );
 
-  // Intercala resultados das 4 categorias para garantir variedade de assuntos
+  // Garante 2-3 pautas do bloco Liberal/Creators e 2 do bloco Salvador/RMS, sem assuntos repetidos
   const picked = [];
-  const seenTitles = new Set();
-  for (let round = 0; round < 3 && picked.length < maxItems; round++) {
-    for (const list of perFeedResults) {
+  const pickedTitles = [];
+  const liberalLists = [perFeedResults[0] || [], perFeedResults[1] || []];
+  const salvadorList = perFeedResults[2] || [];
+
+  const tryAdd = (item) => {
+    if (!item || picked.length >= maxItems) return false;
+    if (isSimilarTitle(item.title, pickedTitles)) return false;
+    picked.push(item);
+    pickedTitles.push(item.title);
+    return true;
+  };
+
+  for (let round = 0; round < 4 && picked.filter((i) => i.section === "liberal").length < 3; round++) {
+    for (const list of liberalLists) {
+      if (picked.filter((i) => i.section === "liberal").length >= 3) break;
+      tryAdd(list[round]);
+    }
+  }
+  for (let i = 0; i < salvadorList.length && picked.filter((x) => x.section === "salvador").length < 2; i++) {
+    tryAdd(salvadorList[i]);
+  }
+  // Completa até maxItems se algum bloco teve menos itens
+  for (const list of perFeedResults) {
+    for (const item of list) {
       if (picked.length >= maxItems) break;
-      const item = list[round];
-      if (!item) continue;
-      const normKey = item.title.toLowerCase().slice(0, 48);
-      if (seenTitles.has(normKey)) continue;
-      seenTitles.add(normKey);
-      picked.push(item);
+      tryAdd(item);
     }
   }
 
@@ -403,24 +442,38 @@ function formatMultiNewsCaptions(items) {
     month: "2-digit",
   }).format(new Date());
 
-  const lines = items.map((item) => {
+  const formatItem = (item) => {
     const emoji = item.topic || "🔥";
     const sourceTag = item.summary ? ` _(${item.summary})_` : "";
     return `${emoji} *${item.title}*${sourceTag}\n🔗 ${item.original_url}`;
-  });
+  };
+
+  const liberalItems = items.filter((i) => i.section !== "salvador");
+  const salvadorItems = items.filter((i) => i.section === "salvador");
+
+  const bodyBlocks = [];
+  if (liberalItems.length > 0) {
+    bodyBlocks.push("*🔥 MEIO LIBERAL & CREATORS*");
+    bodyBlocks.push(...liberalItems.map(formatItem));
+  }
+  if (salvadorItems.length > 0) {
+    if (bodyBlocks.length > 0) bodyBlocks.push("");
+    bodyBlocks.push("*📍 ROLÊS & ENCONTROS EM SALVADOR / RMS*");
+    bodyBlocks.push(...salvadorItems.map(formatItem));
+  }
 
   const groupCaption = [
     `☀️ *GIRO LIBERAL — BOM DIA, CLUB CASALZAUM!* (${today}) 🔥`,
     "",
-    ...lines,
+    ...bodyBlocks,
     "",
-    "💬 *Qual dessas notícias mais chamou sua atenção hoje? Comenta aí no grupo!* 👇",
+    "📍 *Vai colar em algum desses rolês em Salvador ou curtiu alguma pauta?* Comenta aqui ou no grupo *Salvador & Região* pra juntar a galera do Club! 🔥👇",
   ].join("\n");
 
   const channelCaption = [
     `🗞️ *CASALZAUM NEWS — DESTAQUES DE HOJE* (${today}) 🔥`,
     "",
-    ...lines,
+    ...bodyBlocks,
     "",
     "🔥 *Curti*  |  🤯 *Chocado* — reaja abaixo!",
   ].join("\n");
