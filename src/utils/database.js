@@ -538,3 +538,21 @@ export function getSpiderApiToken() {
 
   return config.spider_api_token || SPIDER_API_TOKEN;
 }
+
+export function setGeminiApiKey(key) {
+  const filename = CONFIG_FILE;
+
+  const config = readJSON(filename, {});
+
+  config.gemini_api_key = String(key || "").trim();
+
+  writeJSON(filename, config, {});
+}
+
+export function getGeminiApiKeyFromDb() {
+  const filename = CONFIG_FILE;
+
+  const config = readJSON(filename, {});
+
+  return String(config.gemini_api_key || "").trim();
+}

@@ -13,6 +13,13 @@
  *
  * @author Dev Gui
  */
+import { PREFIX } from "../config.js";
+import {
+  iaAtivaNoGrupo,
+  mensagemChamaIa,
+  registrarMensagemGrupoIa,
+  responderIaGrupo,
+} from "../services/groupAi.js";
 import { recordGroupMessageForNewspaper } from "../services/nightlyNewspaper.js";
 
 export async function customMiddleware({
@@ -35,5 +42,37 @@ export async function customMiddleware({
       webMessage?.pushName,
       rawMsg
     );
+
+    const jid = commonFunctions.remoteJid;
+    const texto = String(rawMsg || "").trim();
+    const p = commonFunctions.prefix || PREFIX;
+
+    if (
+      jid?.endsWith("@g.us") &&
+      !webMessage?.key?.fromMe &&
+      texto &&
+      !texto.startsWith(p) &&
+      iaAtivaNoGrupo(jid)
+    ) {
+      registrarMensagemGrupoIa({
+        jid,
+        nome: webMessage?.pushName,
+        texto,
+      });
+
+      if (mensagemChamaIa(socket, webMessage, texto)) {
+        responderIaGrupo({
+          sock: socket,
+          jid,
+          msg: webMessage,
+          texto,
+          p,
+          userLid: commonFunctions.userLid,
+          replyText: commonFunctions.replyText,
+        }).catch((err) => {
+          console.log("Erro IA:", err?.message || err);
+        });
+      }
+    }
   }
 }

@@ -307,12 +307,14 @@ export function startWeeklyAgenda(socket) {
           }
 
           if (blocos.length > 0) {
+            const allGroupMentions = await getGroupMentions(liveSocket, rankTargetJid);
+            const mergedMentions = Array.from(new Set([...mentions, ...allGroupMentions]));
             const rankText =
               `🏆 *FECHAMENTO DA SEMANA — CLUB CASALZAUM* 🔥\n\n` +
               `${blocos.join("\n\n")}\n\n` +
               `👏 _Parabéns aos destaques da semana! Use *${PREFIX}perfil* para ver sua patente._`;
-            await liveSocket.sendMessage(rankTargetJid, { text: rankText, mentions });
-            infoLog(`WeeklyAgenda: ranking automático de domingo enviado para ${rankTargetJid}`);
+            await liveSocket.sendMessage(rankTargetJid, { text: rankText, mentions: mergedMentions });
+            infoLog(`WeeklyAgenda: ranking automático de domingo enviado para ${rankTargetJid} (${mergedMentions.length} marcados)`);
           }
 
           state.lastSundayRankDate = dateKey;
@@ -325,6 +327,7 @@ export function startWeeklyAgenda(socket) {
       if ((dayOfWeek === 5 || dayOfWeek === 6) && timeStr >= nightTime && state.lastWeekendNightDate !== dateKey) {
         const nightTargetJid = process.env.WEEKEND_NIGHT_JID || getFallbackGroupJid();
         if (nightTargetJid) {
+          const nightMentions = await getGroupMentions(liveSocket, nightTargetJid);
           const nightText =
             `🌙 *MADRUGADA DO CLUB LIBERADA — VITRINE & JOGOS!* 🔥🥂\n\n` +
             `✨ *Criadores:* A *Vitrine Relâmpago* está aberta! Mandem seu teaser com:\n` +
@@ -333,9 +336,9 @@ export function startWeeklyAgenda(socket) {
             `• *${PREFIX}quemtem hot* (Enquete no grupo)\n` +
             `• *${PREFIX}batebola @membro* (5 perguntas X ou Y)\n` +
             `• *${PREFIX}termo hot* ou *${PREFIX}stop hot*\n` +
-            `• *${PREFIX}matchcollab* (Sorteia dupla + enquete de parceria)`;
-          await liveSocket.sendMessage(nightTargetJid, { text: nightText });
-          infoLog(`WeeklyAgenda: chamada de madrugada (vitrine/jogos) enviada para ${nightTargetJid}`);
+            `• *${PREFIX}matchcollab* (Sorteia dupla + enquete de parceria)\n\n📢 @todos`;
+          await liveSocket.sendMessage(nightTargetJid, { text: nightText, mentions: nightMentions });
+          infoLog(`WeeklyAgenda: chamada de madrugada (vitrine/jogos) enviada para ${nightTargetJid} (${nightMentions.length} marcados)`);
 
           state.lastWeekendNightDate = dateKey;
           saveState(state);
