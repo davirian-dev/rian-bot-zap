@@ -219,6 +219,8 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}togif (Converte figurinha animada em GIF)
 ▢ • ${prefix}to-mp3 (Extrai áudio de qualquer vídeo)
 ▢ • ${prefix}efeitos-audio (8 efeitos de áudio: grave, esquilo, lento, eco, robô...)
+▢ • ${prefix}mix 🔥+😈 (Combina 2 emojis em figurinha via Emoji Kitchen)
+▢ • ${prefix}topdf [nome] (Converte uma imagem em arquivo PDF)
 ▢ • ${prefix}removebg (Remove fundo de imagem)
 ▢ • ${prefix}attp / ${prefix}ttp (Figurinhas animadas de texto)
 ▢ • ${prefix}brat / ${prefix}bratvid (Efeito Brat)
