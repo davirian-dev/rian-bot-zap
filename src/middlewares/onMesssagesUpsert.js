@@ -35,6 +35,7 @@ import {
   registrarMensagemAntiDelete,
   verificarMensagemApagada,
 } from "../services/antiDelete.js";
+import { verificarFloodGrupo } from "../services/antiSpam.js";
 
 // Timestamp de inicialização do processo (mensagens enviadas antes disso nunca serão respondidas)
 const BOT_START_TIME = Date.now();
@@ -338,6 +339,9 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
       // Anti-delete (log de moderação no PV do dono, ignorando mídias 1x)
       registrarMensagemAntiDelete(webMessage);
       await verificarMensagemApagada(socket, webMessage);
+
+      // Anti-spam / anti-flood por grupo
+      await verificarFloodGrupo(socket, webMessage);
 
       // 1. Rastreia atividade de envio para classificar Ativo vs Observador
       registrarAtividadeMensagem(webMessage);

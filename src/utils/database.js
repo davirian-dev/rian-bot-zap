@@ -607,3 +607,27 @@ export function deactivateAntiDeleteGroup(groupId) {
     writeJSON(ANTI_DELETE_GROUPS_FILE, groups, []);
   }
 }
+
+const ANTI_SPAM_GROUPS_FILE = "anti-spam-groups";
+
+export function isActiveAntiSpamGroup(groupId) {
+  const groups = readJSON(ANTI_SPAM_GROUPS_FILE, []);
+  return Array.isArray(groups) && groups.includes(groupId);
+}
+
+export function activateAntiSpamGroup(groupId) {
+  const groups = readJSON(ANTI_SPAM_GROUPS_FILE, []);
+  if (!groups.includes(groupId)) {
+    groups.push(groupId);
+    writeJSON(ANTI_SPAM_GROUPS_FILE, groups, []);
+  }
+}
+
+export function deactivateAntiSpamGroup(groupId) {
+  const groups = readJSON(ANTI_SPAM_GROUPS_FILE, []);
+  const index = groups.indexOf(groupId);
+  if (index !== -1) {
+    groups.splice(index, 1);
+    writeJSON(ANTI_SPAM_GROUPS_FILE, groups, []);
+  }
+}
