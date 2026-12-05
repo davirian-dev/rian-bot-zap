@@ -49,13 +49,14 @@ function sortearCategorias(remoteJid, key, lista, qtd = 6) {
 export default {
   name: "stop",
   description: "Stop / Adedonha nativo no WhatsApp (modo clássico ou +18) com letra e 6 categorias",
-  commands: ["stop", "adedonha", "stopotschat"],
+  commands: ["stop", "stophot", "adedonha", "stopotschat"],
   usage: `${PREFIX}stop [hot | parar]`,
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ args, remoteJid, pushName, sendReply, sendReact }) => {
+  handle: async ({ args, commandName, remoteJid, pushName, sendReply, sendReact }) => {
     const sub = (args[0] || "").toLowerCase().trim();
+    const cmdHot = (commandName || "").toLowerCase() === "stophot";
 
     if (sub === "parar" || sub === "encerrar" || sub === "fim") {
       const rodada = rodadasStop.get(remoteJid);
@@ -72,7 +73,7 @@ export default {
       );
     }
 
-    const isHot = sub === "hot" || sub === "liberal" || sub === "+18";
+    const isHot = cmdHot || sub === "hot" || sub === "liberal" || sub === "+18";
     const letra = drawFromDeck(remoteJid, "stop-letra", LETRAS_STOP);
     const categorias = sortearCategorias(
       remoteJid,

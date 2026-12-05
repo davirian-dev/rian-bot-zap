@@ -41,7 +41,7 @@ function validarLinkOficial(rawUrl, dominiosPermitidos) {
 export default {
   name: "salas",
   description: "Links oficiais e convites prontos para Gartic Phone, StopotS e Termo no navegador",
-  commands: ["salas", "jogoslink", "gartic", "stopots"],
+  commands: ["salas", "sala", "jogoslink", "gartic", "stopots"],
   usage: `${PREFIX}salas [gartic | stopots | termo] [link-da-sala]`,
   /**
    * @param {CommandHandleProps} props

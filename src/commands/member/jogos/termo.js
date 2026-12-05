@@ -131,18 +131,19 @@ function montarGrade(historico) {
 export default {
   name: "termo",
   description: "Jogo Termo (palavra de 5 letras com quadradinhos 🟩🟨⬛) direto no WhatsApp",
-  commands: ["termo", "termop", "wordle"],
+  commands: ["termo", "termohot", "termop", "wordle"],
   usage: `${PREFIX}termo [palavra de 5 letras | hot | dica | parar]`,
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ args, remoteJid, pushName, sendReply, sendReact }) => {
+  handle: async ({ args, commandName, remoteJid, pushName, sendReply, sendReact }) => {
     const raw = (args[0] || "").trim();
     const sub = raw.toLowerCase();
+    const cmdHot = (commandName || "").toLowerCase() === "termohot";
 
     // Iniciar nova partida (normal ou hot)
     if (!raw || sub === "novo" || sub === "hot" || sub === "liberal") {
-      const isHot = sub === "hot" || sub === "liberal";
+      const isHot = cmdHot || sub === "hot" || sub === "liberal";
       const banco = isHot ? PALAVRAS_HOT : PALAVRAS_GERAIS;
       const item = drawFromDeck(remoteJid, isHot ? "termo-hot" : "termo-geral", banco);
 

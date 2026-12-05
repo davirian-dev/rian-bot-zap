@@ -33,18 +33,19 @@ const historiasAtivas = new Map();
 export default {
   name: "historia",
   description: "História coletiva no grupo: cada membro envia uma frase para continuar o conto",
-  commands: ["historia", "historiacoletiva", "contocoletivo"],
+  commands: ["historia", "contohot", "historiacoletiva", "contocoletivo"],
   usage: `${PREFIX}historia [nova | hot | <sua frase> | ler | fim]`,
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ fullArgs, remoteJid, pushName, sendReply, sendReact }) => {
+  handle: async ({ fullArgs, commandName, remoteJid, pushName, sendReply, sendReact }) => {
     const raw = (fullArgs || "").trim();
     const sub = raw.toLowerCase();
+    const cmdHot = (commandName || "").toLowerCase() === "contohot";
 
     // Iniciar nova história (clássica ou hot)
     if (!raw || sub === "nova" || sub === "novo" || sub === "hot" || sub === "liberal") {
-      const isHot = sub === "hot" || sub === "liberal";
+      const isHot = cmdHot || sub === "hot" || sub === "liberal";
       const abertura = drawFromDeck(
         remoteJid,
         isHot ? "historia-hot" : "historia-geral",

@@ -92,13 +92,14 @@ function embaralhar(arr) {
 export default {
   name: "quemtem",
   description: "Enquete no grupo: Quem tem mais chances de... (modo clássico ou +18)",
-  commands: ["quemtem", "maischances", "quem"],
+  commands: ["quemtem", "quemtemhot", "maischances", "quem"],
   usage: `${PREFIX}quemtem [hot]`,
   /**
    * @param {CommandHandleProps} props
    */
   handle: async ({
     args,
+    commandName,
     socket,
     remoteJid,
     isGroup,
@@ -108,7 +109,7 @@ export default {
     getGroupMetadata,
   }) => {
     const sub = (args[0] || "").toLowerCase().trim();
-    const isHot = sub === "hot" || sub === "liberal" || sub === "+18";
+    const isHot = (commandName || "").toLowerCase() === "quemtemhot" || sub === "hot" || sub === "liberal" || sub === "+18";
 
     await sendReact("🗳️");
 
