@@ -145,7 +145,7 @@ ${instrucaoAprovado}
        - 👑 Passe VIP Black (12 Meses): De ~R$ 167,00~ por apenas R$ 117,00 à vista (Cartão/Pix Mercado Pago: https://mpago.la/14fvgxf) + BÔNUS: E-book Manual do Solteiro incluso gratuitamente!
      * Chave Pix Direta (Telefone): 71936181632 (Davi/Marina) ou munizmarina149@gmail.com (Marina Muniz).
      * Cobrança 100% discreta na fatura/extrato como "LOJACZ".
-     * Canal Aberto Free no Telegram (Degustação): https://t.me/+Me2QWh6ips9jODdh
+     * Canal Aberto Free no Telegram (Degustação): https://t.me/+ncfKomCDBQliNjVh
      * Portal Oficial: https://clubcasalzaum.vercel.app
 
 5. 📚 CURSOS ÍNTIMOS E E-BOOKS OFICIAIS:

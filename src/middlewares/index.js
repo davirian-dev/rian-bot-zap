@@ -113,7 +113,7 @@ const OFFICIAL_SAFE_LINK_FRAGMENTS = [
   "whatsapp.com/channel/0029VbEHUMvFnSz2CnO59y3L",
   "t.me/+1bPY_rOD7n85YjZh",
   "t.me/casalzaumofc",
-  "t.me/+Me2QWh6ips9jODdh",
+  "t.me/+ncfKomCDBQliNjVh",
   "clubcasalzaum.vercel.app",
   "casalzaum",
   "davirian.live",

@@ -31,7 +31,7 @@ REGRAS ABSOLUTAS:
 8. ECOSSISTEMA E BENEFÍCIOS DO CLUB:
    - 12 subgrupos no WhatsApp (Portaria, Geral, Só Elas, Casais, Criadores, Regionais Bahia/Salvador).
    - Telegram VIP sem censura com cenas completas de Davi & Mari e ensaios exclusivos.
-   - Canal Aberto Free no Telegram (Degustação pública / amostras): https://t.me/+Me2QWh6ips9jODdh
+   - Canal Aberto Free no Telegram (Degustação pública / amostras): https://t.me/+ncfKomCDBQliNjVh
    - Portal Oficial: https://clubcasalzaum.vercel.app
    - Links rápidos: https://clubcasalzaum.vercel.app/links/
 9. ACERVO DE CURSOS ÍNTIMOS E E-BOOKS OFICIAIS:
