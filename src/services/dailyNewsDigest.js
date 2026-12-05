@@ -232,16 +232,188 @@ async function generateDigestAICoverFile(headlines, backgroundImageUrl = null) {
   }
 }
 
-export async function buildTopicStyleNewsletter(limit = 4, { onlyUnsent = true } = {}) {
-  const state = loadState();
-  const excludeSentIds = onlyUnsent ? state.sentArticleIds || [] : [];
-  const rows = queryNoticiasFromDb(15, 14, { excludeSentIds, onlyUnsent });
-  let items = rows.filter((n) => n.image_url && n.image_url.startsWith("http"));
-  if (items.length === 0) {
-    items = rows;
+function decodeHtmlEntities(str = "") {
+  return String(str)
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/<[^>]+>/g, "")
+    .trim();
+}
+
+async function fetchOgImage(url) {
+  if (!url || !url.startsWith("http")) return null;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const res = await fetch(url, {
+      redirect: "follow",
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; ClubCasalzaumBot/1.0)",
+        Accept: "text/html,application/xhtml+xml",
+      },
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const html = (await res.text()).slice(0, 30000);
+    const match =
+      html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i) ||
+      html.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i);
+    const img = match?.[1]?.trim();
+    if (!img || !img.startsWith("http")) return null;
+    if (/googleusercontent\.com|gstatic\.com|news\.google\.com/i.test(img)) return null;
+    return img;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
+  const excluded = new Set((excludeIds || []).map(String));
+  const feeds = [
+    {
+      topic: "🔥",
+      label: "Meio Liberal & Relacionamentos",
+      query: '"relacionamento aberto" OR "não monogamia" OR poliamor OR "casa de swing" Brasil',
+    },
+    {
+      topic: "🔞",
+      label: "Creators & Famosos",
+      query: '(OnlyFans OR Privacy) ("criadora de conteúdo" OR "criador de conteúdo" OR famosos) Brasil',
+    },
+    {
+      topic: "🎉",
+      label: "Eventos & Salvador",
+      query: 'Salvador Bahia (show OR festa OR balada OR "fim de semana" OR evento)',
+    },
+    {
+      topic: "💬",
+      label: "Comportamento & Polêmica",
+      query: '(famosos OR casal) ("relacionamento aberto" OR swing OR "vida a dois") Brasil',
+    },
+  ];
+
+  const cutoffMs = Date.now() - 10 * 86_400_000;
+  const perFeedResults = await Promise.all(
+    feeds.map(async (feed) => {
+      try {
+        const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(feed.query)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
+        const res = await fetch(rssUrl, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return [];
+        const xml = await res.text();
+        const items = [];
+        const itemRegex = /<item>([\s\S]*?)<\/item>/gi;
+        let m;
+        while ((m = itemRegex.exec(xml)) !== null) {
+          const block = m[1];
+          const rawTitle = decodeHtmlEntities((block.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || "");
+          const link = decodeHtmlEntities((block.match(/<link>([\s\S]*?)<\/link>/i) || [])[1] || "");
+          const pubDate = decodeHtmlEntities((block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1] || "");
+          const source = decodeHtmlEntities((block.match(/<source[^>]*>([\s\S]*?)<\/source>/i) || [])[1] || "");
+          const title = source && rawTitle.endsWith(` - ${source}`)
+            ? rawTitle.slice(0, -(source.length + 3)).trim()
+            : rawTitle;
+          const pubTs = Date.parse(pubDate) || Date.now();
+          if (!title || !link || pubTs < cutoffMs) continue;
+          const id = `rss:${link}`;
+          if (excluded.has(id) || excluded.has(link)) continue;
+          items.push({
+            id,
+            title,
+            summary: source ? `Via ${source}` : "",
+            original_url: link,
+            image_url: null,
+            topic: feed.topic,
+            category: feed.label,
+            _pubTs: pubTs,
+          });
+        }
+        return items.sort((a, b) => b._pubTs - a._pubTs);
+      } catch (err) {
+        warningLog(`DailyDigest RSS (${feed.label}): ${err.message}`);
+        return [];
+      }
+    }),
+  );
+
+  // Intercala resultados das 4 categorias para garantir variedade de assuntos
+  const picked = [];
+  const seenTitles = new Set();
+  for (let round = 0; round < 3 && picked.length < maxItems; round++) {
+    for (const list of perFeedResults) {
+      if (picked.length >= maxItems) break;
+      const item = list[round];
+      if (!item) continue;
+      const normKey = item.title.toLowerCase().slice(0, 48);
+      if (seenTitles.has(normKey)) continue;
+      seenTitles.add(normKey);
+      picked.push(item);
+    }
   }
 
-  if (items.length === 0) {
+  // Tenta extrair foto real (og:image) das notícias selecionadas até encontrar
+  for (const item of picked) {
+    const img = await fetchOgImage(item.original_url);
+    if (img) {
+      item.image_url = img;
+      break;
+    }
+  }
+
+  return picked;
+}
+
+function formatMultiNewsCaptions(items) {
+  const today = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+  }).format(new Date());
+
+  const lines = items.map((item) => {
+    const emoji = item.topic || "🔥";
+    const sourceTag = item.summary ? ` _(${item.summary})_` : "";
+    return `${emoji} *${item.title}*${sourceTag}\n🔗 ${item.original_url}`;
+  });
+
+  const groupCaption = [
+    `☀️ *GIRO LIBERAL — BOM DIA, CLUB CASALZAUM!* (${today}) 🔥`,
+    "",
+    ...lines,
+    "",
+    "💬 *Qual dessas notícias mais chamou sua atenção hoje? Comenta aí no grupo!* 👇",
+  ].join("\n");
+
+  const channelCaption = [
+    `🗞️ *CASALZAUM NEWS — DESTAQUES DE HOJE* (${today}) 🔥`,
+    "",
+    ...lines,
+    "",
+    "🔥 *Curti*  |  🤯 *Chocado* — reaja abaixo!",
+  ].join("\n");
+
+  return { groupCaption, channelCaption };
+}
+
+export async function buildTopicStyleNewsletter(limit = 5, { onlyUnsent = true } = {}) {
+  const state = loadState();
+  const excludeSentIds = onlyUnsent ? state.sentArticleIds || [] : [];
+  let rows = queryNoticiasFromDb(15, 14, { excludeSentIds, onlyUnsent });
+
+  // Se o SQLite local não existir/estiver vazio (ex.: VPS Linux), busca notícias reais via Google News RSS
+  if (rows.length === 0) {
+    rows = await fetchRealNewsFromRss(limit, excludeSentIds);
+  }
+
+  if (rows.length === 0) {
     const fallback = await generateClubCasalzaumDigest();
     const aiCoverPath = await generateDigestAICoverFile(extractDigestHeadlines(fallback));
     return {
@@ -253,14 +425,12 @@ export async function buildTopicStyleNewsletter(limit = 4, { onlyUnsent = true }
     };
   }
 
-  const mainItem = items[0];
-  const { groupCaption, channelCaption } = await generateControversialCaptions(mainItem);
+  const selectedItems = rows.slice(0, Math.max(1, limit));
+  const { groupCaption, channelCaption } = formatMultiNewsCaptions(selectedItems);
+  const itemWithImage = selectedItems.find((n) => n.image_url && n.image_url.startsWith("http"));
   const finalImage =
-    mainItem.image_url ||
-    (await generateDigestAICoverFile([
-      mainItem.titulo || "Destaque do dia no Portal Liberal",
-      ...extractDigestHeadlines(groupCaption, 2),
-    ])) ||
+    itemWithImage?.image_url ||
+    (await generateDigestAICoverFile(selectedItems.map((n) => n.title).slice(0, 4))) ||
     getFallbackDigestImage();
 
   return {
@@ -268,7 +438,7 @@ export async function buildTopicStyleNewsletter(limit = 4, { onlyUnsent = true }
     caption: groupCaption,
     groupCaption,
     channelCaption,
-    articleIds: [mainItem.id],
+    articleIds: selectedItems.map((n) => n.id),
   };
 }
 
