@@ -154,6 +154,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}voceprefere (Dilemas polêmicos de Você Prefere)
 ▢ • ${prefix}dado / ${prefix}beijar / ${prefix}abracar / ${prefix}tapa
 ▢ • ${prefix}socar / ${prefix}lutar / ${prefix}matar / ${prefix}jantar
+▢ • ${prefix}reacoes (26 reações de anime em GIF animado!)
 ▢
 ╰━━─「🎡」─━━
 
