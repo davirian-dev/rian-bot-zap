@@ -101,11 +101,13 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
           continue;
         }
 
+        const pvMsg =
+          webMessage?.message?.ephemeralMessage?.message || webMessage?.message;
         const rawText =
-          webMessage?.message?.conversation ||
-          webMessage?.message?.extendedTextMessage?.text ||
-          webMessage?.message?.imageMessage?.caption ||
-          webMessage?.message?.videoMessage?.caption || "";
+          pvMsg?.conversation ||
+          pvMsg?.extendedTextMessage?.text ||
+          pvMsg?.imageMessage?.caption ||
+          pvMsg?.videoMessage?.caption || "";
         const trimmed = rawText.trim();
 
         // 1. COMANDOS DO TAKESHI BOT COM PREFIXO (!, /, =)
@@ -230,7 +232,7 @@ export async function onMessagesUpsert({ socket, messages, startProcess }) {
         // 5. SE A PESSOA MANDOU FOTO, ÁUDIO, COMPROVANTE OU PDF:
         // Regra do Usuário: Se a pessoa mandou foto, comprovante, PDF ou áudio sem texto/dúvida clara,
         // o bot NÃO interfere e deixa para atendimento humano direto de Davi & Mari!
-        const msgContent = webMessage?.message;
+        const msgContent = pvMsg;
         const isMediaOnly = Boolean(
           (msgContent?.imageMessage && !msgContent?.imageMessage?.caption) ||
           msgContent?.audioMessage ||

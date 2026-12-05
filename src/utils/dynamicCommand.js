@@ -22,7 +22,7 @@ import {
 } from "../middlewares/index.js";
 import { processAutoSticker } from "../services/sticker.js";
 import { badMacHandler } from "./badMacHandler.js";
-import { checkCommandCooldown } from "./commandCooldown.js";
+import { checkCommandCooldown, hasCommandCooldown } from "./commandCooldown.js";
 import {
   getAutoResponderResponse,
   getPrefix,
@@ -349,14 +349,16 @@ Sua mensagem foi apagada.
   }
 
   // Cooldown por usuário em comandos pagos de Audio AI / Image AI (dono isento)
-  const isOwnerUser = await checkPermission({ type: "owner", ...paramsHandler }).catch(() => false);
-  if (!isOwnerUser) {
-    const cooldown = checkCommandCooldown(command?.name, userLid || remoteJid);
-    if (!cooldown.allowed) {
-      await sendWarningReply(
-        `⏳ Aguarde *${cooldown.remainingSeconds}s* antes de gerar outro áudio ou imagem por IA.`
-      );
-      return;
+  if (hasCommandCooldown(command?.name)) {
+    const isOwnerUser = await checkPermission({ type: "owner", ...paramsHandler }).catch(() => false);
+    if (!isOwnerUser) {
+      const cooldown = checkCommandCooldown(command?.name, userLid || remoteJid);
+      if (!cooldown.allowed) {
+        await sendWarningReply(
+          `⏳ Aguarde *${cooldown.remainingSeconds}s* antes de gerar outro áudio ou imagem por IA.`
+        );
+        return;
+      }
     }
   }
 

@@ -51,19 +51,21 @@ function extractInteractiveResponseId(paramsJson) {
 }
 
 export function extractDataFromMessage(webMessage) {
-  const textMessage = webMessage.message?.conversation;
-  const extendedTextMessage = webMessage.message?.extendedTextMessage;
+  const message =
+    webMessage.message?.ephemeralMessage?.message || webMessage.message;
+  const textMessage = message?.conversation;
+  const extendedTextMessage = message?.extendedTextMessage;
   const extendedTextMessageText = extendedTextMessage?.text;
-  const imageTextMessage = webMessage.message?.imageMessage?.caption;
-  const videoTextMessage = webMessage.message?.videoMessage?.caption;
+  const imageTextMessage = message?.imageMessage?.caption;
+  const videoTextMessage = message?.videoMessage?.caption;
   const buttonsResponseMessage =
-    webMessage.message?.buttonsResponseMessage?.selectedButtonId;
+    message?.buttonsResponseMessage?.selectedButtonId;
   const templateButtonReplyMessage =
-    webMessage.message?.templateButtonReplyMessage?.selectedId;
+    message?.templateButtonReplyMessage?.selectedId;
   const listResponseMessage =
-    webMessage.message?.listResponseMessage?.singleSelectReply?.selectedRowId;
+    message?.listResponseMessage?.singleSelectReply?.selectedRowId;
   const interactiveResponseMessage =
-    webMessage.message?.interactiveResponseMessage?.nativeFlowResponseMessage;
+    message?.interactiveResponseMessage?.nativeFlowResponseMessage;
   const interactiveResponseId = extractInteractiveResponseId(
     interactiveResponseMessage?.paramsJson,
   );
@@ -311,7 +313,13 @@ export async function findCommandImport(commandName) {
   };
 }
 
+let cachedCommandImports = null;
+
 export async function readCommandImports() {
+  if (cachedCommandImports) {
+    return cachedCommandImports;
+  }
+
   const subdirectories = fs
     .readdirSync(COMMANDS_DIR, { withFileTypes: true })
     .filter((directory) => directory.isDirectory())
@@ -339,6 +347,7 @@ export async function readCommandImports() {
     }),
   );
 
+  cachedCommandImports = commandImports;
   return commandImports;
 }
 

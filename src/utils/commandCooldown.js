@@ -39,6 +39,15 @@ const MAX_COOLDOWN_ENTRIES = 2000;
 
 const lastUsage = new Map();
 
+export function hasCommandCooldown(commandName) {
+  if (!commandName) return false;
+  return (
+    AUDIO_AI_COMMANDS.has(commandName) ||
+    IMAGE_AI_COMMANDS.has(commandName) ||
+    TEXT_AI_COMMANDS.has(commandName)
+  );
+}
+
 export function checkCommandCooldown(commandName, userId) {
   if (!commandName || !userId) return { allowed: true, remainingSeconds: 0 };
 
