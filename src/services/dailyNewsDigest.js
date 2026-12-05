@@ -273,6 +273,26 @@ async function fetchOgImage(url) {
   }
 }
 
+async function shortenUrl(url) {
+  if (!url || !url.startsWith("http") || url.length <= 65) return url;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(url)}`, {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return url;
+    const short = (await res.text()).trim();
+    return short.startsWith("http") ? short : url;
+  } catch {
+    return url;
+  }
+}
+
+const OFF_TOPIC_NEWS_PATTERN =
+  /\b(missa|missas|prociss[aã]o|padroeira|igreja|cat[oó]lic|evang[eé]lic|pr[oó]prios para banho|impr[oó]prias para banho|balneabilidade|previs[aã]o do tempo|homic[ií]dio|assassinato|acidente|latroc[ií]nio|tr[aá]fico)\b/i;
+
 export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
   const excluded = new Set((excludeIds || []).map(String));
   const feeds = [
@@ -289,7 +309,7 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
     {
       topic: "🎉",
       label: "Eventos & Salvador",
-      query: 'Salvador Bahia (show OR festa OR balada OR "fim de semana" OR evento)',
+      query: 'Salvador Bahia (show OR balada OR "casa noturna" OR festival OR "festa eletrônica" OR "casa de swing")',
     },
     {
       topic: "💬",
@@ -323,6 +343,7 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
             : rawTitle;
           const pubTs = Date.parse(pubDate) || Date.now();
           if (!title || !link || pubTs < cutoffMs) continue;
+          if (OFF_TOPIC_NEWS_PATTERN.test(title)) continue;
           const id = `rss:${link}`;
           if (excluded.has(id) || excluded.has(link)) continue;
           items.push({
@@ -359,14 +380,18 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
     }
   }
 
-  // Tenta extrair foto real (og:image) das notícias selecionadas até encontrar
+  // Tenta extrair foto real (og:image) e encurta links longos do Google News
   for (const item of picked) {
-    const img = await fetchOgImage(item.original_url);
-    if (img) {
-      item.image_url = img;
-      break;
+    if (!picked.some((p) => p.image_url)) {
+      const img = await fetchOgImage(item.original_url);
+      if (img) item.image_url = img;
     }
   }
+  await Promise.all(
+    picked.map(async (item) => {
+      item.original_url = await shortenUrl(item.original_url);
+    }),
+  );
 
   return picked;
 }
