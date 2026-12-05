@@ -63,6 +63,8 @@ export function menuAdminMessage(groupJid) {
 ▢ • ${p}afk [motivo] ➔ Ativa aviso automático de ausência do admin
 ▢ • ${p}saldo ➔ Consulta saldo/créditos da API do bot
 ▢ • ${p}only-admin (1/0) ➔ Restringe uso de comandos apenas a admins
+▢ • ${p}modo-hot (on/off/status) ➔ Ativa ou desativa comandos +18 neste grupo
+▢ • ${p}ia (on/off/limpar/status) ➔ Ativa ou desativa a IA conversacional no grupo
 ▢
 ╰━━─「⚡」─━━
 

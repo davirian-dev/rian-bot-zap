@@ -556,3 +556,30 @@ export function getGeminiApiKeyFromDb() {
 
   return String(config.gemini_api_key || "").trim();
 }
+
+const HOT_DISABLED_GROUPS_FILE = "hot-disabled-groups";
+
+export function isHotModeDisabledGroup(groupId) {
+  const filename = HOT_DISABLED_GROUPS_FILE;
+  const groups = readJSON(filename, []);
+  return Array.isArray(groups) && groups.includes(groupId);
+}
+
+export function deactivateHotModeGroup(groupId) {
+  const filename = HOT_DISABLED_GROUPS_FILE;
+  const groups = readJSON(filename, []);
+  if (!groups.includes(groupId)) {
+    groups.push(groupId);
+    writeJSON(filename, groups, []);
+  }
+}
+
+export function activateHotModeGroup(groupId) {
+  const filename = HOT_DISABLED_GROUPS_FILE;
+  const groups = readJSON(filename, []);
+  const index = groups.indexOf(groupId);
+  if (index !== -1) {
+    groups.splice(index, 1);
+    writeJSON(filename, groups, []);
+  }
+}

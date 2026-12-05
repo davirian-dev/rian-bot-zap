@@ -31,7 +31,45 @@ import {
   isActiveAutoStickerGroup,
   isActiveGroup,
   isActiveOnlyAdmins,
+  isHotModeDisabledGroup,
 } from "./database.js";
+
+const HOT_COMMANDS_BLOCKLIST = new Set([
+  "dadoerotico",
+  "fetiche",
+  "roleta-fetiches",
+  "forcahot",
+  "garrafahot",
+  "fariaounaofaria",
+  "drink",
+  "ngl",
+  "verdadeoudesafio",
+  "roleta",
+  "shippar",
+  "batebola",
+  "matchcollab",
+  "contoerotico",
+  "desafiohot",
+  "quizliberal",
+  "vip",
+  "pack3",
+  "pix10",
+  "pix69",
+  "kamaclub",
+  "beijar",
+]);
+
+const HOT_ALIASES_BLOCKLIST = new Set([
+  "termohot",
+  "stophot",
+  "quemtemhot",
+  "contohot",
+  "beijarhot",
+  "beijohot",
+  "morder",
+  "mordida",
+  "abracarhot",
+]);
 import { findCommandImport, formatCommand, readCommandImports } from "./index.js";
 import { errorLog } from "./logger.js";
 
@@ -216,6 +254,23 @@ Sua mensagem foi apagada.
         "Somente administradores podem executar comandos!"
       );
       return;
+    }
+
+    if (isHotModeDisabledGroup(remoteJid)) {
+      const cmdNorm = formatCommand(commandName || "");
+      const subArg = (paramsHandler.args?.[0] || "").toLowerCase().trim();
+      const isHotSub = subArg === "hot" || subArg === "liberal" || subArg === "+18";
+      const isHotCommand =
+        (HOT_COMMANDS_BLOCKLIST.has(command?.name) && command?.name !== "beijar") ||
+        HOT_ALIASES_BLOCKLIST.has(cmdNorm) ||
+        (["termo", "stop", "quemtem", "historia"].includes(command?.name) && isHotSub);
+
+      if (isHotCommand) {
+        await sendWarningReply(
+          "🔒 Comandos +18 estão *desativados* neste grupo. (Admins podem liberar com `!modo-hot on`.)"
+        );
+        return;
+      }
     }
   }
 

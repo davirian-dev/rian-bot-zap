@@ -173,6 +173,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}hyimage (Criação de imagens 1K - Tencent Hy Image 3.5)
 ▢ • ${prefix}ia-sticker (Cria figurinhas exclusivas por IA)
 ▢ • ${prefix}transcrever (Transcreve áudio para texto)
+▢ • ${prefix}resumo (Resume em tópicos as últimas conversas do grupo com IA)
 ▢ • ${prefix}tts (Transforma texto em áudio de voz)
 ▢ • ${prefix}vozlula (Áudio com voz de IA do Lula)
 ▢ • ${prefix}vozbolsonaro (Áudio com voz de IA do Bolsonaro)
