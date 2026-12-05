@@ -219,7 +219,7 @@ async function generateDigestAICoverFile(headlines, backgroundImageUrl = null) {
       badgePrefix: "GIRO DE NOTÍCIAS",
       title: "CASALZAUM NEWS",
       subtitle: "DESTAQUES DO MEIO LIBERAL & COMUNIDADE",
-      footer: "💬 Qual sua opinião sobre os destaques de hoje?",
+      footer: "@casalzaumofc • Club Casalzaum",
     });
 
     const outPath = path.resolve(__dirname, "../../assets/temp/daily-digest-cover.jpg");
@@ -468,6 +468,8 @@ function formatMultiNewsCaptions(items) {
     ...bodyBlocks,
     "",
     "📍 *Vai colar em algum desses rolês em Salvador ou curtiu alguma pauta?* Comenta aqui ou no grupo *Salvador & Região* pra juntar a galera do Club! 🔥👇",
+    "",
+    "👑 *@casalzaumofc*",
   ].join("\n");
 
   const channelCaption = [
@@ -476,6 +478,8 @@ function formatMultiNewsCaptions(items) {
     ...bodyBlocks,
     "",
     "🔥 *Curti*  |  🤯 *Chocado* — reaja abaixo!",
+    "",
+    "👑 *@casalzaumofc*",
   ].join("\n");
 
   return { groupCaption, channelCaption };
