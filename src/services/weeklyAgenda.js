@@ -2,6 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getActiveSocket } from "../connection.js";
+import { PREFIX } from "../config.js";
+import { lerAtividadeMembros } from "./groupActivityTracker.js";
+import { getWeeklyQuizRanking } from "./quizRanking.js";
+import { onlyNumbers } from "../utils/index.js";
 import { errorLog, infoLog, warningLog } from "../utils/logger.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -257,6 +261,83 @@ export function startWeeklyAgenda(socket) {
           state.lastHotSentDate = dateKey;
           state.lastHotKey = dinamicaHot.key;
           state.hotSentAt = new Date().toISOString();
+          saveState(state);
+        }
+      }
+
+      // 3. Ranking Automático de Domingo (20:00 BRT): Top 5 Ativos + Top 5 Quiz
+      const rankTime = process.env.SUNDAY_RANK_TIME || "20:00";
+      if (dayOfWeek === 0 && timeStr >= rankTime && state.lastSundayRankDate !== dateKey) {
+        const rankTargetJid = process.env.SUNDAY_RANK_JID || getFallbackGroupJid();
+        if (rankTargetJid && rankTargetJid.endsWith("@g.us")) {
+          const meta = await liveSocket.groupMetadata(rankTargetJid).catch(() => null);
+          const participantByDigits = new Map();
+          for (const p of meta?.participants || []) {
+            const digits = onlyNumbers(p.id);
+            if (digits) participantByDigits.set(digits, p.id);
+          }
+
+          const atividade = lerAtividadeMembros();
+          const topAtivos = Object.values(atividade)
+            .filter((reg) => reg && reg.mensagensSemana > 0 && participantByDigits.has(reg.fone))
+            .sort((a, b) => (b.mensagensSemana || 0) - (a.mensagensSemana || 0))
+            .slice(0, 5);
+
+          const topQuiz = getWeeklyQuizRanking(rankTargetJid, 5);
+          const medals = ["🥇", "🥈", "🥉"];
+          const mentions = [];
+          const blocos = [];
+
+          if (topAtivos.length > 0) {
+            const linhasAtivos = topAtivos.map((reg, i) => {
+              const jid = participantByDigits.get(reg.fone);
+              if (jid && !mentions.includes(jid)) mentions.push(jid);
+              return `${medals[i] || `${i + 1}º`} @${jid.split("@")[0]} — *${reg.mensagensSemana}* msgs`;
+            });
+            blocos.push(`💬 *TOP ${topAtivos.length} MAIS ATIVOS DA SEMANA:*\n${linhasAtivos.join("\n")}`);
+          }
+
+          if (topQuiz.length > 0) {
+            const linhasQuiz = topQuiz.map((entry, i) => {
+              if (entry.userJid && !mentions.includes(entry.userJid)) mentions.push(entry.userJid);
+              const label = entry.userJid ? `@${entry.userJid.split("@")[0]}` : (entry.pushName || "Membro");
+              return `${medals[i] || `${i + 1}º`} ${label} — *${entry.points}* pt(s)`;
+            });
+            blocos.push(`🧠 *TOP ${topQuiz.length} QUIZ DA SEMANA:*\n${linhasQuiz.join("\n")}`);
+          }
+
+          if (blocos.length > 0) {
+            const rankText =
+              `🏆 *FECHAMENTO DA SEMANA — CLUB CASALZAUM* 🔥\n\n` +
+              `${blocos.join("\n\n")}\n\n` +
+              `👏 _Parabéns aos destaques da semana! Use *${PREFIX}perfil* para ver sua patente._`;
+            await liveSocket.sendMessage(rankTargetJid, { text: rankText, mentions });
+            infoLog(`WeeklyAgenda: ranking automático de domingo enviado para ${rankTargetJid}`);
+          }
+
+          state.lastSundayRankDate = dateKey;
+          saveState(state);
+        }
+      }
+
+      // 4. Sexta e Sábado às 22:00 BRT: Vitrine Relâmpago + Jogos da Madrugada
+      const nightTime = process.env.WEEKEND_NIGHT_TIME || "22:00";
+      if ((dayOfWeek === 5 || dayOfWeek === 6) && timeStr >= nightTime && state.lastWeekendNightDate !== dateKey) {
+        const nightTargetJid = process.env.WEEKEND_NIGHT_JID || getFallbackGroupJid();
+        if (nightTargetJid) {
+          const nightText =
+            `🌙 *MADRUGADA DO CLUB LIBERADA — VITRINE & JOGOS!* 🔥🥂\n\n` +
+            `✨ *Criadores:* A *Vitrine Relâmpago* está aberta! Mandem seu teaser com:\n` +
+            `👉 *${PREFIX}vitrine [sua frase provocante / @]*\n\n` +
+            `🎲 *Bora movimentar o chat agora?*\n` +
+            `• *${PREFIX}quemtem hot* (Enquete no grupo)\n` +
+            `• *${PREFIX}batebola @membro* (5 perguntas X ou Y)\n` +
+            `• *${PREFIX}termo hot* ou *${PREFIX}stop hot*\n` +
+            `• *${PREFIX}matchcollab* (Sorteia dupla + enquete de parceria)`;
+          await liveSocket.sendMessage(nightTargetJid, { text: nightText });
+          infoLog(`WeeklyAgenda: chamada de madrugada (vitrine/jogos) enviada para ${nightTargetJid}`);
+
+          state.lastWeekendNightDate = dateKey;
           saveState(state);
         }
       }
