@@ -100,14 +100,12 @@ Mande um "oii" contando de onde você é e o que te trouxe ao Clube! Sinta-se to
   // 5. 🥳 FESTAS & EVENTOS | CLUB CASALZAUM
   if (g.includes("festa") || g.includes("evento")) {
     return (
-`🥳 *BEM-VINDO(A) AO GRUPO DE FESTAS & EVENTOS VIP!* 🍾✨
+`🥳 *CHEGOU NA ÁREA VIP DE FESTAS & EVENTOS, @member!* 🍾🔥
 
-Olá @member! Aqui organizamos nossos encontros presenciais, resenhas exclusivas, aniversários e as noites liberais do Club Casalzaum!
+Aqui não precisa se apresentar de novo — é só ficar de olho nos *avisos fixados* com datas, casas liberais, resenhas exclusivas e encontros presenciais do *Club Casalzaum*!
 
-📣 *APRESENTE-SE PARA A GALERA:*
-Diga quem é você (ou vocês), de qual cidade/bairro são e quais tipos de rolês e festas mais curtem!
-
-Fique atento(a) aos avisos fixados com locais, datas e confirmações de presença com a moderação! 🎉🥂`
+🔥 *E aí, já está pronto(a) pro próximo rolê?*
+Conta rapidinho: você curte mais *casa de swing/balada liberal*, *resenha intimista* ou *festa temática*? 🥂😈`
     );
   }
 
