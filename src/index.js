@@ -133,7 +133,7 @@ async function startBot() {
 
     load(socket);
     startDailyNewsDigest(socket);
-    startNightlyNewspaper(socket);
+    // startNightlyNewspaper(socket); // Desativado a pedido do usuário (jornal do grupo feito manualmente)
     startWeeklyAgenda(socket);
 
     setInterval(() => {
