@@ -273,23 +273,6 @@ async function fetchOgImage(url) {
   }
 }
 
-async function shortenUrl(url) {
-  if (!url || !url.startsWith("http") || url.length <= 65) return url;
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(url)}`, {
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-    if (!res.ok) return url;
-    const short = (await res.text()).trim();
-    return short.startsWith("http") ? short : url;
-  } catch {
-    return url;
-  }
-}
-
 const OFF_TOPIC_NEWS_PATTERN =
   /\b(missa|missas|prociss[aã]o|padroeira|igreja|cat[oó]lic|evang[eé]lic|pr[oó]prios para banho|impr[oó]prias para banho|balneabilidade|previs[aã]o do tempo|homic[ií]dio|assassinato|acidente|latroc[ií]nio|tr[aá]fico|novela|avenida brasil|cap[ií]tulo|trama|personagem|folhetim)\b/i;
 
@@ -419,18 +402,13 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
     }
   }
 
-  // Tenta extrair foto real (og:image) e encurta links longos do Google News
+  // Tenta extrair foto real (og:image) das notícias selecionadas até encontrar
   for (const item of picked) {
     if (!picked.some((p) => p.image_url)) {
       const img = await fetchOgImage(item.original_url);
       if (img) item.image_url = img;
     }
   }
-  await Promise.all(
-    picked.map(async (item) => {
-      item.original_url = await shortenUrl(item.original_url);
-    }),
-  );
 
   return picked;
 }
