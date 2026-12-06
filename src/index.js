@@ -78,6 +78,7 @@ import { fileURLToPath } from "node:url";
 import { connect } from "./connection.js";
 import { load } from "./loader.js";
 import { startDailyNewsDigest } from "./services/dailyNewsDigest.js";
+import { iniciarQuebraGeloIaGrupos } from "./services/groupAi.js";
 import { startNightlyNewspaper } from "./services/nightlyNewspaper.js";
 import { startWeeklyAgenda } from "./services/weeklyAgenda.js";
 import { badMacHandler } from "./utils/badMacHandler.js";
@@ -135,6 +136,7 @@ async function startBot() {
     startDailyNewsDigest(socket);
     // startNightlyNewspaper(socket); // Desativado a pedido do usuário (jornal do grupo feito manualmente)
     startWeeklyAgenda(socket);
+    iniciarQuebraGeloIaGrupos(socket);
 
     setInterval(() => {
       const currentStats = badMacHandler.getStats();

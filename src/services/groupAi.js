@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { BOT_EMOJI, BOT_LID, BOT_NAME, DATABASE_DIR, PREFIX } from "../config.js";
+import { getActiveSocket } from "../connection.js";
 import { chamarGemini, getGeminiApiKey } from "./gemini.js";
 
 const ARQUIVO_IA_GRUPOS = path.join(DATABASE_DIR, "ia-grupos.json");
@@ -19,6 +20,8 @@ const IA_RETENCAO_PESSOA_MS = 60 * 24 * 60 * 60 * 1000;
 const IA_MAX_PESSOAS = 2000;
 const IA_INTERACOES_PARA_ATUALIZAR = 3;
 const IA_MAX_FICHA = 600;
+const IA_QUEBRA_GELO_SILENCIO_MS = 24 * 60 * 60 * 1000;
+const IA_QUEBRA_GELO_CHECAGEM_MS = 15 * 60 * 1000;
 
 const iaIdsVistos = new Map();
 const iaCooldownUsuario = new Map();
@@ -332,6 +335,17 @@ export function registrarMensagemGrupoIa({ jid, nome, texto }) {
   }
 
   gravarJsonSeguro(ARQUIVO_IA_CONVERSAS, iaConversas);
+
+  if (iaGrupos[jid]) {
+    const precisaSalvar =
+      iaGrupos[jid].aguardandoResposta ||
+      Date.now() - (iaGrupos[jid].ultimaMensagemHumanaEm || 0) > 5 * 60 * 1000;
+    iaGrupos[jid].ultimaMensagemHumanaEm = Date.now();
+    iaGrupos[jid].aguardandoResposta = false;
+    if (precisaSalvar) {
+      gravarJsonSeguro(ARQUIVO_IA_GRUPOS, iaGrupos);
+    }
+  }
 }
 
 export function montarTranscricaoIa(jid) {
@@ -645,4 +659,109 @@ export async function responderIaGrupo({
   } finally {
     iaSimultaneas--;
   }
+}
+
+function obterHoraEDataBR() {
+  const agora = new Date();
+  const dia = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Sao_Paulo",
+  }).format(agora);
+  const hora = Number(
+    new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+      hour: "2-digit",
+      hour12: false,
+    }).format(agora)
+  );
+  return { dia, hora };
+}
+
+let quebraGeloIniciado = false;
+let quebraGeloRodando = false;
+
+export function iniciarQuebraGeloIaGrupos(socket) {
+  if (quebraGeloIniciado) return;
+  quebraGeloIniciado = true;
+
+  const verificarSilencio = async () => {
+    if (quebraGeloRodando || !getGeminiApiKey()) return;
+    const { dia, hora } = obterHoraEDataBR();
+    if (hora < 11 || hora >= 22) return;
+
+    const liveSocket = getActiveSocket() || socket;
+    if (!liveSocket?.user) return;
+
+    quebraGeloRodando = true;
+    try {
+      const agora = Date.now();
+      let enviados = 0;
+
+      for (const [jid, info] of Object.entries(iaGrupos)) {
+        if (!jid.endsWith("@g.us") || !info?.ativa) continue;
+        if (info.aguardandoResposta) continue;
+        if (info.ultimoQuebraGeloDia === dia) continue;
+
+        const historico = Array.isArray(iaConversas[jid]) ? iaConversas[jid] : [];
+        const ultimaDoHistorico = historico.length
+          ? Number(historico[historico.length - 1]?.ts || 0)
+          : 0;
+        const ultimaAtividade = Math.max(
+          Number(info.ultimaMensagemHumanaEm || 0),
+          ultimaDoHistorico,
+          Number(info.ativadoEm || 0)
+        );
+
+        if (!ultimaAtividade || agora - ultimaAtividade < IA_QUEBRA_GELO_SILENCIO_MS) {
+          continue;
+        }
+
+        if (enviados > 0) {
+          await new Promise((r) => setTimeout(r, 8_000));
+        }
+
+        try {
+          const modo = obterModoIaGrupo(jid);
+          const resposta = await chamarGemini({
+            sistema: montarPromptSistemaIaGrupo(PREFIX, modo),
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  {
+                    text: "Este grupo está há mais de 24 horas sem nenhuma mensagem. Escreva UMA mensagem bem curta (1 a 2 frases) e natural para puxar assunto com a galera dentro da personalidade deste grupo, sem dizer 'olá pessoal' genérico nem parecer robô.",
+                  },
+                ],
+              },
+            ],
+            maxTokens: 180,
+            temperature: 0.95,
+          });
+
+          const textoFinal = String(resposta || "")
+            .replace(/@(todos|everyone|all)\b/gi, "")
+            .trim()
+            .slice(0, 400);
+
+          if (!textoFinal) continue;
+
+          await liveSocket.sendMessage(jid, { text: textoFinal });
+          iaGrupos[jid] = {
+            ...info,
+            ultimoQuebraGeloEm: agora,
+            ultimoQuebraGeloDia: dia,
+            aguardandoResposta: true,
+          };
+          gravarJsonSeguro(ARQUIVO_IA_GRUPOS, iaGrupos);
+          enviados++;
+        } catch (err) {
+          console.log(`Erro no quebra-gelo IA (${jid}):`, err?.message || err);
+        }
+      }
+    } finally {
+      quebraGeloRodando = false;
+    }
+  };
+
+  setTimeout(verificarSilencio, 2 * 60 * 1000);
+  setInterval(verificarSilencio, IA_QUEBRA_GELO_CHECAGEM_MS);
 }
