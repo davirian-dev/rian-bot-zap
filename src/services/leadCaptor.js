@@ -80,6 +80,8 @@ export function atualizarStatusLead(remoteJid, novoStatus, dadosExtras = {}) {
     if (typeof dadosExtras.fichaRecebida === "boolean") triagens[index].fichaRecebida = dadosExtras.fichaRecebida;
     if (typeof dadosExtras.linkEnviado === "boolean") triagens[index].linkEnviado = dadosExtras.linkEnviado;
     if (typeof dadosExtras.verificacaoRecebida === "boolean") triagens[index].verificacaoRecebida = dadosExtras.verificacaoRecebida;
+    if (typeof dadosExtras.confirmacaoMidiaEnviada === "boolean") triagens[index].confirmacaoMidiaEnviada = dadosExtras.confirmacaoMidiaEnviada;
+    if (typeof dadosExtras.followUpEnviado === "boolean") triagens[index].followUpEnviado = dadosExtras.followUpEnviado;
     if (dadosExtras.ultimaTriagemEm) triagens[index].ultimaTriagemEm = dadosExtras.ultimaTriagemEm;
     triagens[index].ultimaAtualizacao = new Date().toISOString();
     salvarTriagens(triagens);
@@ -104,6 +106,9 @@ export function atualizarStatusLead(remoteJid, novoStatus, dadosExtras = {}) {
       fichaRecebida: Boolean(dadosExtras.fichaRecebida),
       linkEnviado: Boolean(dadosExtras.linkEnviado),
       verificacaoRecebida: Boolean(dadosExtras.verificacaoRecebida),
+      confirmacaoMidiaEnviada: Boolean(dadosExtras.confirmacaoMidiaEnviada),
+      followUpEnviado: Boolean(dadosExtras.followUpEnviado),
+      createdAt: Date.now(),
       origem: "Aprovação Manual"
     };
     triagens.unshift(novoLead);
@@ -268,7 +273,10 @@ export function capturarLead(remoteJid, text) {
       fichaRecebida: true,
       linkEnviado: Boolean(anterior?.linkEnviado),
       verificacaoRecebida: Boolean(anterior?.verificacaoRecebida),
+      confirmacaoMidiaEnviada: Boolean(anterior?.confirmacaoMidiaEnviada),
+      followUpEnviado: Boolean(anterior?.followUpEnviado),
       ultimaTriagemEm: anterior?.ultimaTriagemEm || null,
+      createdAt: anterior?.createdAt || Date.now(),
       origem: isCriador ? "Site / Solicitação Criador" : "Site / Triagem Oficial"
     };
 
@@ -309,6 +317,7 @@ export function capturarLead(remoteJid, text) {
         referencia: "WhatsApp",
         valor: isSolt ? "R$ 97,00 (Passe Semestral)" : "Isento (Grátis)",
         status: isSolt ? "Aguardando Pagamento" : "Em Atendimento",
+        createdAt: Date.now(),
         origem: "WhatsApp PV"
       };
       triagens.unshift(novoLead);

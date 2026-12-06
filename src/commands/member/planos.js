@@ -1,4 +1,5 @@
 import { PREFIX } from "../../config.js";
+import { CLUB_CATALOG } from "../../config/clubCatalog.js";
 
 export default {
   name: "planos",
@@ -11,7 +12,7 @@ export default {
   handle: async ({ sendReply, sendReact }) => {
     await sendReact("💎");
 
-    const chavePix = "munizmarina149@gmail.com"; // Chave PIX oficial Casalzaum
+    const chavePix = CLUB_CATALOG.pix.casalzaum.chave; // Chave PIX oficial Casalzaum
 
     const mensagem = 
 `👑 *CLUB CASALZAUM - TAXA DE ENTRADA SOLTEIRO* 🔞

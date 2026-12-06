@@ -1,4 +1,5 @@
 import { PREFIX } from "../../config.js";
+import { CLUB_CATALOG } from "../../config/clubCatalog.js";
 
 export default {
   name: "vip",
@@ -37,8 +38,8 @@ Quer ver todos os conteúdos íntimos, vídeos completos em alta definição e c
 🔗 *Central de Links Oficiais:*
 👉 https://clubcasalzaum.vercel.app/links/
 
-💳 *Pagamentos:* Pix na chave E-mail \`munizmarina149@gmail.com\` ou cartão no Mercado Pago:
-👉 https://link.mercadopago.com.br/casalzaumofc`;
+💳 *Pagamentos:* Pix na chave ${CLUB_CATALOG.pix.casalzaum.tipo} \`${CLUB_CATALOG.pix.casalzaum.chave}\` ou cartão no Mercado Pago:
+👉 ${CLUB_CATALOG.links.mercadoPagoGeral}`;
 
     await sendReply(msg);
   }

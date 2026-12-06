@@ -20,6 +20,7 @@ import {
   verificarRegraVisualizacaoUnica,
 } from "../services/groupActivityTracker.js";
 import {
+  atualizarStatusLead,
   capturarLead,
   marcarVerificacaoRecebida,
   obterLeadPorTelefone,
@@ -117,7 +118,19 @@ const PAUSE_DURATION_MS = 20 * 60 * 1000;
 const verificationAlertMap = new Map();
 const VERIFICATION_ALERT_COOLDOWN_MS = 5 * 60 * 1000;
 
-async function notificarModVerificacao(socket, remoteJid, webMessage) {
+/**
+ * Identifica o tipo de mídia enviada no PV para diferenciar foto/vídeo de áudio
+ */
+export function detectMediaType(pvMsg) {
+  if (!pvMsg) return "";
+  if (pvMsg.imageMessage) return "foto";
+  if (pvMsg.videoMessage) return "vídeo";
+  if (pvMsg.audioMessage) return "áudio";
+  if (pvMsg.documentMessage) return "documento";
+  return "";
+}
+
+async function notificarModVerificacao(socket, remoteJid, webMessage, mediaType = "mídia") {
   if (!OWNER_LID || !remoteJid || remoteJid === OWNER_LID) return;
   const lastAlert = verificationAlertMap.get(remoteJid) || 0;
   if (Date.now() - lastAlert < VERIFICATION_ALERT_COOLDOWN_MS) return;
@@ -130,14 +143,15 @@ async function notificarModVerificacao(socket, remoteJid, webMessage) {
     const fichaStatus = lead?.fichaRecebida ? "Sim ✅" : "Ainda não";
     const fone = remoteJid.replace(/@.*/, "");
     const texto =
-      `🔔 *Verificação anti-fake recebida no PV*\n` +
+      `🔔 *Mídia recebida no PV (${mediaType})*\n` +
       `👤 *Nome:* ${nome}\n` +
       `📱 *Contato:* ${fone}\n` +
       `🏷️ *Perfil:* ${perfil}\n` +
-      `📋 *Ficha enviada:* ${fichaStatus}`;
+      `📋 *Ficha enviada:* ${fichaStatus}\n` +
+      `⚡ *Aprovar rápido:* !aprovar ${fone}`;
     const sent = await socket.sendMessage(OWNER_LID, { text: texto });
     if (sent?.key?.id) botSentMessageIds.add(sent.key.id);
-    infoLog(`[Moderação] Alerta de verificação enviado para OWNER_LID (${nome}).`);
+    infoLog(`[Moderação] Alerta de verificação (${mediaType}) enviado para OWNER_LID (${nome}).`);
   } catch (err) {
     errorLog(`[Moderação] Falha ao enviar alerta de verificação: ${err.message}`);
   }
@@ -202,12 +216,8 @@ export async function onMessage({ socket, event, startProcess }) {
         trimmed && quotedText
           ? `[Respondendo à mensagem: "${quotedText}"]\n${trimmed}`
           : trimmed;
-      const hasVerificationMedia = Boolean(
-        pvMsg?.imageMessage ||
-          pvMsg?.videoMessage ||
-          pvMsg?.audioMessage ||
-          pvMsg?.documentMessage,
-      );
+      const mediaType = detectMediaType(pvMsg);
+      const hasVerificationMedia = Boolean(mediaType);
 
       // 1. COMANDOS DO TAKESHI BOT COM PREFIXO (!, /, =)
       if (
@@ -301,6 +311,11 @@ export async function onMessage({ socket, event, startProcess }) {
       // 2.5 CONTATOS SALVOS NA AGENDA: chatbot e triagem automática ficam 100% em silêncio no PV
       const savedContact = await isSavedContactForMessage(socket, webMessage);
       if (savedContact) {
+        if (trimmed && isMensagemTriagem(trimmed)) {
+          try {
+            capturarLead(remoteJid, trimmed);
+          } catch (_) {}
+        }
         infoLog(
           `[Contatos Salvos] ${remoteJid} (${savedContact.name}) já está salvo na agenda. Chatbot em silêncio.`,
         );
@@ -342,15 +357,23 @@ export async function onMessage({ socket, event, startProcess }) {
       if (pauseUntil) {
         if (Date.now() < pauseUntil) {
           if (hasVerificationMedia) {
-            try {
-              marcarVerificacaoRecebida(remoteJid);
-            } catch (_) {}
+            const leadAtual = obterLeadPorTelefone(remoteJid);
+            const contaComoVerificacao =
+              mediaType !== "áudio" ||
+              Boolean(leadAtual?.fichaRecebida || leadAtual?.linkEnviado);
+            if (contaComoVerificacao) {
+              try {
+                marcarVerificacaoRecebida(remoteJid);
+              } catch (_) {}
+            }
             recordMessage(
               remoteJid,
               "user",
-              "[Cliente enviou foto/vídeo/áudio de confirmação anti-fake]",
+              contaComoVerificacao
+                ? `[Cliente enviou ${mediaType} de confirmação anti-fake]`
+                : `[Cliente enviou um ${mediaType} no PV]`,
             );
-            notificarModVerificacao(socket, remoteJid, webMessage);
+            notificarModVerificacao(socket, remoteJid, webMessage, mediaType);
           }
           if (trimmed) {
             recordMessage(remoteJid, "user", contextualText);
@@ -399,15 +422,37 @@ export async function onMessage({ socket, event, startProcess }) {
       );
 
       if (hasVerificationMedia) {
-        try {
-          marcarVerificacaoRecebida(remoteJid);
-        } catch (_) {}
+        const leadAtual = obterLeadPorTelefone(remoteJid);
+        const contaComoVerificacao =
+          mediaType !== "áudio" ||
+          Boolean(leadAtual?.fichaRecebida || leadAtual?.linkEnviado);
+        if (contaComoVerificacao) {
+          try {
+            marcarVerificacaoRecebida(remoteJid);
+          } catch (_) {}
+        }
         recordMessage(
           remoteJid,
           "user",
-          "[Cliente enviou foto/vídeo/áudio de confirmação anti-fake]",
+          contaComoVerificacao
+            ? `[Cliente enviou ${mediaType} de confirmação anti-fake]`
+            : `[Cliente enviou um ${mediaType} no PV]`,
         );
-        notificarModVerificacao(socket, remoteJid, webMessage);
+        notificarModVerificacao(socket, remoteJid, webMessage, mediaType);
+
+        // Confirmação curta única ao receber mídia de verificação (evita dúvida se chegou)
+        if (isMediaOnly && contaComoVerificacao && !leadAtual?.confirmacaoMidiaEnviada) {
+          const ackText = "Recebemos aqui! 😊 Já passei pra moderação conferir e liberar vocês.";
+          try {
+            atualizarStatusLead(remoteJid, leadAtual?.status, {
+              verificacaoRecebida: true,
+              confirmacaoMidiaEnviada: true,
+            });
+            const sentAck = await socket.sendMessage(remoteJid, { text: ackText });
+            if (sentAck?.key?.id) botSentMessageIds.add(sentAck.key.id);
+            recordMessage(remoteJid, "assistant", ackText);
+          } catch (_) {}
+        }
       }
 
       if (isMediaOnly) {

@@ -9,6 +9,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import axios from "axios";
+import { CLUB_CATALOG } from "../config/clubCatalog.js";
 import { infoLog, warningLog, errorLog } from "../utils/logger.js";
 import { obterLeadPorTelefone } from "./leadCaptor.js";
 
@@ -187,7 +188,7 @@ ${instrucaoAprovado}
 
 3. ⏳ PEDIDO PENDENTE / GRUPO DE ESPERA (PORTARIA):
    - Se o cliente disser que o pedido ficou pendente no grupo ou perguntar cadê o grupo principal:
-     Explique que a Portaria de Espera (WhatsApp: https://chat.whatsapp.com/CuqFrtYkz2B9KWlPhTcAcI | Telegram: https://t.me/+mRdx7YbjWwk5ZGVh) é a recepção e que a aprovação da entrada nos grupos temáticos é feita MANUALMENTE pela moderação e pelo Davi para barrar perfis fake, bastando aguardar um instante.
+     Explique que a Portaria de Espera (WhatsApp: ${CLUB_CATALOG.links.portariaWhatsApp} | Telegram: ${CLUB_CATALOG.links.portariaTelegram}) é a recepção e que a aprovação da entrada nos grupos temáticos é feita MANUALMENTE pela moderação e pelo Davi para barrar perfis fake, bastando aguardar um instante.
 
 4. 🙋 HOMENS SOLTEIROS (COMUNS / NÃO CRIADORES):
    - Se o homem solteiro for CRIADOR DE CONTEÚDO (+18, Sexlog, Privacy, OnlyFans, Twitter/X, produtor de conteúdo adulto, collab):
@@ -196,12 +197,12 @@ ${instrucaoAprovado}
      * Dê as boas-vindas, elogie o trabalho/conexões no meio, informe que ele tem isenção total e que terá acesso livre ao grupo de "Criadores & Network" e grupo regional.
    - Se for homem solteiro COMUM (não criador):
      * Desconto ativo de Black Friday:
-       - ⭐ Passe Semestral Black (6 Meses): De ~R$ 97,00~ por apenas R$ 67,00 à vista (Cartão/Pix Mercado Pago: https://mpago.la/1oCKtkw)
-       - 👑 Passe VIP Black (12 Meses): De ~R$ 167,00~ por apenas R$ 117,00 à vista (Cartão/Pix Mercado Pago: https://mpago.la/14fvgxf) + BÔNUS: E-book Manual do Solteiro incluso gratuitamente!
-     * Chave Pix Direta (E-mail): munizmarina149@gmail.com (Marina Muniz).
+       - ⭐ Passe Semestral Black (6 Meses): De ~${CLUB_CATALOG.precos.semestralDe}~ por apenas ${CLUB_CATALOG.precos.semestralPor} à vista (Cartão/Pix Mercado Pago: ${CLUB_CATALOG.links.mercadoPagoSemestral})
+       - 👑 Passe VIP Black (12 Meses): De ~${CLUB_CATALOG.precos.anualDe}~ por apenas ${CLUB_CATALOG.precos.anualPor} à vista (Cartão/Pix Mercado Pago: ${CLUB_CATALOG.links.mercadoPagoAnual}) + BÔNUS: E-book Manual do Solteiro incluso gratuitamente!
+     * Chave Pix Direta (${CLUB_CATALOG.pix.casalzaum.tipo}): ${CLUB_CATALOG.pix.casalzaum.chave} (${CLUB_CATALOG.pix.casalzaum.titular}).
      * Cobrança 100% discreta na fatura/extrato como "LOJACZ".
-     * Canal Aberto Free no Telegram (Degustação): https://t.me/+ncfKomCDBQliNjVh
-     * Portal Oficial: https://clubcasalzaum.vercel.app
+     * Canal Aberto Free no Telegram (Degustação): ${CLUB_CATALOG.links.canalFreeTelegram}
+     * Portal Oficial: ${CLUB_CATALOG.links.portal}
 
 5. 📚 CURSOS ÍNTIMOS E E-BOOKS OFICIAIS:
    - Se o cliente perguntar sobre cursos, materiais ou guias educativos do Club:
@@ -215,14 +216,14 @@ ${instrucaoAprovado}
 6. 💾 MEGA ACERVO DIGITAL GERAL VIP (+68 CATEGORIAS):
    - Se o cliente perguntar sobre acervo geral, jogos de PC, filmes, cursos de IA, programação, automação ou ferramentas digitais:
      * Explique que é um supergrupo VIP separado no Telegram com +68 categorias organizadas por tópicos (Softwares, Jogos de PC completos, IAs, Edição, Dev, Filmes & Cursos).
-     * Valor simbólico único e vitalício: R$ 9,90 no PIX (Chave: 71981223348 - Davi Rian).
+     * Valor simbólico único e vitalício: ${CLUB_CATALOG.precos.acervoPor} no PIX (Chave: ${CLUB_CATALOG.pix.acervo.chave} - ${CLUB_CATALOG.pix.acervo.titular}).
      * Comando do bot para mais detalhes: !acervo
 
 7. 🎁 MIMOS E PIX ANÔNIMO (LIVEPIX - 100% SIGILO):
    - Se o cliente quiser mandar um mimo, drink, apoiar financeiramente ou pagar doação sem que seus dados (nome, CPF, banco) apareçam para ninguém:
-     * Indique o link oficial LivePix: https://livepix.gg/casalzaumofc
+     * Indique o link oficial LivePix: ${CLUB_CATALOG.links.livePix}
      * Explique que o LivePix garante 100% de sigilo e anonimato total para quem doa.
-     * Central oficial de links: https://clubcasalzaum.vercel.app/links/
+     * Central oficial de links: ${CLUB_CATALOG.links.centralLinks}
      * Comando do bot para mais detalhes: !mimo
 `.trim();
 }

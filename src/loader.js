@@ -13,6 +13,7 @@ import { onMessage } from "./middlewares/onMessage.js";
 import { badMacHandler } from "./utils/badMacHandler.js";
 import { errorLog, infoLog } from "./utils/logger.js";
 import { registrarEventoParticipante, iniciarRastreamentoGrupos } from "./services/groupMembersSaver.js";
+import { iniciarFollowUpLeads } from "./services/followUpService.js";
 import { upsertSavedContacts, getSavedContactsCount } from "./services/savedContacts.js";
 import { rememberAudioSticker } from "./utils/audioSticker.js";
 import { resolveStealthRetry } from "./utils/stealthRetry.js";
@@ -65,6 +66,9 @@ export function load(socket) {
 
   // Inicia rastreamento contínuo e mapeamento de todos os membros nos grupos
   iniciarRastreamentoGrupos(socket);
+
+  // Inicia lembrete único discreto para leads que pararam no meio da triagem
+  iniciarFollowUpLeads(socket);
 
   // Histórico inicial sincronizado (HistorySync): atualiza contatos salvos e apenas loga, NUNCA dispara mensagens automáticas
   socket.ev.on("messaging-history.set", async (data) => {

@@ -1,4 +1,5 @@
 import { OWNER_LID, PREFIX } from "../../config.js";
+import { CLUB_CATALOG } from "../../config/clubCatalog.js";
 import { isAdmin } from "../../middlewares/index.js";
 import { obterLeadPorTelefone, atualizarStatusLead } from "../../services/leadCaptor.js";
 import { recordMessage } from "../../services/aiChatbot.js";
@@ -47,14 +48,22 @@ export default {
 
     await sendReact("👑");
 
-    // Identifica o destinatário (no PV é o próprio remoteJid, em grupo é a pessoa marcada ou respondida)
+    // Identifica o destinatário (no PV pode receber número/JID em args[0] ou aprovar o próprio PV; em grupo usa reply/menção)
     const isGroup = Boolean(remoteJid?.endsWith("@g.us"));
     let targetJid = remoteJid;
     if (isGroup) {
       targetJid = isReply ? replyLid : (args[0] && args[0].includes("@") ? args[0] : "");
+    } else if (args[0]) {
+      const argClean = args[0].replace(/[^0-9]/g, "");
+      if (args[0].includes("@")) {
+        targetJid = args[0];
+      } else if (argClean.length >= 8) {
+        const foundLead = obterLeadPorTelefone(argClean);
+        targetJid = foundLead?.jid || `${argClean}@s.whatsapp.net`;
+      }
     }
 
-    const lead = obterLeadPorTelefone(targetJid) || obterLeadPorTelefone(remoteJid);
+    const lead = obterLeadPorTelefone(targetJid) || (!isGroup && targetJid === remoteJid ? obterLeadPorTelefone(remoteJid) : null);
     const nomeLead = lead?.nome || "Membro";
     const argsStr = (args || []).join(" ").toLowerCase();
 
@@ -67,8 +76,8 @@ export default {
     const isMulher = !isCasal && (argsStr.includes("mulher") || lead?.perfil?.toLowerCase().includes("mulher"));
     const isPagante = !isCasal && !isMulher && (argsStr.includes("solteiro") || lead?.perfil?.toLowerCase().includes("homem"));
 
-    const linkPortariaTelegram = "https://t.me/+mRdx7YbjWwk5ZGVh";
-    const linkPortariaWhatsApp = "https://chat.whatsapp.com/CuqFrtYkz2B9KWlPhTcAcI";
+    const linkPortariaTelegram = CLUB_CATALOG.links.portariaTelegram;
+    const linkPortariaWhatsApp = CLUB_CATALOG.links.portariaWhatsApp;
 
     let mensagem = "";
 
@@ -145,6 +154,7 @@ Qualquer dúvida, responda aqui diretamente aos administradores. Aproveite os co
     try {
       atualizarStatusLead(targetJid, "Acesso Liberado / Link Enviado", {
         linkEnviado: true,
+        verificacaoRecebida: true,
         aprovadoManual: true,
         aprovadoEm: new Date().toISOString()
       });
@@ -158,6 +168,12 @@ Qualquer dúvida, responda aqui diretamente aos administradores. Aproveite os co
       recordMessage(targetJid, "assistant", mensagem);
       recordMessage(targetJid, "system", "O usuário já foi aprovado e recebeu os links da Portaria. Se ele perguntar de novo, informe que o link já foi enviado acima e que agora é só aguardar que ele será colocado manualmente no grupo principal pelo Davi e moderação.");
     } catch (_) {}
+
+    if (!isGroup && targetJid && targetJid !== remoteJid) {
+      await socket.sendMessage(targetJid, { text: mensagem });
+      await sendReply(`✅ Aprovação enviada com sucesso para *${nomeLead}* (${targetJid.replace(/@.*/, "")})!`);
+      return;
+    }
 
     const mentions = isGroup && targetJid ? [targetJid] : [];
     await sendReply(mensagem, mentions);

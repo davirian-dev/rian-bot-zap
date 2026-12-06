@@ -1,4 +1,5 @@
 import { PREFIX } from "../../config.js";
+import { CLUB_CATALOG } from "../../config/clubCatalog.js";
 
 export default {
   name: "acervo",
@@ -11,7 +12,7 @@ export default {
   handle: async ({ sendReply, sendReact }) => {
     await sendReact("👑");
 
-    const chavePix = "71981223348";
+    const chavePix = CLUB_CATALOG.pix.acervo.chave;
 
     const mensagem = 
 `👑 *MEGA ACERVO DIGITAL VIP • O MAIOR COFRE DO TELEGRAM* 🚀

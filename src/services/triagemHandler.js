@@ -10,6 +10,7 @@ import {
   limparCidade,
   obterLeadPorTelefone,
 } from "./leadCaptor.js";
+import { CLUB_CATALOG } from "../config/clubCatalog.js";
 import { infoLog } from "../utils/logger.js";
 
 /**
@@ -86,8 +87,8 @@ export function responderTriagemOficial(remoteJid, text) {
       `Olá, ${nome}! Que alegria imensa receber vocês por aqui! Sejam muito bem-vindos ao Club Casalzaum! 🥂✨${cidade ? `\nQue maravilha saber que são de ${cidade}!` : ""}\n\n` +
       `Como vocês são um casal, a entrada de vocês na nossa comunidade é *100% GRATUITA*! 🎉\n\n` +
       `Já liberamos os links oficiais de acesso à nossa Portaria de Espera:\n` +
-      `🚪 *Portaria no WhatsApp:* https://chat.whatsapp.com/CuqFrtYkz2B9KWlPhTcAcI\n` +
-      `✈️ *Portaria no Telegram VIP:* https://t.me/+mRdx7YbjWwk5ZGVh\n\n` +
+      `🚪 *Portaria no WhatsApp:* ${CLUB_CATALOG.links.portariaWhatsApp}\n` +
+      `✈️ *Portaria no Telegram VIP:* ${CLUB_CATALOG.links.portariaTelegram}\n\n` +
       blocoVerificacao
     );
   }
@@ -109,8 +110,8 @@ export function responderTriagemOficial(remoteJid, text) {
       `Olá, ${nome}! Seja muito bem-vinda ao Club Casalzaum! 🌸✨${cidade ? `\nQue ótimo ter você com a gente de ${cidade}!` : ""}\n\n` +
       `A entrada para mulheres solteiras é *100% GRATUITA* e super acolhedora!\n\n` +
       `Já deixamos liberados os seus links de acesso à Portaria:\n` +
-      `🚪 *Portaria WhatsApp:* https://chat.whatsapp.com/CuqFrtYkz2B9KWlPhTcAcI\n` +
-      `✈️ *Portaria Telegram VIP:* https://t.me/+mRdx7YbjWwk5ZGVh\n\n` +
+      `🚪 *Portaria WhatsApp:* ${CLUB_CATALOG.links.portariaWhatsApp}\n` +
+      `✈️ *Portaria Telegram VIP:* ${CLUB_CATALOG.links.portariaTelegram}\n\n` +
       blocoVerificacao
     );
   }
@@ -137,11 +138,11 @@ export function responderTriagemOficial(remoteJid, text) {
   return (
     `Olá, ${nome}! Seja muito bem-vindo ao Club Casalzaum! 👑\n\n` +
     `Recebemos seus dados de triagem com sucesso! Para mantermos o respeito mútuo, segurança e o equilíbrio na comunidade, a entrada de homens solteiros é realizada mediante aprovação e contratação de um dos nossos Passes Oficiais com *Desconto Ativo de Black Friday*:\n\n` +
-    `⭐ *Passe Semestral Black (6 Meses):* De ~R$ 97,00~ por *R$ 67,00 à vista*\n` +
-    `👉 Link Cartão/Pix Mercado Pago: https://mpago.la/1oCKtkw\n\n` +
-    `👑 *Passe VIP Black (12 Meses):* De ~R$ 167,00~ por *R$ 117,00 à vista*\n` +
-    `👉 Link Cartão/Pix Mercado Pago: https://mpago.la/14fvgxf\n\n` +
-    `💳 *Chave Pix Direta (E-mail):* munizmarina149@gmail.com\n` +
+    `⭐ *Passe Semestral Black (6 Meses):* De ~${CLUB_CATALOG.precos.semestralDe}~ por *${CLUB_CATALOG.precos.semestralPor} à vista*\n` +
+    `👉 Link Cartão/Pix Mercado Pago: ${CLUB_CATALOG.links.mercadoPagoSemestral}\n\n` +
+    `👑 *Passe VIP Black (12 Meses):* De ~${CLUB_CATALOG.precos.anualDe}~ por *${CLUB_CATALOG.precos.anualPor} à vista*\n` +
+    `👉 Link Cartão/Pix Mercado Pago: ${CLUB_CATALOG.links.mercadoPagoAnual}\n\n` +
+    `💳 *Chave Pix Direta (${CLUB_CATALOG.pix.casalzaum.tipo}):* ${CLUB_CATALOG.pix.casalzaum.chave}\n` +
     `🔒 *Fatura:* 100% Discreta\n\n` +
     `Assim que realizar o pagamento, envie o comprovante por aqui. A moderação irá validar no painel administrativo e liberar o seu acesso imediato! 🚀`
   );

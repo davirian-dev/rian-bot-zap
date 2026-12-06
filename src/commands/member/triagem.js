@@ -1,4 +1,5 @@
 import { PREFIX } from "../../config.js";
+import { CLUB_CATALOG } from "../../config/clubCatalog.js";
 
 export default {
   name: "triagem",
@@ -29,7 +30,7 @@ Entrada 100% gratuita com triagem anti-fake.
 Acesso gratuito para divulgação autorizada e parcerias.
 
 4️⃣ *HOMEM SOLTEIRO (Vagas Limitadas)*
-Acesso mediante taxa de adesão/mensalidade (Pix E-mail: munizmarina149@gmail.com) + triagem.
+Acesso mediante taxa de adesão/mensalidade (Pix ${CLUB_CATALOG.pix.casalzaum.tipo}: ${CLUB_CATALOG.pix.casalzaum.chave}) + triagem.
 👉 Digite *${PREFIX}pix10* ou *${PREFIX}pix69*.
 
 🚪 *LINK OFICIAL DA PORTARIA (GRUPO DE ESPERA):*
