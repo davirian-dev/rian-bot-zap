@@ -1,5 +1,5 @@
 import { OWNER_LID, PREFIX } from "../../config.js";
-import { pauseHumanChat } from "../../middlewares/onMesssagesUpsert.js";
+import { pauseHumanChat } from "../../middlewares/onMessage.js";
 import { isGroup } from "../../utils/index.js";
 
 export default {

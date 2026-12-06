@@ -1,10 +1,10 @@
 import { PREFIX } from "../../../config.js";
-import { imageAIModel } from "../../../services/spider-x-api.js";
+import { recraftV41Flash } from "../../../services/spider-x-api.js";
 
 export default {
   name: "recraft",
-  description: "Cria uma imagem usando a IA Recraft V4.1 Flash",
-  commands: ["recraft", "recraft1", "recraft-flash"],
+  description: "Cria uma imagem usando a IA Recraft V4.1 Flash (18 créditos)",
+  commands: ["recraft", "recraftv41flash"],
   usage: `${PREFIX}recraft descrição`,
   /**
    * @param {CommandHandleProps} props
@@ -19,17 +19,17 @@ export default {
   }) => {
     if (!args[0]) {
       return sendWarningReply(
-        "Você precisa fornecer uma descrição para a imagem."
+        "Você precisa fornecer uma descrição para a imagem.",
       );
     }
 
-    await sendWaitReply("gerando imagem com Recraft V4.1 Flash...");
+    await sendWaitReply("gerando imagem...");
 
-    const data = await imageAIModel("recraft-v4-1-flash", fullArgs);
+    const data = await recraftV41Flash(fullArgs);
 
     if (!data?.image) {
       return sendWarningReply(
-        "Não foi possível gerar a imagem! Tente novamente mais tarde."
+        "Não foi possível gerar a imagem! Tente novamente mais tarde.",
       );
     }
 

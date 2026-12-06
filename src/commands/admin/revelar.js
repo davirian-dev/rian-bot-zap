@@ -1,114 +1,154 @@
-import { downloadContentFromMessage } from "baileys";
-import { PREFIX } from "../../config.js";
-import { InvalidParameterError, WarningError } from "../../errors/index.js";
-import { errorLog } from "../../utils/logger.js";
+import { exec } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { PREFIX, TEMP_DIR } from "../../config.js";
 import {
-  extractAnyMediaFromMessageObj,
-  getCachedViewOnceMedia,
-  hasValidMediaKey,
-} from "../../utils/viewOnceCache.js";
-
-function extractContextInfo(webMessage) {
-  const msg = webMessage?.message;
-  if (!msg) return null;
-  return (
-    msg.extendedTextMessage?.contextInfo ||
-    msg.imageMessage?.contextInfo ||
-    msg.videoMessage?.contextInfo ||
-    msg.ephemeralMessage?.message?.extendedTextMessage?.contextInfo ||
-    null
-  );
-}
-
-async function downloadBufferFromContent(content, mediaType) {
-  const stream = await downloadContentFromMessage(content, mediaType);
-  const chunks = [];
-  for await (const chunk of stream) {
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks);
-}
+  DangerError,
+  InvalidParameterError,
+  WarningError,
+} from "../../errors/index.js";
+import { getRandomName } from "../../utils/index.js";
+import { getViewOnceMessage } from "../../utils/viewOnceCache.js";
 
 export default {
   name: "revelar",
-  description: "Revela uma imagem, vídeo ou áudio com visualização única",
+  description: "Revela texto, imagem, vídeo ou áudio com visualização única",
   commands: ["revelar", "revela", "rv", "reveal"],
-  usage: `${PREFIX}revelar (responda à imagem/vídeo/áudio de visualização única)`,
+  usage: `${PREFIX}revelar (responda ao texto, imagem, vídeo ou áudio).`,
   /**
    * @param {CommandHandleProps} props
    */
   handle: async ({
+    isImage,
+    isVideo,
+    isAudio,
+    downloadImage,
+    downloadVideo,
+    downloadAudio,
     webMessage,
     sendSuccessReact,
     sendWaitReact,
-    sendImageFromBuffer,
-    sendVideoFromBuffer,
-    sendAudioFromBuffer,
+    sendImageFromFile,
+    sendVideoFromFile,
+    sendAudioFromFile,
+    sendReply,
   }) => {
-    const contextInfo = extractContextInfo(webMessage);
-    const quotedMessage = contextInfo?.quotedMessage;
-    const stanzaId = contextInfo?.stanzaId;
+    if (!isImage && !isVideo && !isAudio) {
+      const contextInfo = webMessage?.message?.extendedTextMessage?.contextInfo;
+      const quotedMessage = contextInfo?.quotedMessage;
+      const content =
+        quotedMessage?.viewOnceMessage?.message ||
+        quotedMessage?.viewOnceMessageV2?.message ||
+        quotedMessage?.viewOnceMessageV2Extension?.message ||
+        quotedMessage;
+      const text =
+        content?.conversation ||
+        content?.extendedTextMessage?.text ||
+        (content?.extendedTextMessage?.viewOnce &&
+          getViewOnceMessage({
+            chatJid: webMessage?.key?.remoteJid,
+            id: contextInfo?.stanzaId,
+            type: "extendedTextMessage",
+          })?.text);
 
-    // 1. Tenta extrair direto da mensagem enviada ou da mensagem citada
-    const directExtracted = extractAnyMediaFromMessageObj(webMessage?.message);
-    const quotedExtracted = extractAnyMediaFromMessageObj(quotedMessage);
-    const cachedEntry = stanzaId ? getCachedViewOnceMedia(stanzaId) : null;
+      if (text) {
+        await sendReply(text);
+        await sendSuccessReact();
+        return;
+      }
 
-    let target = null;
-
-    if (quotedExtracted && hasValidMediaKey(quotedExtracted.content)) {
-      target = quotedExtracted;
-    } else if (cachedEntry && hasValidMediaKey(cachedEntry.content)) {
-      target = cachedEntry;
-    } else if (directExtracted && hasValidMediaKey(directExtracted.content)) {
-      target = directExtracted;
-    }
-
-    // Se identificou que era resposta a uma mídia (ou citação sem chave), mas o WhatsApp reteve a mediaKey
-    if (!target) {
-      if (quotedExtracted || (stanzaId && quotedMessage)) {
+      if (content?.extendedTextMessage?.viewOnce) {
         throw new WarningError(
-          "O WhatsApp bloqueou a chave de criptografia desta visualização única para aparelhos conectados (ou ela foi enviada antes de o bot conectar).\n\n" +
-            "💡 *Motivo:* nas versões atuais do WhatsApp, mídias de visualização única enviadas por celulares atualizados chegam sem `mediaKey` no WhatsApp Web/Bots."
+          "O texto não está disponível. Só consigo revelar textos que recebi nos últimos 30 minutos, sem reiniciar o bot."
         );
       }
 
       throw new InvalidParameterError(
-        `Você precisa responder a uma imagem, vídeo ou áudio para revelar! Exemplo: responda à mídia com *${PREFIX}revelar*`
+        "Você precisa responder a um texto, imagem, vídeo ou áudio para revelar a mensagem"
       );
     }
 
     await sendWaitReact();
 
+    const mediaCaption = `Aqui está sua ${
+      isImage ? "imagem" : "vídeo"
+    } revelada!`;
+
+    const outputPath = isAudio
+      ? undefined
+      : path.resolve(TEMP_DIR, `${getRandomName()}.${isImage ? "jpg" : "mp4"}`);
+
+    let inputPath;
+
     try {
-      const buffer = await downloadBufferFromContent(
-        target.content,
-        target.mediaType
-      );
+      if (isAudio) {
+        inputPath = await downloadAudio(webMessage, getRandomName());
 
-      if (!buffer || buffer.length === 0) {
-        throw new Error("Buffer de mídia vazio retornado pelo servidor.");
+        if (!inputPath) {
+          throw new WarningError(
+            "Não consegui obter o áudio. Responda diretamente à mensagem original e tente novamente."
+          );
+        }
+
+        await sendAudioFromFile(inputPath);
+        await sendSuccessReact();
+      } else if (isImage) {
+        inputPath = await downloadImage(webMessage, "input");
+
+        await new Promise((resolve, reject) => {
+          exec(
+            `ffmpeg -y -i "${inputPath}" -q:v 2 "${outputPath}"`,
+            (error) => {
+              if (error) {
+                console.error("Erro FFmpeg:", error);
+                reject(error);
+              } else {
+                resolve();
+              }
+            }
+          );
+        });
+        await sendImageFromFile(outputPath, mediaCaption);
+        await sendSuccessReact();
+      } else if (isVideo) {
+        inputPath = await downloadVideo(webMessage, "input");
+
+        await new Promise((resolve, reject) => {
+          exec(
+            `ffmpeg -y -i "${inputPath}" -c copy "${outputPath}"`,
+            (error) => {
+              if (error) {
+                console.error("Erro FFmpeg:", error);
+                reject(error);
+              } else {
+                resolve();
+              }
+            }
+          );
+        });
+        await sendVideoFromFile(outputPath, mediaCaption);
+        await sendSuccessReact();
       }
-
-      if (target.mediaType === "image") {
-        await sendImageFromBuffer(buffer, "🔓 *Imagem revelada!*");
-      } else if (target.mediaType === "video") {
-        await sendVideoFromBuffer(buffer, "🔓 *Vídeo revelado!*");
-      } else if (target.mediaType === "audio") {
-        await sendAudioFromBuffer(buffer, false, true);
-      }
-
-      await sendSuccessReact();
     } catch (error) {
-      errorLog(`[Revelar] Erro ao baixar/enviar mídia: ${error.message}`);
-      if (/empty media key|mediaKey/i.test(error?.message || "")) {
-        throw new WarningError(
-          "O WhatsApp não entregou a chave (`mediaKey`) desta visualização única para dispositivos conectados."
-        );
+      if (error instanceof WarningError) {
+        throw error;
       }
-      throw new Error(
-        "Não foi possível baixar a mídia (ela pode já ter expirado nos servidores do WhatsApp)."
-      );
+
+      console.error("Erro geral:", error);
+      throw new DangerError("Ocorreu um erro ao processar a mídia. Tente novamente.");
+    } finally {
+      const cleanFile = (filePath) => {
+        if (filePath && fs.existsSync(filePath)) {
+          try {
+            fs.unlinkSync(filePath);
+          } catch (cleanError) {
+            console.error("Erro ao limpar arquivo:", cleanError);
+          }
+        }
+      };
+
+      cleanFile(inputPath);
+      cleanFile(outputPath);
     }
   },
 };

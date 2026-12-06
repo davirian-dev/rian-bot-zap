@@ -1,10 +1,10 @@
 import { PREFIX } from "../../../config.js";
-import { imageAIModel } from "../../../services/spider-x-api.js";
+import { hyImageV35 } from "../../../services/spider-x-api.js";
 
 export default {
   name: "hy-image",
-  description: "Cria uma imagem 1K usando a IA Tencent Hy Image 3.5",
-  commands: ["hyimage", "hy-image", "tencent", "hy35"],
+  description: "Cria uma imagem em 1K usando a IA Tencent Hy Image 3.5",
+  commands: ["hyimage", "hyimage35", "tencent"],
   usage: `${PREFIX}hyimage descrição`,
   /**
    * @param {CommandHandleProps} props
@@ -19,17 +19,17 @@ export default {
   }) => {
     if (!args[0]) {
       return sendWarningReply(
-        "Você precisa fornecer uma descrição para a imagem."
+        "Você precisa fornecer uma descrição para a imagem.",
       );
     }
 
-    await sendWaitReply("gerando imagem com Tencent Hy Image 3.5...");
+    await sendWaitReply("gerando imagem...");
 
-    const data = await imageAIModel("hy-image-v3-5", fullArgs);
+    const data = await hyImageV35(fullArgs);
 
     if (!data?.image) {
       return sendWarningReply(
-        "Não foi possível gerar a imagem! Tente novamente mais tarde."
+        "Não foi possível gerar a imagem! Tente novamente mais tarde.",
       );
     }
 

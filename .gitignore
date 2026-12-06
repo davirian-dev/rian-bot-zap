@@ -1,9 +1,14 @@
 node_modules/
-.vscode
-assets/auth/baileys
+
 assets/temp/
 assets/temp/wa-logs.txt
 .env
 database/*.json
 *.log
 .idea/
+
+assets/auth/**
+!assets/auth/.gitkeep
+
+assets/sonik/*.lock
+bin/

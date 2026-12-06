@@ -186,10 +186,20 @@ Sua mensagem foi apagada.
     }
   }
 
-  if (activeGroup && isActiveAutoStickerGroup(remoteJid)) {
-    const processed = await processAutoSticker(paramsHandler);
+  let resolvedCommand;
 
-    if (processed) {
+  if (activeGroup && isActiveAutoStickerGroup(remoteJid)) {
+    if (
+      (webMessage.message?.imageMessage || webMessage.message?.videoMessage) &&
+      verifyPrefix(prefix, remoteJid)
+    ) {
+      resolvedCommand = await findCommandImport(commandName);
+    }
+
+    if (
+      resolvedCommand?.command?.name !== "sticker-audio" &&
+      await processAutoSticker(paramsHandler)
+    ) {
       return;
     }
   }
@@ -215,14 +225,14 @@ Sua mensagem foi apagada.
         await sendReact(BOT_EMOJI);
         const groupPrefix = getPrefix(remoteJid);
         await sendReply(
-          `O padrão é: ${groupPrefix}\nUse ${groupPrefix}menu para ver os comandos disponíveis!`
+          `O padrão é: ${groupPrefix}\nUse ${groupPrefix}menu para ver os comandos disponíveis!`,
         );
       }
 
       return;
     }
 
-    ({ type, command } = await findCommandImport(commandName));
+    ({ type, command } = resolvedCommand ?? (await findCommandImport(commandName)));
 
     if (!hasTypeAndCommand({ type, command })) {
       const suggestion = await findClosestCommand(commandName);
@@ -241,7 +251,7 @@ Sua mensagem foi apagada.
 
     if (!(await checkPermission({ type, ...paramsHandler }))) {
       await sendErrorReply(
-        "Você não tem permissão para executar este comando!"
+        "Você não tem permissão para executar este comando!",
       );
       return;
     }
@@ -251,7 +261,7 @@ Sua mensagem foi apagada.
       !(await isAdmin({ remoteJid, userLid, socket }))
     ) {
       await sendWarningReply(
-        "Somente administradores podem executar comandos!"
+        "Somente administradores podem executar comandos!",
       );
       return;
     }
@@ -278,7 +288,7 @@ Sua mensagem foi apagada.
     if (!verifyPrefix(prefix, remoteJid)) {
       return;
     }
-    ({ type, command } = await findCommandImport(commandName));
+    ({ type, command } = resolvedCommand ?? (await findCommandImport(commandName)));
   }
 
   if (isGroup && !isBotOwner({ userLid }) && !activeGroup) {
@@ -288,14 +298,14 @@ Sua mensagem foi apagada.
     ) {
       if (command.name !== "on") {
         await sendWarningReply(
-          "Este grupo está desativado! Peça para o dono do grupo ativar o bot!"
+          "Este grupo está desativado! Peça para o dono do grupo ativar o bot!",
         );
         return;
       }
 
       if (!(await checkPermission({ type, ...paramsHandler }))) {
         await sendErrorReply(
-          "Você não tem permissão para executar este comando!"
+          "Você não tem permissão para executar este comando!",
         );
         return;
       }
@@ -313,7 +323,7 @@ Sua mensagem foi apagada.
   if (fullMessage === groupPrefix) {
     await sendReact(BOT_EMOJI);
     await sendReply(
-      `Este é meu prefixo! Use ${groupPrefix}menu para ver os comandos disponíveis!`
+      `Este é meu prefixo! Use ${groupPrefix}menu para ver os comandos disponíveis!`,
     );
 
     return;
@@ -371,17 +381,17 @@ Sua mensagem foi apagada.
   } catch (error) {
     if (badMacHandler.handleError(error, `command:${command?.name}`)) {
       await sendWarningReply(
-        "Erro temporário de sincronização. Tente novamente em alguns segundos."
+        "Erro temporário de sincronização. Tente novamente em alguns segundos.",
       );
       return;
     }
 
     if (badMacHandler.isSessionError(error)) {
       errorLog(
-        `Erro de sessão durante execução de comando ${command?.name}: ${error.message}`
+        `Erro de sessão durante execução de comando ${command?.name}: ${error.message}`,
       );
       await sendWarningReply(
-        "Erro de comunicação. Tente executar o comando novamente."
+        "Erro de comunicação. Tente executar o comando novamente.",
       );
       return;
     }
@@ -405,14 +415,14 @@ Sua mensagem foi apagada.
           isSpiderAPIError ? "a Spider X API" : url
         } no comando ${command.name}!
       
-📄 *Detalhes*: ${messageText}`
+📄 *Detalhes*: ${messageText}`,
       );
     } else {
       errorLog("Erro ao executar comando", error);
       await sendErrorReply(
         `Ocorreu um erro ao executar o comando ${command.name}!
       
-📄 *Detalhes*: ${error.message}`
+📄 *Detalhes*: ${error.message}`,
       );
     }
   }

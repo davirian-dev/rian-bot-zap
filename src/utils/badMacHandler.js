@@ -1,14 +1,12 @@
 /**
- * Utilitário para lidar com erros "Bad MAC"
- * que são comuns em bots WhatsApp usando Baileys.
+ * Utilitário para lidar com erros "Bad MAC" / de sessão Signal,
+ * comuns em bots WhatsApp que mantêm sessão por longos períodos.
  *
  * Este módulo fornece funções para detectar, contar
  * e lidar graciosamente com esses erros.
  *
  * @author Dev Gui
  */
-import fs from "node:fs";
-import path from "node:path";
 import { errorLog, warningLog } from "./logger.js";
 
 class BadMacHandler {
@@ -36,50 +34,6 @@ class BadMacHandler {
       errorMessage.includes("decrypt") ||
       this.isBadMacError(error)
     );
-  }
-
-  clearProblematicSessionFiles(customFolder = null) {
-    try {
-      const baileysFolder =
-        customFolder ||
-        path.resolve(process.cwd(), "assets", "auth", "baileys");
-
-      if (!fs.existsSync(baileysFolder)) {
-        return false;
-      }
-
-      const files = fs.readdirSync(baileysFolder);
-      let removedCount = 0;
-
-      for (const file of files) {
-        const filePath = path.join(baileysFolder, file);
-        if (fs.statSync(filePath).isFile()) {
-          // NUNCA apagar creds.json, pre-key-* (chaves privadas publicadas no servidor!),
-          // app-state-sync-*, lid-mapping-*, device-list-* ou tctoken-*.
-          // Apenas sessões 1:1/grupo corrompidas (session-* / sender-key-*) podem ser renegociadas.
-          if (
-            !file.startsWith("session-") &&
-            !file.startsWith("sender-key-")
-          ) {
-            continue;
-          }
-          fs.unlinkSync(filePath);
-          removedCount++;
-        }
-      }
-
-      if (removedCount > 0) {
-        warningLog(
-          `${removedCount} arquivos de sessão problemáticos removidos. Credenciais principais preservadas.`
-        );
-        return true;
-      }
-
-      return false;
-    } catch (error) {
-      errorLog(`Erro ao limpar arquivos de sessão: ${error.message}`);
-      return false;
-    }
   }
 
   incrementErrorCount() {
