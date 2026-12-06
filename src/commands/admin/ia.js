@@ -84,7 +84,7 @@ export default {
     }
 
     throw new InvalidParameterError(
-      `Use: ${p}ia on | ${p}ia off | ${p}ia modo <normal|sensual|provocador|misterio|festa> | ${p}ia limpar | ${p}ia status`
+      `Use: ${p}ia on | ${p}ia off | ${p}ia modo <normal|sensual|provocador|misterio|festa|salvador|elas> | ${p}ia limpar | ${p}ia status`
     );
   },
 };
