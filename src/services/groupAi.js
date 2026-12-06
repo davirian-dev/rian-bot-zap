@@ -21,7 +21,7 @@ const IA_MAX_PESSOAS = 2000;
 const IA_INTERACOES_PARA_ATUALIZAR = 3;
 const IA_MAX_FICHA = 600;
 const IA_QUEBRA_GELO_SILENCIO_MS = 24 * 60 * 60 * 1000;
-const IA_QUEBRA_GELO_CHECAGEM_MS = 12 * 60 * 60 * 1000;
+const IA_QUEBRA_GELO_HORARIOS_BR = ["12:00", "20:00"];
 
 const iaIdsVistos = new Map();
 const iaCooldownUsuario = new Map();
@@ -661,23 +661,23 @@ export async function responderIaGrupo({
   }
 }
 
-function obterHoraEDataBR() {
+function obterDataEHoraMinBR() {
   const agora = new Date();
   const dia = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "America/Sao_Paulo",
   }).format(agora);
-  const hora = Number(
-    new Intl.DateTimeFormat("pt-BR", {
-      timeZone: "America/Sao_Paulo",
-      hour: "2-digit",
-      hour12: false,
-    }).format(agora)
-  );
-  return { dia, hora };
+  const horaMin = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(agora);
+  return { dia, horaMin };
 }
 
 let quebraGeloIniciado = false;
 let quebraGeloRodando = false;
+let ultimoSlotChecado = "";
 
 export function iniciarQuebraGeloIaGrupos(socket) {
   if (quebraGeloIniciado) return;
@@ -685,8 +685,12 @@ export function iniciarQuebraGeloIaGrupos(socket) {
 
   const verificarSilencio = async () => {
     if (quebraGeloRodando || !getGeminiApiKey()) return;
-    const { dia, hora } = obterHoraEDataBR();
-    if (hora < 11 || hora >= 22) return;
+    const { dia, horaMin } = obterDataEHoraMinBR();
+    if (!IA_QUEBRA_GELO_HORARIOS_BR.includes(horaMin)) return;
+
+    const slotAtual = `${dia}|${horaMin}`;
+    if (ultimoSlotChecado === slotAtual) return;
+    ultimoSlotChecado = slotAtual;
 
     const liveSocket = getActiveSocket() || socket;
     if (!liveSocket?.user) return;
@@ -762,6 +766,5 @@ export function iniciarQuebraGeloIaGrupos(socket) {
     }
   };
 
-  setTimeout(verificarSilencio, 2 * 60 * 1000);
-  setInterval(verificarSilencio, IA_QUEBRA_GELO_CHECAGEM_MS);
+  setInterval(verificarSilencio, 30_000);
 }
