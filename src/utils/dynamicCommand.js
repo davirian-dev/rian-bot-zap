@@ -358,15 +358,21 @@ Sua mensagem foi apagada.
     }
   }
 
-  // Cooldown por usuário em comandos pagos de Audio AI / Image AI (dono isento)
+  // Cooldown e cota diária por usuário em comandos que consomem Spider X API (dono isento)
   if (hasCommandCooldown(command?.name)) {
     const isOwnerUser = await checkPermission({ type: "owner", ...paramsHandler }).catch(() => false);
     if (!isOwnerUser) {
       const cooldown = checkCommandCooldown(command?.name, userLid || remoteJid);
       if (!cooldown.allowed) {
-        await sendWarningReply(
-          `⏳ Aguarde *${cooldown.remainingSeconds}s* antes de gerar outro áudio ou imagem por IA.`
-        );
+        if (cooldown.reason === "daily_limit") {
+          await sendWarningReply(
+            `🛑 Você atingiu seu limite diário de *${cooldown.dailyLimit} usos* para *${cooldown.categoryLabel}* hoje. O limite reseta à meia-noite!`
+          );
+        } else {
+          await sendWarningReply(
+            `⏳ Aguarde *${cooldown.remainingSeconds}s* antes de usar outro comando de *${cooldown.categoryLabel || "IA"}*.`
+          );
+        }
         return;
       }
     }
