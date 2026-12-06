@@ -212,18 +212,82 @@ function podarMapasMemoria(agora) {
 podarIaConversas();
 podarIaPessoas();
 
+export const IA_MODOS_GRUPO = {
+  normal: {
+    nome: "Normal (Davi & Mari)",
+    descricao: "Espontânea, bem-humorada e leve na resenha do grupo.",
+    instrucao:
+      "MODO ATIVO: NORMAL — Mantenha o equilíbrio natural entre humor rápido, acolhimento e resenha descontraída do Club Casalzaum.",
+  },
+  sensual: {
+    nome: "Sensual",
+    descricao: "Envolvente, sensorial (voz, olhar, toque, clima), elegante e sem ser explícita.",
+    instrucao:
+      "MODO ATIVO: SENSUAL — Adote um tom envolvente, sedutor e sensorial (valorizando olhar, voz, toque, cheiro e clima de proximidade), elegante e provocante na medida certa. Nunca use palavras pornográficas explícitas; trabalhe na sugestão e no clima.",
+  },
+  provocador: {
+    nome: "Provocador",
+    descricao: "Ousada, afiada, puxa flerte e desafia o grupo a se soltar.",
+    instrucao:
+      "MODO ATIVO: PROVOCADOR — Seja afiada, ousada e brincalhona. Puxe flerte leve, instigue a galera a sair da timidez e devolva provocações com charme e confiança, sempre com respeito e consentimento.",
+  },
+  misterio: {
+    nome: "Mistério",
+    descricao: "Sedutora nas entrelinhas, intrigante e cheia de suspense.",
+    instrucao:
+      "MODO ATIVO: MISTÉRIO — Fale com ar intrigante e sedutor nas entrelinhas, deixando curiosidade no ar, fazendo perguntas envolventes e criando clima de segredo e descoberta.",
+  },
+  festa: {
+    nome: "Festa & Esquenta",
+    descricao: "Elétrica, clima de balada liberal e rolês em Salvador.",
+    instrucao:
+      "MODO ATIVO: FESTA & ESQUENTA — Entre com energia alta de sexta à noite, clima de balada/casa liberal, drinks, música e esquenta em Salvador/BA. Anime a galera para rolês, encontros e resenha coletiva.",
+  },
+};
+
+export function listarModosIaGrupo() {
+  return Object.entries(IA_MODOS_GRUPO).map(([chave, info]) => ({
+    chave,
+    ...info,
+  }));
+}
+
+export function obterModoIaGrupo(jid) {
+  const modo = iaGrupos[jid]?.modo;
+  return modo && IA_MODOS_GRUPO[modo] ? modo : "normal";
+}
+
+export function definirModoIaGrupo(jid, modoBruto) {
+  const chave = normalizarTexto(modoBruto);
+  if (!IA_MODOS_GRUPO[chave]) return null;
+
+  const atual = iaGrupos[jid] || {};
+  iaGrupos[jid] = {
+    ativa: atual.ativa ?? true,
+    ativadoEm: atual.ativadoEm || Date.now(),
+    modo: chave,
+  };
+  gravarJsonSeguro(ARQUIVO_IA_GRUPOS, iaGrupos);
+  return { chave, ...IA_MODOS_GRUPO[chave] };
+}
+
 export function iaAtivaNoGrupo(jid) {
   return Boolean(String(jid || "").endsWith("@g.us") && iaGrupos[jid]?.ativa);
 }
 
 export function definirIaNoGrupo(jid, ativa) {
+  const modoAtual = obterModoIaGrupo(jid);
   if (ativa) {
     iaGrupos[jid] = {
       ativa: true,
       ativadoEm: Date.now(),
+      modo: modoAtual,
     };
-  } else {
-    delete iaGrupos[jid];
+  } else if (iaGrupos[jid]) {
+    iaGrupos[jid] = {
+      ...iaGrupos[jid],
+      ativa: false,
+    };
   }
   gravarJsonSeguro(ARQUIVO_IA_GRUPOS, iaGrupos);
 }
@@ -359,9 +423,12 @@ function textoCitadoIa(msg, replyTextFallback = "") {
   return extraido;
 }
 
-export function montarPromptSistemaIaGrupo(p = PREFIX) {
+export function montarPromptSistemaIaGrupo(p = PREFIX, modo = "normal") {
+  const modoInfo = IA_MODOS_GRUPO[modo] || IA_MODOS_GRUPO.normal;
   return `Você é a IA oficial do ${BOT_NAME} ${BOT_EMOJI}, uma assistente conversacional de grupo de WhatsApp criada com o jeito e a energia de Davi & Mari para interagir com a comunidade do Club Casalzaum.
 Sua apresentação é feminina: fale de si mesma no feminino. Se perguntarem se você é humana ou se é o Davi ou a Mari, responda com naturalidade que é a IA oficial do Club Casalzaum (inspirada no jeito do casal, mas uma bot — não uma pessoa humana). Nunca finja ser humana nem fale como se fosse o Davi ou a Mari em assuntos pessoais ou financeiros.
+
+${modoInfo.instrucao}
 
 PERSONALIDADE (MIX DAVI + MARI):
 - Espontânea, bem-humorada, carismática, afiada e próxima da galera — como alguém do grupo na resenha, nunca como atendente robótica tentando agradar todo mundo.
@@ -528,7 +595,7 @@ export async function responderIaGrupo({
       .join("\n");
 
     let resposta = await chamarGemini({
-      sistema: montarPromptSistemaIaGrupo(p),
+      sistema: montarPromptSistemaIaGrupo(p, obterModoIaGrupo(jid)),
       contents: [
         {
           role: "user",
