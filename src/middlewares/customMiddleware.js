@@ -46,12 +46,13 @@ export async function customMiddleware({
     const jid = commonFunctions.remoteJid;
     const texto = String(rawMsg || "").trim();
     const p = commonFunctions.prefix || PREFIX;
+    const isCommandPrefix = /^[!/=]/.test(texto) || texto.startsWith(p);
 
     if (
       jid?.endsWith("@g.us") &&
       !webMessage?.key?.fromMe &&
       texto &&
-      !texto.startsWith(p) &&
+      !isCommandPrefix &&
       iaAtivaNoGrupo(jid)
     ) {
       registrarMensagemGrupoIa({
@@ -60,7 +61,16 @@ export async function customMiddleware({
         texto,
       });
 
-      if (mensagemChamaIa(socket, webMessage, texto)) {
+      const motivoIa = mensagemChamaIa(socket, webMessage, texto);
+      const replyLower = String(commonFunctions.replyText || "").toLowerCase();
+      const isGameReply =
+        motivoIa === "resposta" &&
+        (texto.length <= 2 ||
+          /\b(quiz|forca|jogo da|vez de|alternativa|responda com|escolha uma op[cç][aã]o|tabuleiro|palavra:)\b/i.test(
+            replyLower
+          ));
+
+      if (motivoIa && !isGameReply) {
         responderIaGrupo({
           sock: socket,
           jid,
