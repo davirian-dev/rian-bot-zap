@@ -20,8 +20,8 @@ const IA_RETENCAO_PESSOA_MS = 60 * 24 * 60 * 60 * 1000;
 const IA_MAX_PESSOAS = 2000;
 const IA_INTERACOES_PARA_ATUALIZAR = 3;
 const IA_MAX_FICHA = 600;
-const IA_QUEBRA_GELO_SILENCIO_MS = 24 * 60 * 60 * 1000;
-const IA_QUEBRA_GELO_CHECAGEM_MS = 15 * 60 * 1000;
+const IA_QUEBRA_GELO_SILENCIO_MS = 12 * 60 * 60 * 1000;
+const IA_QUEBRA_GELO_CHECAGEM_MS = 30 * 60 * 1000;
 
 const iaIdsVistos = new Map();
 const iaCooldownUsuario = new Map();
@@ -728,7 +728,7 @@ export function iniciarQuebraGeloIaGrupos(socket) {
                 role: "user",
                 parts: [
                   {
-                    text: "Este grupo está há mais de 24 horas sem nenhuma mensagem. Escreva UMA mensagem bem curta (1 a 2 frases) e natural para puxar assunto com a galera dentro da personalidade deste grupo, sem dizer 'olá pessoal' genérico nem parecer robô.",
+                    text: "Este grupo está há mais de 12 horas sem nenhuma mensagem. Escreva UMA mensagem bem curta (1 a 2 frases) e natural para puxar assunto com a galera dentro da personalidade deste grupo, sem dizer 'olá pessoal' genérico nem parecer robô.",
                   },
                 ],
               },
