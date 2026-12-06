@@ -37,7 +37,7 @@ Quer ver todos os conteúdos íntimos, vídeos completos em alta definição e c
 🔗 *Central de Links Oficiais:*
 👉 https://clubcasalzaum.vercel.app/links/
 
-💳 *Pagamentos:* Pix na chave \`munizmarina149@gmail.com\` ou celular \`71936181632\`, ou cartão no Mercado Pago:
+💳 *Pagamentos:* Pix na chave E-mail \`munizmarina149@gmail.com\` ou cartão no Mercado Pago:
 👉 https://link.mercadopago.com.br/casalzaumofc`;
 
     await sendReply(msg);

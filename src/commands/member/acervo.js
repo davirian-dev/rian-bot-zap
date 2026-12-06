@@ -11,7 +11,7 @@ export default {
   handle: async ({ sendReply, sendReact }) => {
     await sendReact("👑");
 
-    const chavePix = "71936181632";
+    const chavePix = "71981223348";
 
     const mensagem = 
 `👑 *MEGA ACERVO DIGITAL VIP • O MAIOR COFRE DO TELEGRAM* 🚀
@@ -32,9 +32,9 @@ Aqui você encontra tudo o que precisa sem precisar pagar cursos caros de R$ 97 
 • De ~R$ 97,00~ por apenas *R$ 9,90 à vista no PIX* (Taxa única vitalícia!)
 
 🔒 *DADOS PARA PAGAMENTO VIA PIX:*
-• *Tipo de Chave:* Telefone
+• *Tipo de Chave:* Chave Pix (Davi Rian)
 • *Chave PIX:* \`${chavePix}\`
-• *Nome do Titular:* Davi / Marina
+• *Nome do Titular:* Davi Rian
 
 ---
 ⚡ *COMO LIBERAR SEU ACESSO:*

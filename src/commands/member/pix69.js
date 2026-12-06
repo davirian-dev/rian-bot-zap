@@ -9,7 +9,7 @@ export default {
   handle: async ({ sendReply, sendReact }) => {
     await sendReact("👑");
 
-    const chavePix = "71936181632";
+    const chavePix = "munizmarina149@gmail.com";
 
     const msg = 
 `👑 *COMBO VIP TELEGRAM + CLUB CASALZAUM* 🔞
@@ -22,7 +22,7 @@ Você escolheu nosso pacote completo mais vendido com o cofre mais pesado de Dav
 • Sem mensalidade ou renovação automática.
 
 💰 *Valor:* De ~R$ 97,00~ por *R$ 69,90 à vista no PIX*
-🔑 *Chave PIX (Telefone):* \`${chavePix}\`
+🔑 *Chave PIX (E-mail):* \`${chavePix}\`
 🔒 *Identificação:* 100% Discreta
 💳 *Nome na Fatura:* LOJACZ (Total sigilo)
 

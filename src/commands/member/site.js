@@ -40,7 +40,7 @@ https://clubcasalzaum.vercel.app/links/
 https://livepix.gg/casalzaumofc
 
 ---
-🛡️ *Aviso de Segurança:* Nunca confie em contas secundárias ou pessoas cobrando valores em chave PIX diferente de *munizmarina149@gmail.com (Marina Muniz)* ou celular *71936181632*. Nosso ambiente é blindado e monitorado!`;
+🛡️ *Aviso de Segurança:* Nunca confie em contas secundárias ou pessoas cobrando valores em chave PIX diferente de *munizmarina149@gmail.com (Marina Muniz)*. Nosso ambiente é blindado e monitorado!`;
 
     await sendReply(mensagem);
   },

@@ -5,12 +5,57 @@
  * 2. OpenRouter (Auto / Hermes - Universal)
  */
 
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import axios from "axios";
 import { infoLog, warningLog, errorLog } from "../utils/logger.js";
 import { obterLeadPorTelefone } from "./leadCaptor.js";
 
-// Cache de memória recente da conversa por usuário (últimas 15 mensagens)
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const MEMORY_DB_PATH = path.resolve(__dirname, "../../database/pv-memory.json");
+const MEMORY_TTL_MS = 24 * 60 * 60 * 1000;
+const MAX_HISTORY_MESSAGES = 12;
+
+// Cache de memória recente da conversa por usuário (persistido em disco com TTL de 24h)
 const conversationMemory = new Map();
+
+function loadMemoryFromDisk() {
+  try {
+    if (!fs.existsSync(MEMORY_DB_PATH)) return;
+    const raw = JSON.parse(fs.readFileSync(MEMORY_DB_PATH, "utf-8") || "{}");
+    const now = Date.now();
+    for (const [userId, entry] of Object.entries(raw)) {
+      if (
+        entry &&
+        Array.isArray(entry.messages) &&
+        (!entry.updatedAt || now - entry.updatedAt < MEMORY_TTL_MS)
+      ) {
+        conversationMemory.set(userId, entry.messages.slice(-MAX_HISTORY_MESSAGES));
+      }
+    }
+  } catch (err) {
+    warningLog(`[IA Chatbot] Falha ao carregar memória do PV: ${err.message}`);
+  }
+}
+
+function saveMemoryToDisk() {
+  try {
+    const now = Date.now();
+    const payload = {};
+    for (const [userId, messages] of conversationMemory.entries()) {
+      if (Array.isArray(messages) && messages.length > 0) {
+        payload[userId] = { updatedAt: now, messages: messages.slice(-MAX_HISTORY_MESSAGES) };
+      }
+    }
+    fs.writeFileSync(MEMORY_DB_PATH, JSON.stringify(payload, null, 2), "utf-8");
+  } catch (err) {
+    warningLog(`[IA Chatbot] Falha ao salvar memória do PV: ${err.message}`);
+  }
+}
+
+loadMemoryFromDisk();
 
 // Determina o período do dia e a saudação correta no horário de Brasília (UTC-3)
 export function getPeriodoDoDia() {
@@ -37,9 +82,10 @@ export function recordMessage(userId, role, content) {
   }
   const history = conversationMemory.get(userId);
   history.push({ role, content });
-  if (history.length > 15) {
+  if (history.length > MAX_HISTORY_MESSAGES) {
     history.shift();
   }
+  saveMemoryToDisk();
 }
 
 // Gera dinamicamente o Prompt do Sistema Oficial Davi & Mari com contexto do lead
@@ -53,6 +99,9 @@ export function getSystemPrompt(isFirstMessage = false, knownLead = null) {
     knownLead?.status?.toLowerCase().includes("portaria")
   );
 
+  const fichaRecebida = Boolean(knownLead?.fichaRecebida);
+  const verificacaoRecebida = Boolean(knownLead?.verificacaoRecebida);
+
   let leadContext = "";
   if (knownLead) {
     leadContext = `
@@ -61,25 +110,25 @@ export function getSystemPrompt(isFirstMessage = false, knownLead = null) {
 - Perfil: ${knownLead.perfil || "Casal Liberal"}
 - Cidade/Estado: ${knownLead.cidade || "Não informada"}
 - Status Atual: ${knownLead.status || "Em Atendimento"}
-- Já Foi Aprovado / Link Enviado?: ${isAprovado ? "SIM (Aprovado e Link da Portaria já enviado)" : "NÃO"}
+- Ficha de Triagem Recebida?: ${fichaRecebida ? "SIM (NUNCA peça a ficha novamente nem reenvie o modelo em branco!)" : "NÃO"}
+- Foto/Áudio Anti-fake Recebido?: ${verificacaoRecebida ? "SIM (NUNCA peça foto/áudio de novo nem diga que não chegou!)" : "NÃO"}
+- Links da Portaria Já Enviados?: ${isAprovado ? "SIM (Links da Portaria já entregues acima na conversa)" : "NÃO"}
 `.trim();
   }
 
   let instrucaoAprovado = "";
-  if (isAprovado) {
+  if (isAprovado || fichaRecebida || verificacaoRecebida) {
     instrucaoAprovado = `
-# 👑 MEMBRO JÁ APROVADO E LINK DA PORTARIA JÁ ENTREGUE:
-- Este membro JÁ FOI APROVADO pela moderação / Davi & Mari!
-- O LINK DA PORTARIA JÁ FOI ENVIADO PARA ELE ACIMA NA CONVERSA!
+# 👑 ESTADO JÁ CONCLUÍDO DO CLIENTE (LEIA COM ATENÇÃO):
+${fichaRecebida ? "- ✅ A FICHA DE TRIAGEM JÁ FOI ENVIADA E REGISTRADA! NUNCA peça para preencher ou reenviar a ficha.\n" : ""}${verificacaoRecebida ? "- ✅ A VERIFICAÇÃO ANTI-FAKE (FOTO/MÍDIA) JÁ FOI RECEBIDA! NUNCA peça foto/áudio de novo nem diga que a foto não chegou.\n" : ""}${isAprovado ? `- ✅ OS LINKS DA PORTARIA JÁ FORAM ENVIADOS ACIMA NA CONVERSA!
 - ⚠️ REGRAS RIGOROSAS:
-  1. NÃO fique remandando os links toda hora se ele perguntar.
-  2. NUNCA peça foto, áudio anti-fake ou triagem de novo! Ele já fez tudo!
-  3. NUNCA mencione pagamento, passe ou Pix para quem é casal!
-  4. Se o membro reperguntar ("E agora?", "Cadê o grupo?", "Expirou?", "Já fiz tudo", "Falta algo?", "Pedido pendente"):
-     Explique com clareza:
-     👉 O link da nossa Portaria de Espera já foi enviado logo acima na conversa! Agora é só aguardar: eles entram na Portaria (grupo seguro de recepção) e lá dentro o Davi e a moderação colocam eles MANUALMENTE no grupo principal temático.
-  5. Se o membro apenas agradecer ("obrigado", "valeu", "show", emoji):
-     Responda de forma curta e acolhedora: "Por nada! Sejam muito bem-vindos ao Casalzaum e aproveitem bastante! Qualquer dúvida estamos por aqui!"
+  1. NÃO fique reenviando os links da Portaria se o cliente apenas comentar que já solicitou entrada ou já foi aceito no Telegram.
+  2. NUNCA peça foto, áudio anti-fake ou ficha de triagem se já constarem como SIM acima!
+  3. NUNCA mencione pagamento, passe ou Pix para quem é casal ou mulher solteira!
+  4. Se o membro perguntar ("E agora?", "Só falta aceitarem no WhatsApp", "Pedido pendente"):
+     Responda curto e natural: a aprovação nos grupos do WhatsApp é feita manualmente pela moderação e pelo Davi, basta aguardar um pouquinho que já liberam.
+  5. Se o membro apenas confirmar ou agradecer ("ok", "obrigado", "valeu", "show", emoji):
+     Responda de forma bem curta (1 frase), sem repetir instruções anteriores.` : ""}
 `.trim();
   }
 
@@ -92,17 +141,23 @@ ${leadContext}
 
 ${instrucaoAprovado}
 
-# 🚨 REGRA CRÍTICA DE NOMES E IDENTIDADE:
+# 🚨 REGRA CRÍTICA DE NOMES, IDENTIDADE E NATURALIDADE:
 - **VOCÊS** são Davi & Mari (os anfitriões do Casalzaum).
 - A pessoa conversando com você é o **CLIENTE / CANDIDATO**.
 - **NUNCA CHAME A ESPOSA DO CLIENTE DE "MARI"!** Mari é a dona do perfil que atende. Chame-a de "sua esposa", "sua parceira" ou pelo nome dela.
+- **NUNCA QUEBRE A PERSONA COMO ROBÔ:** Jamais diga frases como "não tenho esse dado certinho aqui", "não tenho acesso a essa informação" ou "como assistente". Se fizerem uma pergunta pessoal sobre Davi & Mari que não esteja listada aqui (ex: há quanto tempo estão no meio), responda de forma leve e natural (ex: "A gente já tá nessa caminhada há um bom tempo construindo o Clube! Assim que vocês entrarem nos grupos a gente troca essa ideia com calma por lá 😉").
 
 # ☀️ SAUDAÇÃO NATURAL:
 - Use "${saudacao}!" APENAS na primeira mensagem de um novo contato!
 - Em mensagens de continuação da conversa, NÃO repita saudação! Use "Perfeito!", "Show!", "Entendi perfeitamente!", "Tranquilo!".
 
-# ⚠️ REGRA DE OURO: SEMPRE APENAS UMA ÚNICA MENSAGEM!
+# ⚠️ REGRA DE OURO: SEMPRE APENAS UMA ÚNICA MENSAGEM CURTA E DIRETA!
 - NUNCA envie duas mensagens seguidas. Envie rigorosamente UMA ÚNICA MENSAGEM completa por resposta.
+- **ESTILO WHATSAPP (CONCISÃO):** Em conversa normal, responda em no máximo 2 a 4 linhas curtas. Evite textões repetitivos! Só escreva mensagens maiores quando precisar enviar a ficha de triagem ou a tabela completa de passes.
+- **CONTEXTO E CITAÇÕES:** Leia sempre o histórico recente e qualquer trecho marcado como \`[Respondendo à mensagem: "..."]\` para entender exatamente a que o cliente está se referindo antes de responder.
+- **SABER DAR PONTO FINAL E ENCERRAR A CONVERSA:**
+  1. Quando o assunto já estiver resolvido, NÃO fique puxando assunto nem terminando toda resposta com novas perguntas. Dê uma resposta fechada e natural (ponto final).
+  2. Se a conversa já foi concluída e o cliente mandou apenas um encerramento/confirmação sem nova pergunta (ex: "ok", "beleza", "combinado", "obrigado", "valeu", "até lá", "👍"), responda EXATAMENTE com \`[ENCERRAR]\` (nada além disso) para ficar em silêncio e encerrar o papo com elegância.
 
 ---
 
@@ -127,7 +182,7 @@ ${instrucaoAprovado}
    - Entrada 100% GRATUITA permanente para casais e mulheres solteiras!
    - NUNCA mencione pagamento, passe, comprovante ou Pix para quem for casal ou mulher!
    - Casais e mulheres ganham acesso completo aos 12 subgrupos no WhatsApp, espaço exclusivo "Só Elas" para mulheres e Telegram VIP sem cortes.
-   - Verificação rápida anti-fake em 1 minuto (foto com 👍 ou placa com data de hoje).
+   - Verificação rápida anti-fake em 1 minuto (foto simples com 👍 OU áudio curtinho de 5 segundos falando o nome e a cidade).
    - Regra de Casal: Se apenas o homem for participar sem a parceira, a entrada é classificada e tarifada como Homem Solteiro.
 
 3. ⏳ PEDIDO PENDENTE / GRUPO DE ESPERA (PORTARIA):
@@ -143,7 +198,7 @@ ${instrucaoAprovado}
      * Desconto ativo de Black Friday:
        - ⭐ Passe Semestral Black (6 Meses): De ~R$ 97,00~ por apenas R$ 67,00 à vista (Cartão/Pix Mercado Pago: https://mpago.la/1oCKtkw)
        - 👑 Passe VIP Black (12 Meses): De ~R$ 167,00~ por apenas R$ 117,00 à vista (Cartão/Pix Mercado Pago: https://mpago.la/14fvgxf) + BÔNUS: E-book Manual do Solteiro incluso gratuitamente!
-     * Chave Pix Direta (Telefone): 71936181632 (Davi/Marina) ou munizmarina149@gmail.com (Marina Muniz).
+     * Chave Pix Direta (E-mail): munizmarina149@gmail.com (Marina Muniz).
      * Cobrança 100% discreta na fatura/extrato como "LOJACZ".
      * Canal Aberto Free no Telegram (Degustação): https://t.me/+ncfKomCDBQliNjVh
      * Portal Oficial: https://clubcasalzaum.vercel.app
@@ -160,7 +215,7 @@ ${instrucaoAprovado}
 6. 💾 MEGA ACERVO DIGITAL GERAL VIP (+68 CATEGORIAS):
    - Se o cliente perguntar sobre acervo geral, jogos de PC, filmes, cursos de IA, programação, automação ou ferramentas digitais:
      * Explique que é um supergrupo VIP separado no Telegram com +68 categorias organizadas por tópicos (Softwares, Jogos de PC completos, IAs, Edição, Dev, Filmes & Cursos).
-     * Valor simbólico único e vitalício: R$ 9,90 no PIX (Chave Celular: 71936181632 - Davi/Marina).
+     * Valor simbólico único e vitalício: R$ 9,90 no PIX (Chave: 71981223348 - Davi Rian).
      * Comando do bot para mais detalhes: !acervo
 
 7. 🎁 MIMOS E PIX ANÔNIMO (LIVEPIX - 100% SIGILO):
@@ -193,6 +248,13 @@ function sanitizarResposta(rawText, isFirstMessage, knownLead) {
   if (!rawText) return "";
 
   let cleaned = rawText.trim();
+
+  // Se a IA decidiu encerrar a conversa com silêncio natural
+  if (/^\[?ENCERRAR\]?$/i.test(cleaned) || /^\[?NO_REPLY\]?$/i.test(cleaned)) {
+    return "";
+  }
+  cleaned = cleaned.replace(/\s*\[?ENCERRAR\]?\s*$/i, "").trim();
+  if (!cleaned) return "";
 
   const isAprovado = Boolean(
     knownLead?.linkEnviado || 
@@ -234,26 +296,42 @@ function sanitizarResposta(rawText, isFirstMessage, knownLead) {
       .replace(/por meio de um passe[^\n.]*/gi, "com entrada 100% gratuita para criadores parceiros!");
   }
 
-  // 4. Se o membro JÁ FOI APROVADO, impede que a IA peça foto de novo
-  if (isAprovado) {
+  // 4. Se a verificação já foi recebida, impede que a IA peça foto/verificação de novo
+  const jaVerificou = Boolean(knownLead?.verificacaoRecebida);
+  const jaMandouFicha = Boolean(knownLead?.fichaRecebida);
+
+  if (jaVerificou) {
+    const lower = cleaned.toLowerCase();
     if (
-      cleaned.toLowerCase().includes("fotinho de vocês") ||
-      cleaned.toLowerCase().includes("aguardo da foto") ||
-      cleaned.toLowerCase().includes("manda a foto") ||
-      cleaned.toLowerCase().includes("mande sua foto")
+      lower.includes("fotinho de vocês") ||
+      lower.includes("aguardo da foto") ||
+      lower.includes("manda a foto") ||
+      lower.includes("mande sua foto") ||
+      lower.includes("não chegou nenhuma foto") ||
+      lower.includes("verificação rápida anti-fake") ||
+      lower.includes("plaquinha com a data") ||
+      lower.includes("placa com a data")
     ) {
-      cleaned = "Os links da nossa Portaria de Espera já foram enviados logo acima! 😉 Agora é só aguardar um instante que o Davi e a moderação já colocam vocês manualmente no grupo principal!";
+      cleaned = isAprovado
+        ? "Os links da nossa Portaria de Espera já foram enviados logo acima! 😉 Agora é só aguardar um instante que o Davi e a moderação já liberam vocês manualmente nos grupos temáticos!"
+        : "Já recebemos a verificação de vocês por aqui! 😉 Agora é só aguardar um pouquinho que já damos sequência na liberação.";
     }
   }
 
-  // 5. Se a mensagem diz que vai mandar a ficha mas esqueceu de anexar a ficha:
-  if (
-    cleaned.toLowerCase().includes("vou te mandar a ficha") ||
-    cleaned.toLowerCase().includes("vou mandar a ficha")
-  ) {
-    if (!cleaned.includes("TRIAGEM OFICIAL")) {
-      cleaned += `\n\n${FICHA_TRIAGEM_TEMPLATE}`;
+  // 5. Se a ficha já foi recebida, nunca anexar/pedir a ficha em branco novamente
+  if (!jaMandouFicha) {
+    if (
+      cleaned.toLowerCase().includes("vou te mandar a ficha") ||
+      cleaned.toLowerCase().includes("vou mandar a ficha")
+    ) {
+      if (!cleaned.includes("TRIAGEM OFICIAL")) {
+        cleaned += `\n\n${FICHA_TRIAGEM_TEMPLATE}`;
+      }
     }
+  } else if (cleaned.includes("CLUB CASALZAUM - TRIAGEM OFICIAL")) {
+    cleaned = isAprovado
+      ? "Já recebemos a ficha de vocês por aqui! 😉 Os links da Portaria estão logo acima — agora é só aguardar a aprovação manual da moderação."
+      : "Já recebemos a ficha de vocês por aqui! 😉 Estamos dando sequência na liberação.";
   }
 
   return cleaned;
@@ -287,7 +365,7 @@ async function callGroq(userId, userMessage, knownLead) {
           model,
           messages,
           temperature: 0.65,
-          max_tokens: 450
+          max_tokens: 280
         },
         {
           headers: { Authorization: `Bearer ${apiKey}` },
@@ -328,7 +406,7 @@ async function callOpenRouter(userId, userMessage, knownLead) {
       model: "openrouter/auto",
       messages,
       temperature: 0.7,
-      max_tokens: 450
+      max_tokens: 280
     },
     {
       headers: {
@@ -365,8 +443,12 @@ export async function getAiResponse(userId, userMessage) {
   // Tentativa 1: Groq (Ultra rápido - Qwen 27B)
   try {
     const reply = await callGroq(userId, userMessage, knownLead);
-    recordMessage(userId, "assistant", reply);
-    infoLog("[IA Chatbot] Resposta gerada via Groq (Qwen) ✅");
+    if (reply) {
+      recordMessage(userId, "assistant", reply);
+      infoLog("[IA Chatbot] Resposta gerada via Groq (Qwen) ✅");
+    } else {
+      infoLog("[IA Chatbot] IA optou por encerrar a conversa em silêncio ([ENCERRAR]).");
+    }
     return reply;
   } catch (err) {
     warningLog(`[IA Chatbot] Falha no Groq (${err.message}). Tentando OpenRouter...`);
@@ -375,8 +457,12 @@ export async function getAiResponse(userId, userMessage) {
   // Tentativa 2: OpenRouter
   try {
     const reply = await callOpenRouter(userId, userMessage, knownLead);
-    recordMessage(userId, "assistant", reply);
-    infoLog("[IA Chatbot] Resposta gerada via OpenRouter ✅");
+    if (reply) {
+      recordMessage(userId, "assistant", reply);
+      infoLog("[IA Chatbot] Resposta gerada via OpenRouter ✅");
+    } else {
+      infoLog("[IA Chatbot] IA optou por encerrar a conversa em silêncio ([ENCERRAR]).");
+    }
     return reply;
   } catch (err) {
     errorLog(`[IA Chatbot] Falha no OpenRouter: ${err.message}`);

@@ -8,7 +8,7 @@
  *
  * @author Davi Rian & Dev Gui
  */
-import { DEVELOPER_MODE } from "../config.js";
+import { DEVELOPER_MODE, OWNER_LID } from "../config.js";
 import { getAiResponse, recordMessage } from "../services/aiChatbot.js";
 import {
   registrarMensagemAntiDelete,
@@ -19,7 +19,11 @@ import {
   registrarAtividadeMensagem,
   verificarRegraVisualizacaoUnica,
 } from "../services/groupActivityTracker.js";
-import { capturarLead } from "../services/leadCaptor.js";
+import {
+  capturarLead,
+  marcarVerificacaoRecebida,
+  obterLeadPorTelefone,
+} from "../services/leadCaptor.js";
 import { isSavedContactForMessage } from "../services/savedContacts.js";
 import {
   isMensagemTriagem,
@@ -49,11 +53,95 @@ const botSentMessageIds = new Set();
 
 // Fila de agrupamento (debounce) por usuário para SEMPRE enviar APENAS UMA MENSAGEM
 const userDebounceMap = new Map();
+const PV_DEBOUNCE_MS = 6000;
+
+/**
+ * Desembrulha mensagens efêmeras e de visualização única no PV
+ */
+export function unwrapPrivateMessage(message) {
+  let current = message;
+  for (let i = 0; i < 4 && current; i++) {
+    const next =
+      current.ephemeralMessage?.message ||
+      current.viewOnceMessage?.message ||
+      current.viewOnceMessageV2?.message ||
+      current.viewOnceMessageV2Extension?.message ||
+      current.documentWithCaptionMessage?.message;
+    if (!next) break;
+    current = next;
+  }
+  return current;
+}
+
+/**
+ * Extrai texto da mensagem citada (reply/quote) no WhatsApp para dar contexto à IA
+ */
+export function extractQuotedText(pvMsg) {
+  const quoted = pvMsg?.extendedTextMessage?.contextInfo?.quotedMessage;
+  if (!quoted) return "";
+  const unwrapped = unwrapPrivateMessage(quoted);
+  const text =
+    unwrapped?.conversation ||
+    unwrapped?.extendedTextMessage?.text ||
+    unwrapped?.imageMessage?.caption ||
+    unwrapped?.videoMessage?.caption ||
+    unwrapped?.documentMessage?.caption ||
+    "";
+  return text.trim().slice(0, 220);
+}
+export function isShortConfirmationOnly(text) {
+  if (!text) return false;
+  const cleaned = text.trim().toLowerCase().replace(/[.!?,]+$/g, "").trim();
+  if (!cleaned) return false;
+  if (
+    /^(?:ok+|okay|blz|beleza+|certo|show|combinado|tranquilo|valeu|vlw|obg|obrigad[oa]|tmj|t[aá]\s*bom|tabom|perfeito|bele|fechou|suave|sim|isso)$/.test(
+      cleaned,
+    )
+  ) {
+    return true;
+  }
+  // Apenas emojis comuns de confirmação / reação (sem letras ou números)
+  const withoutEmojiAndSpace = cleaned.replace(
+    /[\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f\s]/gu,
+    "",
+  );
+  return withoutEmojiAndSpace.length === 0 && cleaned.length <= 12;
+}
 
 // Mapa de Atendimento Humano (remoteJid -> timestamp limite de pausa)
-// Quando Davi ou Mari respondem no PV pelo celular, o bot pausa para aquele contato por 5 minutos
+// Quando Davi ou Mari respondem no PV pelo celular, o bot pausa para aquele contato por 20 minutos
 const humanPauseMap = new Map();
-const PAUSE_DURATION_MS = 5 * 60 * 1000;
+const PAUSE_DURATION_MS = 20 * 60 * 1000;
+
+// Cooldown de alerta para moderação quando chega mídia de verificação anti-fake (evita spam se enviarem várias fotos)
+const verificationAlertMap = new Map();
+const VERIFICATION_ALERT_COOLDOWN_MS = 5 * 60 * 1000;
+
+async function notificarModVerificacao(socket, remoteJid, webMessage) {
+  if (!OWNER_LID || !remoteJid || remoteJid === OWNER_LID) return;
+  const lastAlert = verificationAlertMap.get(remoteJid) || 0;
+  if (Date.now() - lastAlert < VERIFICATION_ALERT_COOLDOWN_MS) return;
+  verificationAlertMap.set(remoteJid, Date.now());
+
+  try {
+    const lead = obterLeadPorTelefone(remoteJid);
+    const nome = lead?.nome || webMessage?.pushName || remoteJid.split("@")[0];
+    const perfil = lead?.perfil || "Em identificação";
+    const fichaStatus = lead?.fichaRecebida ? "Sim ✅" : "Ainda não";
+    const fone = remoteJid.replace(/@.*/, "");
+    const texto =
+      `🔔 *Verificação anti-fake recebida no PV*\n` +
+      `👤 *Nome:* ${nome}\n` +
+      `📱 *Contato:* ${fone}\n` +
+      `🏷️ *Perfil:* ${perfil}\n` +
+      `📋 *Ficha enviada:* ${fichaStatus}`;
+    const sent = await socket.sendMessage(OWNER_LID, { text: texto });
+    if (sent?.key?.id) botSentMessageIds.add(sent.key.id);
+    infoLog(`[Moderação] Alerta de verificação enviado para OWNER_LID (${nome}).`);
+  } catch (err) {
+    errorLog(`[Moderação] Falha ao enviar alerta de verificação: ${err.message}`);
+  }
+}
 
 export function pauseHumanChat(jid, durationMs = 30 * 60 * 1000) {
   if (!jid) return;
@@ -100,15 +188,26 @@ export async function onMessage({ socket, event, startProcess }) {
         return;
       }
 
-      const pvMsg =
-        webMessage?.message?.ephemeralMessage?.message || webMessage?.message;
+      const pvMsg = unwrapPrivateMessage(webMessage?.message);
       const rawText =
         pvMsg?.conversation ||
         pvMsg?.extendedTextMessage?.text ||
         pvMsg?.imageMessage?.caption ||
         pvMsg?.videoMessage?.caption ||
+        pvMsg?.documentMessage?.caption ||
         "";
       const trimmed = rawText.trim();
+      const quotedText = extractQuotedText(pvMsg);
+      const contextualText =
+        trimmed && quotedText
+          ? `[Respondendo à mensagem: "${quotedText}"]\n${trimmed}`
+          : trimmed;
+      const hasVerificationMedia = Boolean(
+        pvMsg?.imageMessage ||
+          pvMsg?.videoMessage ||
+          pvMsg?.audioMessage ||
+          pvMsg?.documentMessage,
+      );
 
       // 1. COMANDOS DO TAKESHI BOT COM PREFIXO (!, /, =)
       if (
@@ -143,10 +242,10 @@ export async function onMessage({ socket, event, startProcess }) {
         ) {
           humanPauseMap.set(remoteJid, Date.now() + PAUSE_DURATION_MS);
           infoLog(
-            `[Atendimento Humano] Chatbot pausado manualmente para ${remoteJid} por 5 minutos.`,
+            `[Atendimento Humano] Chatbot pausado manualmente para ${remoteJid} por 20 minutos.`,
           );
           const sent = await socket.sendMessage(remoteJid, {
-            text: "⏸️ Chatbot pausado por 5 minutos para este contato.",
+            text: "⏸️ Chatbot pausado por 20 minutos para este contato.",
           });
           if (sent?.key?.id) botSentMessageIds.add(sent.key.id);
           return;
@@ -193,7 +292,7 @@ export async function onMessage({ socket, event, startProcess }) {
 
           humanPauseMap.set(remoteJid, Date.now() + PAUSE_DURATION_MS);
           infoLog(
-            `[Atendimento Humano] Você respondeu ${remoteJid} no celular há pouco. Chatbot pausado para este contato por 5 minutos.`,
+            `[Atendimento Humano] Você respondeu ${remoteJid} no celular há pouco. Chatbot pausado para este contato por 20 minutos.`,
           );
         }
         return;
@@ -214,15 +313,14 @@ export async function onMessage({ socket, event, startProcess }) {
           `[WhatsApp PV] Ficha de triagem oficial recebida de ${remoteJid}! Processando imediatamente...`,
         );
         humanPauseMap.delete(remoteJid);
-        try {
-          capturarLead(remoteJid, trimmed);
-        } catch (_) {}
+        recordMessage(remoteJid, "user", trimmed);
         try {
           await socket.sendPresenceUpdate("composing", remoteJid);
         } catch (_) {}
 
         const respostaTriagem = responderTriagemOficial(remoteJid, trimmed);
         if (respostaTriagem && respostaTriagem.trim()) {
+          recordMessage(remoteJid, "assistant", respostaTriagem);
           const sentMsg = await socket.sendMessage(remoteJid, {
             text: respostaTriagem,
           });
@@ -243,6 +341,20 @@ export async function onMessage({ socket, event, startProcess }) {
       const pauseUntil = humanPauseMap.get(remoteJid);
       if (pauseUntil) {
         if (Date.now() < pauseUntil) {
+          if (hasVerificationMedia) {
+            try {
+              marcarVerificacaoRecebida(remoteJid);
+            } catch (_) {}
+            recordMessage(
+              remoteJid,
+              "user",
+              "[Cliente enviou foto/vídeo/áudio de confirmação anti-fake]",
+            );
+            notificarModVerificacao(socket, remoteJid, webMessage);
+          }
+          if (trimmed) {
+            recordMessage(remoteJid, "user", contextualText);
+          }
           const minutosRestantes = Math.ceil(
             (pauseUntil - Date.now()) / (60 * 1000),
           );
@@ -253,7 +365,7 @@ export async function onMessage({ socket, event, startProcess }) {
         } else {
           humanPauseMap.delete(remoteJid);
           infoLog(
-            `[Atendimento Humano] Período de 5 minutos encerrado para ${remoteJid}. Chatbot reativado.`,
+            `[Atendimento Humano] Período de 20 minutos encerrado para ${remoteJid}. Chatbot reativado.`,
           );
         }
       }
@@ -276,29 +388,52 @@ export async function onMessage({ socket, event, startProcess }) {
         return;
       }
 
-      // 5. SE A PESSOA MANDOU FOTO, ÁUDIO, COMPROVANTE OU PDF:
+      // 5. SE A PESSOA MANDOU FOTO, VÍDEO, ÁUDIO, COMPROVANTE OU PDF (inclusive 1x):
       const msgContent = pvMsg;
       const isMediaOnly = Boolean(
         (msgContent?.imageMessage && !msgContent?.imageMessage?.caption) ||
+          (msgContent?.videoMessage && !msgContent?.videoMessage?.caption) ||
           msgContent?.audioMessage ||
-          msgContent?.documentMessage ||
-          msgContent?.documentWithCaptionMessage ||
+          (msgContent?.documentMessage && !msgContent?.documentMessage?.caption) ||
           msgContent?.stickerMessage,
       );
 
-      if (isMediaOnly) {
-        infoLog(
-          `[Atendimento Humano] Mídia detectada (foto/áudio/PDF/comprovante) de ${remoteJid}. IA em silêncio para Davi & Mari atenderem.`,
-        );
+      if (hasVerificationMedia) {
+        try {
+          marcarVerificacaoRecebida(remoteJid);
+        } catch (_) {}
         recordMessage(
           remoteJid,
           "user",
-          "[Cliente enviou foto/áudio de confirmação anti-fake]",
+          "[Cliente enviou foto/vídeo/áudio de confirmação anti-fake]",
+        );
+        notificarModVerificacao(socket, remoteJid, webMessage);
+      }
+
+      if (isMediaOnly) {
+        infoLog(
+          `[Atendimento Humano] Mídia detectada (foto/vídeo/áudio/PDF/comprovante) de ${remoteJid}. IA em silêncio para Davi & Mari atenderem.`,
         );
         return;
       }
 
       if (trimmed) {
+        // Evita loop robótico em confirmações curtas ("ok", "👍", "blz") após entrega dos links da Portaria
+        const knownLead = obterLeadPorTelefone(remoteJid);
+        const jaRecebeuPortaria = Boolean(
+          knownLead?.linkEnviado ||
+            knownLead?.status?.toLowerCase().includes("liberado") ||
+            knownLead?.status?.toLowerCase().includes("aprovad") ||
+            knownLead?.status?.toLowerCase().includes("portaria"),
+        );
+        if (jaRecebeuPortaria && isShortConfirmationOnly(trimmed)) {
+          recordMessage(remoteJid, "user", trimmed);
+          infoLog(
+            `[Chatbot IA PV] Confirmação curta ("${trimmed}") de ${remoteJid} pós-portaria ignorada para evitar loop robótico.`,
+          );
+          return;
+        }
+
         infoLog(
           `[Chatbot IA PV] Mensagem recebida de ${remoteJid}: "${trimmed}"`,
         );
@@ -322,7 +457,7 @@ export async function onMessage({ socket, event, startProcess }) {
           });
         }
         const userState = userDebounceMap.get(remoteJid);
-        userState.messages.push(trimmed);
+        userState.messages.push(contextualText);
 
         const scheduleDebounce = () => {
           if (userState.timer) {
@@ -348,10 +483,14 @@ export async function onMessage({ socket, event, startProcess }) {
                 infoLog(
                   `[WhatsApp PV] Triagem oficial detectada de ${remoteJid}. Respondendo com Handler Especializado...`,
                 );
+                recordMessage(remoteJid, "user", combinedText);
                 respostaFinal = responderTriagemOficial(
                   remoteJid,
                   combinedText,
                 );
+                if (respostaFinal && respostaFinal.trim()) {
+                  recordMessage(remoteJid, "assistant", respostaFinal);
+                }
               } else {
                 infoLog(
                   `[WhatsApp PV] Processando resposta inteligente com IA para ${remoteJid}...`,
@@ -386,10 +525,10 @@ export async function onMessage({ socket, event, startProcess }) {
             } finally {
               userState.inFlight = false;
               if (userState.messages.length > 0) {
-                userState.timer = setTimeout(scheduleDebounce, 3000);
+                userState.timer = setTimeout(scheduleDebounce, 4000);
               }
             }
-          }, 2500);
+          }, PV_DEBOUNCE_MS);
         };
 
         scheduleDebounce();

@@ -11,7 +11,7 @@ export default {
   handle: async ({ sendReply, sendReact }) => {
     await sendReact("💎");
 
-    const chavePix = "71936181632"; // Chave PIX oficial
+    const chavePix = "munizmarina149@gmail.com"; // Chave PIX oficial Casalzaum
 
     const mensagem = 
 `👑 *CLUB CASALZAUM - TAXA DE ENTRADA SOLTEIRO* 🔞
@@ -29,7 +29,7 @@ Para mantermos o equilíbrio de gênero, segurança e um ambiente com casais e m
 
 ---
 🔒 *DADOS PARA PAGAMENTO DIRETO VIA PIX:*
-• *Tipo de Chave:* Telefone
+• *Tipo de Chave:* E-mail
 • *Chave PIX:* \`${chavePix}\`
 • *Identificação na Fatura:* 100% Discreta (Sem menção a clube ou conteúdo adulto)
 

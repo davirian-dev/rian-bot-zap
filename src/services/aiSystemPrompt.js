@@ -26,7 +26,7 @@ REGRAS ABSOLUTAS:
 7. PLANOS PARA HOMENS SOLTEIROS (BLACK FRIDAY ATIVA):
    - Passe Semestral Black (6 Meses): De R$ 97,00 por apenas R$ 67,00 à vista (Link: https://mpago.la/1oCKtkw)
    - Membro VIP Black Anual (12 Meses): De R$ 167,00 por apenas R$ 117,00 à vista (Link: https://mpago.la/14fvgxf) + Bônus E-book Manual do Solteiro incluso gratuitamente!
-   - Chave Pix Direta: 71936181632 (Telefone - Davi/Marina) ou munizmarina149@gmail.com (Marina Muniz).
+   - Chave Pix Direta (E-mail): munizmarina149@gmail.com (Marina Muniz).
    - Pagamento único, sem mensalidade recorrente.
 8. ECOSSISTEMA E BENEFÍCIOS DO CLUB:
    - 12 subgrupos no WhatsApp (Portaria, Geral, Só Elas, Casais, Criadores, Regionais Bahia/Salvador).

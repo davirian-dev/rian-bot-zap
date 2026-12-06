@@ -11,7 +11,7 @@ export default {
   handle: async ({ sendReply, sendReact }) => {
     await sendReact("📚");
 
-    const chavePix = "71936181632";
+    const chavePix = "munizmarina149@gmail.com";
 
     const mensagem = 
 `📚 *BIBLIOTECA OFICIAL • CLUB CASALZAUM* 🔞
@@ -42,7 +42,7 @@ Conteúdos práticos, didáticos e desenvolvidos para transformar sua experiênc
 👑 *COMBO COMPLETO (4 E-BOOKS):* De ~R$ 158~ por apenas *R$ 77,00*!
 
 🔒 *COMO ADQUIRIR VIA PIX:*
-• Chave PIX (Telefone): \`${chavePix}\`
+• Chave PIX (E-mail): \`${chavePix}\`
 • Envie o comprovante aqui no chat com o nome do e-book escolhido para receber o link de download em PDF imediatamente!`;
 
     await sendReply(mensagem);

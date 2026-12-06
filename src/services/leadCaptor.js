@@ -72,14 +72,18 @@ export function atualizarStatusLead(remoteJid, novoStatus, dadosExtras = {}) {
   );
 
   if (index !== -1) {
-    triagens[index].status = novoStatus;
+    if (novoStatus) triagens[index].status = novoStatus;
     triagens[index].jid = remoteJid;
     if (dadosExtras.nome) triagens[index].nome = dadosExtras.nome;
     if (dadosExtras.perfil) triagens[index].perfil = dadosExtras.perfil;
     if (dadosExtras.valor) triagens[index].valor = dadosExtras.valor;
+    if (typeof dadosExtras.fichaRecebida === "boolean") triagens[index].fichaRecebida = dadosExtras.fichaRecebida;
+    if (typeof dadosExtras.linkEnviado === "boolean") triagens[index].linkEnviado = dadosExtras.linkEnviado;
+    if (typeof dadosExtras.verificacaoRecebida === "boolean") triagens[index].verificacaoRecebida = dadosExtras.verificacaoRecebida;
+    if (dadosExtras.ultimaTriagemEm) triagens[index].ultimaTriagemEm = dadosExtras.ultimaTriagemEm;
     triagens[index].ultimaAtualizacao = new Date().toISOString();
     salvarTriagens(triagens);
-    infoLog(`[LeadCaptor] Status do lead ${triagens[index].nome} atualizado para: ${novoStatus}`);
+    infoLog(`[LeadCaptor] Status do lead ${triagens[index].nome} atualizado para: ${triagens[index].status}`);
     return triagens[index];
   } else {
     const agora = new Date();
@@ -96,7 +100,10 @@ export function atualizarStatusLead(remoteJid, novoStatus, dadosExtras = {}) {
       experiencia: "Verificado pela Moderação",
       referencia: "WhatsApp PV",
       valor: dadosExtras.valor || "Isento (Grátis)",
-      status: novoStatus,
+      status: novoStatus || "Em Atendimento",
+      fichaRecebida: Boolean(dadosExtras.fichaRecebida),
+      linkEnviado: Boolean(dadosExtras.linkEnviado),
+      verificacaoRecebida: Boolean(dadosExtras.verificacaoRecebida),
       origem: "Aprovação Manual"
     };
     triagens.unshift(novoLead);
@@ -104,6 +111,42 @@ export function atualizarStatusLead(remoteJid, novoStatus, dadosExtras = {}) {
     infoLog(`[LeadCaptor] Novo lead aprovado manualmente salvo: ${novoLead.nome} (${novoStatus})`);
     return novoLead;
   }
+}
+
+/**
+ * Marca que o lead enviou mídia de verificação anti-fake (foto/vídeo/áudio)
+ */
+export function marcarVerificacaoRecebida(remoteJid) {
+  if (!remoteJid) return null;
+  const existente = obterLeadPorTelefone(remoteJid);
+  if (existente) {
+    return atualizarStatusLead(remoteJid, existente.status, {
+      verificacaoRecebida: true,
+    });
+  }
+  return atualizarStatusLead(remoteJid, "Em Atendimento", {
+    verificacaoRecebida: true,
+  });
+}
+
+/**
+ * Higieniza o campo Cidade/Estado removendo estado civil ou ruídos comuns
+ */
+export function limparCidade(rawCidade) {
+  if (!rawCidade) return "";
+  let cleaned = String(rawCidade)
+    .replace(/^[*_~`:\s]+|[*_~`:\s]+$/g, "")
+    .replace(/(?:[.,;\-/|]|\s)+\b(?:casados?|solteiros?|solteiras?|namorando|noivos?|uni[aã]o\s+est[aá]vel)\b\.?$/i, "")
+    .trim();
+
+  if (
+    !cleaned ||
+    cleaned.toLowerCase() === "identificando..." ||
+    /^(?:casados?|solteiros?|solteiras?|namorando|noivos?|uni[aã]o\s+est[aá]vel|não\s+informad[ao])$/i.test(cleaned)
+  ) {
+    return "";
+  }
+  return cleaned;
 }
 
 /**
@@ -126,8 +169,9 @@ function parseTriagemMessage(text) {
   let perfil = getField(/Perfil:\*?\s*([^\n\r*]+)/i) || "Casal Liberal";
   const quemEntra = getField(/(?:Quem vai entrar nos grupos|Participação nos grupos):?\*?\s*([^\n\r*]+)/i) || "📱 Ambos no mesmo número de WhatsApp";
   const idade = getField(/Idade\(?s?\)?:\*?\s*([^\n\r*]+)/i) || "Não informada";
-  const cidade = getField(/Cidade\/Estado:\*?\s*([^\n\r*]+)/i) || "Salvador";
-  const experiencia = getField(/Experiência:\*?\s*([^\n\r*]+)/i) || "Iniciante";
+  const rawCidade = getField(/Cidade\/Estado:?\*?\s*([^\n\r]+)/i);
+  const cidade = limparCidade(rawCidade);
+  const experiencia = getField(/Experiência[^:]*:\*?\s*([^\n\r*]+)/i) || "Iniciante";
   const referencia = getField(/(?:Perfil de Referência|Link do Perfil de Criador|Link Criador)[^:]*:\*?\s*([^\n\r*]+)/i) || "Não informado";
   const objetivo = getField(/(?:Objetivo Principal|Objetivo):?\*?\s*([^\n\r*]+)/i) || "Encontros e conexões liberais";
   const vendeConteudo = getField(/Produz\/Vende Conteúdo:\*?\s*([^\n\r*]+)/i) || "Não";
@@ -180,7 +224,8 @@ export function capturarLead(remoteJid, text) {
     const dataFormatada = `${agora.toLocaleDateString("pt-BR")} ${agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
 
     const isCriador = parsed.perfil.includes("Criador");
-    const isSolteiroComum = (parsed.perfil.includes("Homem") || parsed.perfil.includes("Solteiro")) && !isCriador;
+    const isCasal = parsed.perfil.includes("Casal");
+    const isSolteiroComum = !isCasal && (parsed.perfil.includes("Homem") || parsed.perfil.includes("Solteiro")) && !isCriador;
 
     let valorLead = "Isento (Grátis)";
     let statusLead = "Aguardando Foto 👍 ou Áudio";
@@ -193,15 +238,21 @@ export function capturarLead(remoteJid, text) {
       statusLead = "Aguardando Pagamento";
     }
 
+    const anterior = triagens.find(t =>
+      t.jid === remoteJid ||
+      t.fone === phoneOnly ||
+      (phoneOnly.length >= 8 && t.fone && t.fone.endsWith(phoneOnly.slice(-8)))
+    );
+
     const novoRegistro = {
-      id: "t-" + Date.now(),
+      id: anterior?.id || ("t-" + Date.now()),
       data: dataFormatada,
       nome: parsed.nome,
       fone: phoneOnly,
       jid: remoteJid,
       perfil: parsed.perfil,
       quemEntra: parsed.quemEntra,
-      cidade: parsed.cidade,
+      cidade: parsed.cidade || anterior?.cidade || "",
       idade: parsed.idade,
       experiencia: parsed.experiencia,
       referencia: parsed.referencia,
@@ -214,11 +265,15 @@ export function capturarLead(remoteJid, text) {
       regraPv: parsed.regraPv,
       valor: valorLead,
       status: statusLead,
+      fichaRecebida: true,
+      linkEnviado: Boolean(anterior?.linkEnviado),
+      verificacaoRecebida: Boolean(anterior?.verificacaoRecebida),
+      ultimaTriagemEm: anterior?.ultimaTriagemEm || null,
       origem: isCriador ? "Site / Solicitação Criador" : "Site / Triagem Oficial"
     };
 
     // Remove registro anterior com mesmo telefone se houver, para manter atualizado
-    const filtered = triagens.filter(t => t.fone !== phoneOnly);
+    const filtered = triagens.filter(t => t.fone !== phoneOnly && t.jid !== remoteJid);
     filtered.unshift(novoRegistro);
     salvarTriagens(filtered);
 
