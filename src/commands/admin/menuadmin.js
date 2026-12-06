@@ -16,7 +16,7 @@ export function menuAdminMessage(groupJid) {
 
 ╭━━⪩ 🚪 GESTÃO & APROVAÇÃO ⪨━━
 ▢
-▢ • ${p}revelar ➔ Revela fotos e vídeos de visualização única (1x)
+▢ • ${p}revelar ➔ Revela texto, foto, vídeo ou áudio de visualização única (1x)
 ▢ • ${p}configs ➔ Painel visual com status de todas as travas do grupo
 ▢ • ${p}aprovar ➔ Aprova e dá boas-vindas oficiais ao membro triado
 ▢ • ${p}portaria ➔ Envia o link da Portaria Oficial (Grupo de Espera) anti-fake
@@ -38,6 +38,9 @@ export function menuAdminMessage(groupJid) {
 ▢ • ${p}anti-video (1/0) ➔ Bloqueia vídeos pesados
 ▢ • ${p}anti-audio (1/0) ➔ Bloqueia áudios
 ▢ • ${p}anti-sticker (1/0) ➔ Bloqueia figurinhas flood
+▢ • ${p}anti-sticker-audio (1/0) ➔ Bloqueia figurinhas com áudio
+▢ • ${p}anti-gemidao (1/0) ➔ Bloqueia áudios de gemidão
+▢ • ${p}anti-stealth (1/0) ➔ Protege contra mensagens ocultas/stealth
 ▢ • ${p}anti-document (1/0) ➔ Bloqueia arquivos e documentos
 ▢ • ${p}anti-payment (1/0) ➔ Bloqueia pedidos de Pix e golpes
 ▢ • ${p}anti-status-grupo (1/0) ➔ Bloqueia avisos de status
@@ -60,8 +63,10 @@ export function menuAdminMessage(groupJid) {
 ▢ • ${p}limpar-chat ➔ Limpa mensagens recentes do chat
 ▢ • ${p}hide-tag [texto] ➔ Marca todos os membros do grupo de forma limpa
 ▢ • ${p}set-name [nome] / ${p}set-desc [bio] ➔ Altera nome ou descrição do grupo
+▢ • ${p}tema [cor/fundo] ➔ Muda a cor ou imagem de fundo do chat do grupo
 ▢ • ${p}aplicar-tema [tema] ➔ Aplica nome, bio e regras prontas no grupo
 ▢ • ${p}welcome (1/0) / ${p}exit (1/0) ➔ Liga/Desliga boas-vindas e despedida
+▢ • ${p}legendabv / ${p}legendasaiu ➔ Personaliza textos de boas-vindas e saída
 ▢ • ${p}auto-sticker (1/0) ➔ Converte fotos/vídeos do grupo em figurinha
 ▢ • ${p}afk [motivo] ➔ Ativa aviso automático de ausência do admin
 ▢ • ${p}saldo ➔ Consulta saldo/créditos da API do bot

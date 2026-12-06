@@ -41,6 +41,7 @@ export function menuJogosMessage(groupJid) {
 ╭━━⪩ 🕹️ JOGOS EM GRUPO ⪨━━
 ▢
 ▢ • ${p}forca [letra/palavra] ➔ Jogo da Forca com boneco ASCII em tempo real!
+▢ • ${p}tubes ➔ Quebra-cabeça de organizar cores nos tubos!
 ▢ • ${p}termo [palavra | hot] ➔ Termo nativo de 5 letras com quadradinhos 🟩🟨⬛!
 ▢ • ${p}stop [hot] ➔ Stop / Adedonha no chat (modo clássico ou +18)
 ▢ • ${p}salas [gartic/stopots] ➔ Jogos por link no navegador (Gartic Phone, StopotS e Termo)
