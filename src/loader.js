@@ -2,23 +2,56 @@
  * Este script é responsável
  * por carregar os eventos
  * que serão escutados pelo
- * socket do WhatsApp.
+ * socket da Baileys.
  *
  * @author Dev Gui
  */
+import { customMiddleware } from "./middlewares/customMiddleware.js";
 import { onCall } from "./middlewares/onCall.js";
-import { onMessagesUpsert } from "./middlewares/onMesssagesUpsert.js";
+import { onGroupParticipantsUpdate } from "./middlewares/onGroupParticipantsUpdate.js";
+import { onMessage } from "./middlewares/onMessage.js";
 import { badMacHandler } from "./utils/badMacHandler.js";
 import { errorLog, infoLog } from "./utils/logger.js";
-import { processPendingConversations } from "./services/pendingResponder.js";
 import { registrarEventoParticipante, iniciarRastreamentoGrupos } from "./services/groupMembersSaver.js";
-import { onGroupParticipantsUpdate } from "./middlewares/onGroupParticipantsUpdate.js";
 import { upsertSavedContacts, getSavedContactsCount } from "./services/savedContacts.js";
+import { rememberAudioSticker } from "./utils/audioSticker.js";
+import { resolveStealthRetry } from "./utils/stealthRetry.js";
+import { rememberViewOnceMessage } from "./utils/viewOnceCache.js";
+
+function logViewOnceProbe(event) {
+  const message = event.message;
+  const wrapped =
+    message?.viewOnceMessage?.message ||
+    message?.viewOnceMessageV2?.message ||
+    message?.viewOnceMessageV2Extension?.message;
+  const content = wrapped ?? message;
+  const type = [
+    "imageMessage",
+    "videoMessage",
+    "audioMessage",
+    "extendedTextMessage",
+  ].find((key) => content?.[key]);
+
+  if (!type || !(wrapped || content[type].viewOnce)) {
+    return;
+  }
+
+  const originalContent = content[type];
+  rememberViewOnceMessage({
+    chatJid: event.key?.remoteJid,
+    id: event.key?.id,
+    type,
+    content: originalContent,
+  });
+  infoLog(
+    `[VISU-UNICA] recebida tipo=${type} mediaKey=${originalContent.mediaKey ? "sim" : "nao"} directPath=${originalContent.directPath ? "sim" : "nao"} chat=${event.key?.remoteJid}`,
+  );
+}
 
 export function load(socket) {
-  const safeEventHandler = async (callback, data, eventName) => {
+  const safeEventHandler = async (callback, eventName) => {
     try {
-      await callback(data);
+      await callback();
     } catch (error) {
       if (badMacHandler.handleError(error, eventName)) {
         return;
@@ -33,31 +66,6 @@ export function load(socket) {
   // Inicia rastreamento contínuo e mapeamento de todos os membros nos grupos
   iniciarRastreamentoGrupos(socket);
 
-  // Escuta entrada e saída de membros em grupos em tempo real
-  socket.ev.on("group-participants.update", async (data) => {
-    safeEventHandler(
-      async () => {
-        // 1. Salva contato e triagem
-        await registrarEventoParticipante(socket, data);
-
-        // 2. Dispara mensagem de boas-vindas / saída
-        const { id: remoteJid, participants, action } = data;
-        if (remoteJid && participants && participants.length) {
-          for (const p of participants) {
-            await onGroupParticipantsUpdate({
-              data: p,
-              remoteJid,
-              socket,
-              action,
-            });
-          }
-        }
-      },
-      data,
-      "group-participants.update"
-    );
-  });
-
   // Histórico inicial sincronizado (HistorySync): atualiza contatos salvos e apenas loga, NUNCA dispara mensagens automáticas
   socket.ev.on("messaging-history.set", async (data) => {
     if (Array.isArray(data?.contacts) && data.contacts.length > 0) {
@@ -68,19 +76,11 @@ export function load(socket) {
 
   // Mantém o índice de contatos salvos na agenda sincronizado em tempo real
   socket.ev.on("contacts.upsert", (contacts) => {
-    safeEventHandler(
-      () => upsertSavedContacts(contacts),
-      contacts,
-      "contacts.upsert",
-    );
+    safeEventHandler(() => upsertSavedContacts(contacts), "contacts.upsert");
   });
 
   socket.ev.on("contacts.update", (contacts) => {
-    safeEventHandler(
-      () => upsertSavedContacts(contacts),
-      contacts,
-      "contacts.update",
-    );
+    safeEventHandler(() => upsertSavedContacts(contacts), "contacts.update");
   });
 
   // Se o índice de contatos salvos ainda estiver vazio, força ressincronização da agenda ao conectar
@@ -102,27 +102,68 @@ export function load(socket) {
     }
   });
 
-  socket.ev.on("messages.upsert", async (data) => {
-    const startProcess = Date.now();
-    safeEventHandler(
-      () =>
-        onMessagesUpsert({
-          socket,
-          messages: data.messages,
-          startProcess,
-        }),
-      data,
-      "messages.upsert",
-    );
-  });
+  socket.ev.on("messages.upsert", ({ messages }) => {
+    for (const event of messages || []) {
+      const startProcess = Date.now();
 
-  socket.ev.process((events) => {
-    if (events?.call?.length) {
+      resolveStealthRetry(event);
+      logViewOnceProbe(event);
+      rememberAudioSticker(event.key?.remoteJid, event.key?.id, event.message);
+
       safeEventHandler(
-        () => onCall({ socket, calls: events.call }),
-        events.call,
-        "call",
+        () => onMessage({ socket, event, startProcess }),
+        "message",
       );
     }
+  });
+  socket.ev.on("call", (calls) => {
+    safeEventHandler(() => onCall({ socket, calls }), "call");
+  });
+
+  socket.ev.on("group-participants.update", (event) => {
+    safeEventHandler(
+      () => registrarEventoParticipante(socket, event),
+      "group-participants.registrar",
+    );
+
+    if (event.action !== "add" && event.action !== "remove") {
+      return;
+    }
+
+    for (const participant of event.participants || []) {
+      const jid = participant?.id || participant;
+
+      safeEventHandler(async () => {
+        await customMiddleware({
+          socket,
+          webMessage: null,
+          type: "participant",
+          action: event.action,
+          data: jid,
+          commonFunctions: null,
+        });
+
+        await onGroupParticipantsUpdate({
+          data: jid,
+          remoteJid: event.id,
+          socket,
+          action: event.action,
+        });
+      }, "group");
+    }
+  });
+
+  process.on("uncaughtException", (error) => {
+    if (badMacHandler.handleError(error, "uncaughtException")) {
+      return;
+    }
+    errorLog(`Erro não capturado: ${error.message}`);
+  });
+
+  process.on("unhandledRejection", (reason) => {
+    if (badMacHandler.handleError(reason, "unhandledRejection")) {
+      return;
+    }
+    errorLog(`Promessa rejeitada não tratada: ${reason}`);
   });
 }

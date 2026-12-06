@@ -1,13 +1,13 @@
-import { ASSETS_DIR, PREFIX } from "../../config.js";
+import { PREFIX } from "../../config.js";
 import { InvalidParameterError } from "../../errors/index.js";
-import { getProfileImageData } from "../../services/baileys.js";
+import { getProfileImageData } from "../../services/profile.js";
 import {
   getCreatorProfile,
   searchCreatorProfiles,
 } from "../../services/creatorProfiles.js";
 import { lerAtividadeMembros } from "../../services/groupActivityTracker.js";
 import { isGroup, onlyNumbers } from "../../utils/index.js";
-import { errorLog } from "../../utils/logger.js";
+import { detectImageMimetype } from "../../services/imageOptimizer.js";
 
 function getPatente(totalMensagens) {
   if (totalMensagens >= 1000) return "👑 Lenda do Club";
@@ -87,22 +87,8 @@ export default {
     await sendWaitReply("Carregando perfil...");
 
     try {
-      let profilePicUrl;
       let userRole = "Membro";
-
-      try {
-        const { profileImage } = await getProfileImageData(socket, targetLid);
-        profilePicUrl = profileImage || `${ASSETS_DIR}/images/default-user.png`;
-      } catch (error) {
-        errorLog(
-          `Erro ao tentar pegar dados do usuário ${targetLid}: ${JSON.stringify(
-            error,
-            null,
-            2
-          )}`
-        );
-        profilePicUrl = `${ASSETS_DIR}/images/default-user.png`;
-      }
+      const { buffer: imageBuffer } = await getProfileImageData(socket, targetLid);
 
       const groupMetadata = await socket.groupMetadata(remoteJid);
       const participant = groupMetadata.participants.find(
@@ -148,8 +134,11 @@ ${blocoFicha}
 
       await sendSuccessReact();
 
+      const mimetype = await detectImageMimetype(imageBuffer, "image/jpeg");
+
       await socket.sendMessage(remoteJid, {
-        image: { url: profilePicUrl },
+        image: imageBuffer,
+        mimetype,
         caption: mensagem,
         mentions: [targetLid],
       });

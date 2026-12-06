@@ -8,6 +8,8 @@ import { exitMessage, welcomeMessage } from "../messages.js";
 import { obterMensagemBoasVindasGrupo } from "../services/groupWelcomeSelector.js";
 import { obterMensagemSaidaGrupo } from "../services/groupExitSelector.js";
 import {
+  getExitMessage,
+  getWelcomeMessage,
   isActiveExitGroup,
   isActiveGroup,
   isActiveWelcomeGroup,
@@ -51,6 +53,22 @@ function extractParticipantDedupIds(data) {
     if (num) ids.add(num);
   }
   return [...ids];
+}
+
+function applyMemberPlaceholder(template, userLid) {
+  const hasMemberMention = template.includes("@member");
+  const mentions = [];
+  let text = template;
+
+  if (hasMemberMention) {
+    const userNumber = onlyNumbers(userLid);
+    if (userNumber) {
+      text = template.replaceAll("@member", `@${userNumber}`);
+      mentions.push(userLid);
+    }
+  }
+
+  return { text, mentions };
 }
 
 export async function onGroupParticipantsUpdate({
@@ -105,22 +123,13 @@ export async function onGroupParticipantsUpdate({
       } catch (_) {}
 
       // Seleciona a mensagem especializada para o grupo específico (Portaria, Geral, Casais, etc.)
-      const templateWelcome = grupoNome ? obterMensagemBoasVindasGrupo(grupoNome) : welcomeMessage;
-      const hasMemberMention = templateWelcome.includes("@member");
-
-      const mentions = [];
-      let finalWelcomeMessage = templateWelcome;
-
-      if (hasMemberMention && userNumber) {
-        finalWelcomeMessage = templateWelcome.replace(
-          /@member/g,
-          `@${userNumber}`,
-        );
-        mentions.push(userLid);
-      }
+      const templateWelcome = grupoNome
+        ? obterMensagemBoasVindasGrupo(grupoNome)
+        : welcomeMessage || getWelcomeMessage();
+      const { text, mentions } = applyMemberPlaceholder(templateWelcome, userLid);
 
       await socket.sendMessage(remoteJid, {
-        text: finalWelcomeMessage,
+        text,
         mentions,
       });
 
@@ -135,19 +144,13 @@ export async function onGroupParticipantsUpdate({
       } catch (_) {}
 
       // Seleciona a mensagem especializada de saída para o grupo específico (Portaria, Geral, etc.)
-      const templateExit = grupoNome ? obterMensagemSaidaGrupo(grupoNome) : exitMessage;
-      const hasMemberMention = templateExit.includes("@member");
-
-      const mentions = [];
-      let finalExitMessage = templateExit;
-
-      if (hasMemberMention && userNumber) {
-        finalExitMessage = templateExit.replace(/@member/g, `@${userNumber}`);
-        mentions.push(userLid);
-      }
+      const templateExit = grupoNome
+        ? obterMensagemSaidaGrupo(grupoNome)
+        : exitMessage || getExitMessage();
+      const { text, mentions } = applyMemberPlaceholder(templateExit, userLid);
 
       await socket.sendMessage(remoteJid, {
-        text: finalExitMessage,
+        text,
         mentions,
       });
     }

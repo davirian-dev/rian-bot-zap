@@ -160,9 +160,11 @@ export function menuMessage(groupJid) {
 
 ╭━━⪩ 🤖 INTELIGÊNCIA ARTIFICIAL ⪨━━
 ▢
+▢ • ${prefix}claude (Claude Haiku 5.5 — texto + imagem)
 ▢ • ${prefix}deepseek (Conversa profunda com DeepSeek V4)
 ▢ • ${prefix}deepseek41 (DeepSeek V4.1 Flash — texto + imagem)
 ▢ • ${prefix}glm (GLM 5.3 Flash — texto + imagem)
+▢ • ${prefix}gpt56luna (GPT-5.6 Luna — texto + imagem)
 ▢ • ${prefix}gpt6 (GPT-6 Luna — texto + imagem)
 ▢ • ${prefix}qwen (Qwen3.8 Flash — texto + imagem)
 ▢ • ${prefix}qwen37 (Qwen3.7 Flash — texto + imagem)
@@ -180,7 +182,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}vozlula (Áudio com voz de IA do Lula)
 ▢ • ${prefix}vozbolsonaro (Áudio com voz de IA do Bolsonaro)
 ▢ • ${prefix}vozneymar (Áudio com voz de IA do Neymar)
-▢ • ${prefix}voznascimento (Áudio com voz de IA do Capitão Nascimento)
+▢ • ${prefix}voznascimento / ${prefix}vozcapitao (Voz de IA do Capitão Nascimento)
 ▢ • ${prefix}vozgoku (Áudio com voz de IA do Goku)
 ▢ • ${prefix}vozisabela (Áudio com voz de IA da Isabela)
 ▢ • ${prefix}vozes (Lista de vozes de famosos disponíveis)
@@ -204,11 +206,11 @@ export function menuMessage(groupJid) {
 
 ╭━━⪩ 🛠️ FERRAMENTAS & UTILITÁRIOS ⪨━━
 ▢
-▢ • ${prefix}revelar (Revela foto/vídeo de visualização única 1x)
+▢ • ${prefix}revelar (Revela texto/foto/vídeo/áudio de visualização única 1x)
 ▢ • ${prefix}gerar-link (Gera link direto para arquivos/fotos)
 ▢ • ${prefix}yt-search [busca] (Pesquisa vídeos no YouTube)
 ▢ • ${prefix}fake-chat (Simula print falso de conversa WhatsApp)
-▢ • ${prefix}rename [nome] (Renomeia pacote de figurinha)
+▢ • ${prefix}rename [nome] (Renomeia pacote de figurinha preservando áudio)
 ▢ • ${prefix}meu-lid (Descobre seu LID interno do WhatsApp)
 ▢ • ${prefix}clima [cidade] (Previsão do tempo e temperatura)
 ▢ • ${prefix}horoscopo [signo] (Horóscopo diário com imagem)
@@ -234,6 +236,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}encontro [texto] (Card de apresentação para casais e solteiras)
 ▢ • ${prefix}contoerotico [texto/anonimo] (Publica ou sorteia contos eróticos +18)
 ▢ • ${prefix}rankativos (Top 10 membros mais ativos da semana)
+▢ • ${prefix}tubes (Jogo de quebra-cabeça de tubos)
 ▢ • ${prefix}info [comando] (Explica uso e detalhes de qualquer comando)
 ▢ • ${prefix}ping (Verifica latência e tempo de resposta)
 ▢
@@ -252,7 +255,10 @@ export function menuMessage(groupJid) {
 
 ╭━━⪩ 🛡️ MODERAÇÃO & ADMIN ⪨━━
 ▢
-▢ • ${prefix}revelar ➔ Revela mídia de visualização única (1x)
+▢ • ${prefix}tema ➔ Muda o tema/cor/fundo do chat do grupo
+▢ • ${prefix}antistickeraudio (1/0) ➔ Bloqueia figurinhas com áudio
+▢ • ${prefix}saldo ➔ Mostra os créditos disponíveis na Spider X API
+▢ • ${prefix}revelar ➔ Revela mídia/texto de visualização única (1x)
 ▢ • ${prefix}portaria ➔ Envia instruções da Portaria Oficial (Grupo de Espera)
 ▢ • ${prefix}aprovar ➔ Aprova membro e envia convite VIP
 ▢ • ${prefix}anuncio-vip ➔ Dispara comunicado oficial do Privacy

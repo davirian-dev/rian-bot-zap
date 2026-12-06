@@ -28,7 +28,6 @@ Sinta-se em casa e boa resenha! 😈🔥`;
 export const exitMessage = 
 `👋 @member acabou de sair do grupo...
 Perdeu os melhores momentos e as novidades exclusivas do Club Casalzaum! Volte quando quiser esquentar o clima. 🔥`;
-
 export function clearChat() {
-  return `🗑️${"\n".repeat(1891)}🗑️`;
+  return `🗑️${"\n".repeat(1000)}🗑️`;
 }

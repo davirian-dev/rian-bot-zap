@@ -1,108 +1,83 @@
 /**
- * Cache em memória de mídias de Visualização Única (View Once) recebidas em tempo real.
+ * Cache em memória do conteúdo de mensagens de visualização única.
  *
- * Motivo: quando alguém responde (cita) uma mídia de visualização única com `!revelar`,
- * o WhatsApp remove `mediaKey` e `directPath` de dentro do `quotedMessage`.
- * Guardando o envelope original no momento em que a mensagem chega (`messages.upsert`),
- * conseguimos recuperar a `mediaKey` original pelo `stanzaId` caso o WhatsApp tenha
- * entregue a chave ao dispositivo conectado.
+ * O WhatsApp remove o texto e mediaKey/directPath quando a mensagem é citada
+ * (contextInfo.quotedMessage só traz `viewOnce: true`). Guardamos o conteúdo
+ * quando a mensagem original chega, por um tempo curto e preso ao chat de
+ * origem, sem salvar o arquivo de mídia.
+ *
+ * Volátil de propósito: se o bot reiniciar ou o prazo vencer, o comando
+ * volta a falhar como antes, nunca revela nada além do que o bot recebeu.
  */
 
-const MAX_CACHE_SIZE = 500;
-const TTL_MS = 6 * 60 * 60 * 1000; // 6 horas
+const VIEW_ONCE_TTL_MS = 30 * 60 * 1000;
+const MAX_ENTRIES = 300;
 
-// messageId -> { mediaType: "image" | "video" | "audio", content, timestamp }
-const viewOnceStore = new Map();
+const cache = new Map();
 
-export function hasValidMediaKey(mediaObj) {
-  if (!mediaObj || typeof mediaObj !== "object") return false;
-  const key = mediaObj.mediaKey;
-  if (!key) return false;
-  if (Buffer.isBuffer(key) || key instanceof Uint8Array) {
-    return key.length > 0;
+function keyOf(chatJid, id) {
+  return `${chatJid}:${id}`;
+}
+
+function prune() {
+  const now = Date.now();
+
+  for (const [key, entry] of cache) {
+    if (now - entry.ts > VIEW_ONCE_TTL_MS) {
+      cache.delete(key);
+    }
   }
-  if (typeof key === "string") {
-    return key.trim().length > 0;
+
+  while (cache.size > MAX_ENTRIES) {
+    cache.delete(cache.keys().next().value);
   }
-  if (typeof key === "object") {
-    return Object.keys(key).length > 0;
-  }
-  return false;
 }
 
 /**
- * Desembrulha camadas de `ephemeralMessage`, `viewOnceMessage*`, etc.
- * Retorna `{ mediaType, content, isViewOnce }` se encontrar imagem, vídeo ou áudio.
+ * @param {{ chatJid?: string, id?: string, type: string, content?: object }} params
+ * type é a chave do proto, ex.: "imageMessage".
  */
-export function extractAnyMediaFromMessageObj(msgObj, inheritedViewOnce = false) {
-  if (!msgObj || typeof msgObj !== "object") return null;
+export function rememberViewOnceMessage({ chatJid, id, type, content }) {
+  const hasContent =
+    type === "extendedTextMessage"
+      ? typeof content?.text === "string" && content.text.length > 0
+      : !!content?.mediaKey;
 
-  const wrappers = [
-    ["viewOnceMessage", true],
-    ["viewOnceMessageV2", true],
-    ["viewOnceMessageV2Extension", true],
-    ["ephemeralMessage", inheritedViewOnce],
-    ["documentWithCaptionMessage", inheritedViewOnce],
-    ["editedMessage", inheritedViewOnce],
-  ];
-
-  for (const [wrapperKey, marksViewOnce] of wrappers) {
-    const inner = msgObj[wrapperKey]?.message;
-    if (inner) {
-      const found = extractAnyMediaFromMessageObj(inner, marksViewOnce);
-      if (found) return found;
-    }
+  if (!chatJid || !id || !hasContent) {
+    return;
   }
 
-  for (const mediaType of ["image", "video", "audio"]) {
-    const content = msgObj[`${mediaType}Message`];
-    if (content && typeof content === "object") {
-      const isViewOnce = Boolean(inheritedViewOnce || content.viewOnce);
-      return { mediaType, content, isViewOnce };
-    }
-  }
-
-  return null;
+  cache.set(keyOf(chatJid, id), { type, content, ts: Date.now() });
+  prune();
 }
 
-export function recordViewOnceMedia(webMessage) {
-  const msgId = webMessage?.key?.id;
-  if (!msgId || !webMessage?.message) return;
-
-  const extracted = extractAnyMediaFromMessageObj(webMessage.message);
-  if (!extracted) return;
-
-  // Cacheia mídias com mediaKey válida (priorizando viewOnce, mas útil também se citada truncada)
-  if (!hasValidMediaKey(extracted.content)) return;
-
-  const now = Date.now();
-  if (!viewOnceStore.has(msgId) && viewOnceStore.size >= MAX_CACHE_SIZE) {
-    for (const [k, v] of viewOnceStore) {
-      if (now - v.timestamp > TTL_MS) {
-        viewOnceStore.delete(k);
-      }
-    }
-    if (viewOnceStore.size >= MAX_CACHE_SIZE) {
-      const oldestKey = viewOnceStore.keys().next().value;
-      viewOnceStore.delete(oldestKey);
-    }
+/**
+ * Só devolve o conteúdo se o id foi visto NESTE chat e é do tipo pedido: o
+ * stanzaId do quote é fornecido pelo cliente e pode apontar para outro grupo.
+ */
+export function getViewOnceMessage({ chatJid, id, type }) {
+  if (!chatJid || !id) {
+    return undefined;
   }
 
-  viewOnceStore.set(msgId, {
-    mediaType: extracted.mediaType,
-    content: extracted.content,
-    isViewOnce: extracted.isViewOnce,
-    timestamp: now,
-  });
+  const key = keyOf(chatJid, id);
+  const entry = cache.get(key);
+
+  if (!entry) {
+    return undefined;
+  }
+
+  if (Date.now() - entry.ts > VIEW_ONCE_TTL_MS) {
+    cache.delete(key);
+    return undefined;
+  }
+
+  return entry.type === type ? entry.content : undefined;
 }
 
-export function getCachedViewOnceMedia(stanzaId) {
-  if (!stanzaId) return null;
-  const entry = viewOnceStore.get(stanzaId);
-  if (!entry) return null;
-  if (Date.now() - entry.timestamp > TTL_MS) {
-    viewOnceStore.delete(stanzaId);
-    return null;
-  }
-  return entry;
+/**
+ * Apenas para testes: limpa o cache.
+ */
+export function __clearViewOnceCache() {
+  cache.clear();
 }

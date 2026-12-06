@@ -210,12 +210,4 @@ describe("BadMacHandler", () => {
     });
   });
 
-  describe("clearProblematicSessionFiles", () => {
-    it("should return false if baileys folder does not exist", () => {
-      const result = handler.clearProblematicSessionFiles(
-        `__non_existent_baileys_test_${Date.now()}__`
-      );
-      assert.strictEqual(result, false);
-    });
-  });
 });

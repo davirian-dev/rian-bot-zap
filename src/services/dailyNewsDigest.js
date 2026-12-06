@@ -2,7 +2,7 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import OpenAI from "openai";
 import { getRawMediaUploadData, uploadWithNodeHttp } from "../../node_modules/baileys/lib/Utils/messages-media.js";
 import { encodeNewsletterMessage, generateMessageIDV2 } from "../../node_modules/baileys/lib/Utils/generics.js";
@@ -36,7 +36,7 @@ function isSupportedImageSource(src) {
 
 function queryNoticiasFromDb(limit = 20, maxAgeDays = 14, { excludeSentIds = [], onlyUnsent = true } = {}) {
   try {
-    const db = new Database(DB_PATH, { readonly: true });
+    const db = new DatabaseSync(DB_PATH, { readOnly: true });
     const sql = onlyUnsent
       ? "SELECT * FROM noticias WHERE status = 'published' AND COALESCE(whatsapp_sent, 0) = 0 ORDER BY id DESC LIMIT ?"
       : "SELECT * FROM noticias WHERE status = 'published' ORDER BY id DESC LIMIT ?";
@@ -76,18 +76,23 @@ function queryNoticiasFromDb(limit = 20, maxAgeDays = 14, { excludeSentIds = [],
 function markNoticiasAsSentInDb(articleIds = []) {
   if (!Array.isArray(articleIds) || articleIds.length === 0) return;
   try {
-    const db = new Database(DB_PATH);
+    const db = new DatabaseSync(DB_PATH);
     const nowStr = new Date().toISOString().replace("T", " ").slice(0, 19);
     const stmt = db.prepare(
       "UPDATE noticias SET whatsapp_sent = 1, whatsapp_sent_at = ? WHERE id = ?",
     );
-    const tx = db.transaction((ids) => {
-      for (const id of ids) {
+    db.exec("BEGIN");
+    try {
+      for (const id of articleIds) {
         stmt.run(nowStr, id);
       }
-    });
-    tx(articleIds);
-    db.close();
+      db.exec("COMMIT");
+    } catch (txErr) {
+      db.exec("ROLLBACK");
+      throw txErr;
+    } finally {
+      db.close();
+    }
     infoLog(`DailyDigest: ${articleIds.length} notícia(s) marcada(s) como enviadas (IDs: ${articleIds.join(", ")})`);
   } catch (err) {
     warningLog(`DailyDigest: não foi possível marcar notícias como enviadas no SQLite: ${err.message}`);

@@ -58,8 +58,10 @@
  * Substitua a imagem "takeshi-bot.png" por outra de sua preferência!
  * Só não esqueça de manter o nome "takeshi-bot.png"
  *
- * Ou se preferir, digite <prefixo>set-menu-image mencionando
- * imagem que deseja definir como foto do menu.
+ * O menu também sorteia um GIF em "assets/videos/takeshi-bot.mp4".
+ * Substitua esse arquivo ou use os comandos:
+ * - <prefixo>set-menu-image (responda a uma imagem)
+ * - <prefixo>set-menu-gif (responda a um GIF ou MP4)
  *
  * ---------------- 🚀 IMPORTANTE 🚀 ----------------
  *
@@ -76,7 +78,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { connect } from "./connection.js";
-import { load } from "./loader.js";
 import { startDailyNewsDigest } from "./services/dailyNewsDigest.js";
 import { iniciarQuebraGeloIaGrupos } from "./services/groupAi.js";
 import { startNightlyNewspaper } from "./services/nightlyNewspaper.js";
@@ -89,6 +90,7 @@ import {
   installConsoleNoiseFilter,
   warningLog,
 } from "./utils/logger.js";
+import { runFirstInstallSetup } from "./utils/setup.js";
 
 installConsoleNoiseFilter();
 
@@ -130,9 +132,9 @@ async function startBot() {
       );
     }
 
-    const socket = await connect();
+    await runFirstInstallSetup();
 
-    load(socket);
+    const socket = await connect();
     startDailyNewsDigest(socket);
     // startNightlyNewspaper(socket); // Desativado a pedido do usuário (jornal do grupo feito manualmente)
     startWeeklyAgenda(socket);
