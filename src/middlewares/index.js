@@ -117,6 +117,18 @@ const OFFICIAL_SAFE_LINK_FRAGMENTS = [
   "clubcasalzaum.vercel.app",
   "casalzaum",
   "davirian.live",
+  "instagram.com",
+  "sexlog.com",
+  "privacy.com.br",
+  "onlyfans.com",
+  "x.com",
+  "twitter.com",
+  "g1.globo.com",
+  "uol.com.br",
+  "cnnbrasil.com.br",
+  "correio24horas.com.br",
+  "bahianoticias.com.br",
+  "atarde.com.br",
 ];
 
 const BLOCKED_INVITE_OR_SPAM_DOMAINS = [
@@ -124,6 +136,7 @@ const BLOCKED_INVITE_OR_SPAM_DOMAINS = [
   "whatsapp.com/channel",
   "wa.me/",
   "api.whatsapp.com",
+  "t.me/+",
   "discord.gg/",
   "discord.com/invite",
   "blaze.com",
@@ -135,6 +148,9 @@ const BLOCKED_INVITE_OR_SPAM_DOMAINS = [
   "estrelabet.com",
   "superbet.com",
   "esportesdasorte.com",
+  "kto.com",
+  "stake.com",
+  "brazino",
 ];
 
 const SPAM_PHRASE_PATTERN =
