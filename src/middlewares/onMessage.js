@@ -8,7 +8,9 @@
  *
  * @author Davi Rian & Dev Gui
  */
-import { DEVELOPER_MODE, OWNER_LID } from "../config.js";
+import fs from "node:fs";
+import path from "node:path";
+import { DATABASE_DIR, DEVELOPER_MODE, OWNER_LID } from "../config.js";
 import { getAiResponse, recordMessage } from "../services/aiChatbot.js";
 import {
   registrarMensagemAntiDelete,
@@ -109,10 +111,62 @@ export function isShortConfirmationOnly(text) {
   return withoutEmojiAndSpace.length === 0 && cleaned.length <= 12;
 }
 
-// Mapa de Atendimento Humano (remoteJid -> timestamp limite de pausa)
+// Mapa de Atendimento Humano (remoteJid -> timestamp limite de pausa), persistido em disco
 // Quando Davi ou Mari respondem no PV pelo celular, o bot pausa para aquele contato por 20 minutos
+const HUMAN_PAUSE_FILE = path.join(DATABASE_DIR, "human-pause.json");
 const humanPauseMap = new Map();
 const PAUSE_DURATION_MS = 20 * 60 * 1000;
+
+function loadHumanPauseFromDisk() {
+  try {
+    if (!fs.existsSync(HUMAN_PAUSE_FILE)) return;
+    const raw = JSON.parse(fs.readFileSync(HUMAN_PAUSE_FILE, "utf8") || "{}");
+    const now = Date.now();
+    for (const [k, v] of Object.entries(raw)) {
+      if (typeof v === "number" && v > now) {
+        humanPauseMap.set(k, v);
+      }
+    }
+  } catch (_) {}
+}
+
+function saveHumanPauseToDisk() {
+  try {
+    const now = Date.now();
+    const obj = {};
+    for (const [k, v] of humanPauseMap.entries()) {
+      if (v > now) obj[k] = v;
+    }
+    fs.writeFileSync(HUMAN_PAUSE_FILE, JSON.stringify(obj, null, 2));
+  } catch (_) {}
+}
+
+function setHumanPause(jids, untilTs) {
+  for (const id of jids) {
+    if (id) humanPauseMap.set(id, untilTs);
+  }
+  saveHumanPauseToDisk();
+}
+
+function getHumanPause(jids) {
+  let maxUntil = 0;
+  for (const id of jids) {
+    if (!id) continue;
+    const v = humanPauseMap.get(id) || 0;
+    if (v > maxUntil) maxUntil = v;
+  }
+  return maxUntil || null;
+}
+
+function clearHumanPause(jids) {
+  let changed = false;
+  for (const id of jids) {
+    if (id && humanPauseMap.delete(id)) changed = true;
+  }
+  if (changed) saveHumanPauseToDisk();
+}
+
+loadHumanPauseFromDisk();
 
 // Cooldown de alerta para moderação quando chega mídia de verificação anti-fake (evita spam se enviarem várias fotos)
 const verificationAlertMap = new Map();
@@ -333,7 +387,10 @@ export async function onMessage({ socket, event, startProcess }) {
             recordMessage(remoteJid, "assistant", trimmed);
           }
 
-          humanPauseMap.set(remoteJid, Date.now() + PAUSE_DURATION_MS);
+          setHumanPause(
+            [remoteJid, webMessage?.key?.remoteJidAlt],
+            Date.now() + PAUSE_DURATION_MS,
+          );
           infoLog(
             `[Atendimento Humano] Você respondeu ${remoteJid} no celular há pouco. Chatbot pausado para este contato por 20 minutos.`,
           );
@@ -386,7 +443,8 @@ export async function onMessage({ socket, event, startProcess }) {
       }
 
       // 3. SE ESTE CONTATO ESPECÍFICO ESTIVER EM ATENDIMENTO HUMANO (PAUSADO):
-      const pauseUntil = humanPauseMap.get(remoteJid);
+      const pauseKeys = [remoteJid, webMessage?.key?.remoteJidAlt].filter(Boolean);
+      const pauseUntil = getHumanPause(pauseKeys);
       if (pauseUntil) {
         if (Date.now() < pauseUntil) {
           if (hasVerificationMedia) {
@@ -419,7 +477,7 @@ export async function onMessage({ socket, event, startProcess }) {
           );
           return;
         } else {
-          humanPauseMap.delete(remoteJid);
+          clearHumanPause(pauseKeys);
           infoLog(
             `[Atendimento Humano] Período de 20 minutos encerrado para ${remoteJid}. Chatbot reativado.`,
           );

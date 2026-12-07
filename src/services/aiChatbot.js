@@ -211,7 +211,9 @@ ${instrucaoAprovado}
    - Regra de Casal: Casal entra JUNTO (esposo e esposa). Não entra apenas o esposo dizendo que é casado — se apenas o homem entrar sozinho sem a parceira, ele entra como Homem Solteiro (e solteiro paga o passe). Se apenas a esposa/mulher entrar sozinha, tudo bem (entrada gratuita).
 
 3. ⏳ PEDIDO PENDENTE / GRUPO DE ESPERA (PORTARIA):
-   - Se o cliente disser que o pedido ficou pendente no grupo ou perguntar cadê o grupo principal:
+   - Se "Foto/Áudio Anti-fake Recebido?" for NÃO e o cliente disser que já enviou o pedido / pediu pra entrar na Portaria:
+     NÃO diga "tá certinho, só aguardar"! Avise com carinho que pra liberar o pedido só falta mandar aqui a verificação anti-fake (foto simples com 👍 ou áudio de 5s — se for casal, foto de ambos juntos ou áudio de ambos).
+   - Se já tiver enviado a verificação e disser que o pedido ficou pendente no grupo ou perguntar cadê o grupo principal:
      Explique que a Portaria de Espera (WhatsApp: ${CLUB_CATALOG.links.portariaWhatsApp} | Telegram: ${CLUB_CATALOG.links.portariaTelegram}) é a recepção e que a aprovação da entrada nos grupos temáticos é feita MANUALMENTE pela moderação e pelo Davi para barrar perfis fake, bastando aguardar um instante.
 
 4. 🙋 HOMENS SOLTEIROS (COMUNS / COM AMIGA / CRIADORES):
@@ -520,7 +522,10 @@ export async function getAiResponse(userId, userMessage) {
 
   // Resposta de Contingência contextual com memória
   const { saudacao } = getPeriodoDoDia();
-  const lowerMsg = userMessage.toLowerCase();
+  const lowerMsg = userMessage.toLowerCase().trim();
+  if (/^(entendi|ok|beleza|blz|certo|show|obrigad[oa]?|obg|valeu|👍|👌|😊|🙏)[.!\s]*$/i.test(lowerMsg)) {
+    return null;
+  }
   let fallbackReply = "";
 
   if (isAprovado) {
