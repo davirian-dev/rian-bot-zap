@@ -15,6 +15,7 @@ import { errorLog, infoLog, warningLog } from "../utils/logger.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.resolve(__dirname, "../../database/daily-digest-state.json");
+const MANUAL_EVENT_FILE = path.resolve(__dirname, "../../database/evento-salvador.json");
 const DB_PATH = "C:\\Projetos\\portal-noticias-liberal\\backend\\data\\noticias.db";
 const LOCAL_FALLBACK_IMAGES = [
   "C:\\Projetos\\club-casalzaum\\assets\\og_brasao_1200x630.jpg",
@@ -281,6 +282,97 @@ async function fetchOgImage(url) {
 const OFF_TOPIC_NEWS_PATTERN =
   /\b(missa|missas|prociss[aã]o|padroeira|igreja|cat[oó]lic|evang[eé]lic|pr[oó]prios para banho|impr[oó]prias para banho|balneabilidade|previs[aã]o do tempo|homic[ií]dio|assassinato|acidente|latroc[ií]nio|tr[aá]fico|novela|avenida brasil|cap[ií]tulo|trama|personagem|folhetim)\b/i;
 
+const PAST_EVENT_PATTERN =
+  /\b(lotou|reuniu|agitou|encerrou|aconteceu|brilhou|arrasou|emocionou|foi sucesso|noite de ontem|deixa saudade|bate recorde de p[uú]blico)\b/i;
+
+const UPCOMING_EVENT_BOOST_PATTERN =
+  /\b(festival|ingressos?|programa[cç][aã]o|fim de semana|arena fonte nova|parque de exposi[cç][oõ]es|concha ac[uú]stica|armaz[eé]m convention|wet|lauro de freitas|praia do forte|confirmad[oa]|anuncia|recebe|abre vendas|agenda|vai acontecer|acontece em)\b/i;
+
+function loadManualSalvadorEvent() {
+  try {
+    if (!fs.existsSync(MANUAL_EVENT_FILE)) return null;
+    const data = JSON.parse(fs.readFileSync(MANUAL_EVENT_FILE, "utf-8"));
+    if (!data?.title) return null;
+    if (data.expiresAt && Date.now() > Date.parse(data.expiresAt)) return null;
+    const extraInfo = [data.date, data.location].filter(Boolean).join(" • ");
+    return {
+      id: `manual-event:${data.title.toLowerCase().slice(0, 40)}`,
+      title: data.title,
+      summary: extraInfo || "Agenda Club Casalzaum",
+      original_url: data.url || "",
+      image_url: data.image_url || null,
+      section: "evento_salvador",
+      topic: "🎉",
+      category: "Evento em Salvador & Região",
+    };
+  } catch (err) {
+    warningLog(`DailyDigest: erro ao ler evento-salvador.json: ${err.message}`);
+    return null;
+  }
+}
+
+export async function fetchUpcomingSalvadorEvent(excludeIds = []) {
+  const manual = loadManualSalvadorEvent();
+  if (manual) return manual;
+
+  const excluded = new Set((excludeIds || []).map(String));
+  const query =
+    '(Salvador OR "Lauro de Freitas" OR "Praia do Forte" OR "Camaçari") Bahia (festival OR "Arena Fonte Nova" OR "Parque de Exposições" OR "Concha Acústica" OR "Armazém Convention" OR "WET" OR show OR festa) (ingressos OR "programação" OR "neste fim de semana" OR "acontece" OR "anuncia" OR "confirmado")';
+
+  const cutoffMs = Date.now() - 7 * 86_400_000;
+  try {
+    const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    const res = await fetch(rssUrl, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+
+    const xml = await res.text();
+    const candidates = [];
+    const itemRegex = /<item>([\s\S]*?)<\/item>/gi;
+    let m;
+    while ((m = itemRegex.exec(xml)) !== null) {
+      const block = m[1];
+      const rawTitle = decodeHtmlEntities((block.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || "");
+      const link = decodeHtmlEntities((block.match(/<link>([\s\S]*?)<\/link>/i) || [])[1] || "");
+      const pubDate = decodeHtmlEntities((block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1] || "");
+      const source = decodeHtmlEntities((block.match(/<source[^>]*>([\s\S]*?)<\/source>/i) || [])[1] || "");
+      const title = source && rawTitle.endsWith(` - ${source}`)
+        ? rawTitle.slice(0, -(source.length + 3)).trim()
+        : rawTitle;
+      const pubTs = Date.parse(pubDate) || Date.now();
+      if (!title || !link || pubTs < cutoffMs) continue;
+      if (OFF_TOPIC_NEWS_PATTERN.test(title) || PAST_EVENT_PATTERN.test(title)) continue;
+      const id = `rss-event:${link}`;
+      if (excluded.has(id) || excluded.has(`rss:${link}`) || excluded.has(link)) continue;
+
+      let score = 0;
+      if (UPCOMING_EVENT_BOOST_PATTERN.test(title)) score += 5;
+      if (/salvador|lauro de freitas|praia do forte|bahia/i.test(title)) score += 3;
+      if (/festival|arena fonte nova|parque de exposi|concha ac[uú]stica|armaz[eé]m|wet/i.test(title)) score += 4;
+      candidates.push({
+        id,
+        title,
+        summary: source ? `Via ${source}` : "",
+        original_url: link,
+        image_url: null,
+        section: "evento_salvador",
+        topic: "🎉",
+        category: "Evento em Salvador & Região",
+        _score: score,
+        _pubTs: pubTs,
+      });
+    }
+
+    candidates.sort((a, b) => b._score - a._score || b._pubTs - a._pubTs);
+    return candidates[0] || null;
+  } catch (err) {
+    warningLog(`DailyDigest Evento Salvador RSS: ${err.message}`);
+    return null;
+  }
+}
+
 function normalizeTopicTokens(title = "") {
   return String(title)
     .normalize("NFD")
@@ -428,10 +520,13 @@ function formatMultiNewsCaptions(items) {
   const formatItem = (item) => {
     const emoji = item.topic || "🔥";
     const sourceTag = item.summary ? ` _(${item.summary})_` : "";
-    return `${emoji} *${item.title}*${sourceTag}\n🔗 ${item.original_url}`;
+    return item.original_url
+      ? `${emoji} *${item.title}*${sourceTag}\n🔗 ${item.original_url}`
+      : `${emoji} *${item.title}*${sourceTag}`;
   };
 
-  const liberalItems = items.filter((i) => i.section !== "salvador");
+  const liberalItems = items.filter((i) => i.section !== "salvador" && i.section !== "evento_salvador");
+  const eventoItems = items.filter((i) => i.section === "evento_salvador");
   const salvadorItems = items.filter((i) => i.section === "salvador");
 
   const bodyBlocks = [];
@@ -439,9 +534,15 @@ function formatMultiNewsCaptions(items) {
     bodyBlocks.push("*🔥 MEIO LIBERAL & CREATORS*");
     bodyBlocks.push(...liberalItems.map(formatItem));
   }
+  if (eventoItems.length > 0) {
+    if (bodyBlocks.length > 0) bodyBlocks.push("");
+    bodyBlocks.push("*🎉 PRÓXIMO EVENTO EM SALVADOR & REGIÃO (BORA SE CONHECER?)*");
+    bodyBlocks.push(...eventoItems.map(formatItem));
+    bodyBlocks.push("🥂 _Quem anima colar e reunir a galera do Club? Bora marcar no grupo Salvador & Região!_");
+  }
   if (salvadorItems.length > 0) {
     if (bodyBlocks.length > 0) bodyBlocks.push("");
-    bodyBlocks.push("*📍 ROLÊS & ENCONTROS EM SALVADOR / RMS*");
+    bodyBlocks.push("*📍 MAIS ROLÊS EM SALVADOR / RMS*");
     bodyBlocks.push(...salvadorItems.map(formatItem));
   }
 
@@ -496,6 +597,30 @@ export async function buildTopicStyleNewsletter(limit = 5, { onlyUnsent = true }
   }
 
   const selectedItems = rows.slice(0, Math.max(1, limit));
+
+  // Garante sempre 1 evento grande que vai acontecer em Salvador e região no giro das 08h
+  if (!selectedItems.some((i) => i.section === "evento_salvador")) {
+    const upcomingEvent = await fetchUpcomingSalvadorEvent(excludeSentIds);
+    if (
+      upcomingEvent &&
+      !isSimilarTitle(
+        upcomingEvent.title,
+        selectedItems.map((i) => i.title),
+      )
+    ) {
+      if (selectedItems.length >= Math.max(1, limit)) {
+        const lastSalvadorIdx = selectedItems.findLastIndex((i) => i.section === "salvador");
+        if (lastSalvadorIdx !== -1) {
+          selectedItems[lastSalvadorIdx] = upcomingEvent;
+        } else {
+          selectedItems[selectedItems.length - 1] = upcomingEvent;
+        }
+      } else {
+        selectedItems.push(upcomingEvent);
+      }
+    }
+  }
+
   const { groupCaption, channelCaption } = formatMultiNewsCaptions(selectedItems);
   const itemWithImage = selectedItems.find((n) => n.image_url && n.image_url.startsWith("http"));
   const finalImage =
