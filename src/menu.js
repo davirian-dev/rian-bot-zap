@@ -86,7 +86,11 @@ export function menuMessage(groupJid) {
 ▢
 ▢ • ${prefix}triagem (Menu de entrada e cadastro)
 ▢ • ${prefix}planos (Valores de adesão e chave PIX)
-▢ • ${prefix}regras (Regra de Ouro do PV e Sigilo)
+▢ • ${prefix}regras (Regulamento Oficial, Regra de Ouro do PV e Sigilo)
+▢ • ${prefix}saude (Guia de cuidado, prevenção de IST, PrEP/PEP e higiene)
+▢ • ${prefix}privacidade (Guia de proteção e 2FA no WhatsApp)
+▢ • ${prefix}guia (Entenda o meio liberal, dicas e glossário)
+▢ • ${prefix}evento (Próximo grande evento em Salvador e região)
 ▢ • ${prefix}site (Links oficiais, site e redes)
 ▢ • ${prefix}ebooks (Biblioteca de e-books e manuais)
 ▢ • ${prefix}acervo (Mega Acervo Digital VIP: +68 categorias por R$ 9,90)
