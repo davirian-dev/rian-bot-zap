@@ -280,7 +280,7 @@ async function fetchOgImage(url) {
 }
 
 const OFF_TOPIC_NEWS_PATTERN =
-  /\b(missa|missas|prociss[aã]o|padroeira|igreja|cat[oó]lic|evang[eé]lic|pr[oó]prios para banho|impr[oó]prias para banho|balneabilidade|previs[aã]o do tempo|homic[ií]dio|assassinato|acidente|latroc[ií]nio|tr[aá]fico|novela|avenida brasil|cap[ií]tulo|trama|personagem|folhetim)\b/i;
+  /\b(missa|missas|prociss[aã]o|padroeira|igreja|cat[oó]lic|evang[eé]lic|pr[oó]prios para banho|impr[oó]prias para banho|balneabilidade|previs[aã]o do tempo|homic[ií]dio|assassinato|acidente|latroc[ií]nio|tr[aá]fico|tiroteio|morto|mortos|morta|mortas|ferido|feridos|baleado|baleados|pol[ií]cia|crime|preso|presa|viol[eê]ncia|assalto|sequestro|chacina|execu[çc][aã]o|novela|avenida brasil|cap[ií]tulo|trama|personagem|folhetim)\b/i;
 
 const PAST_EVENT_PATTERN =
   /\b(lotou|reuniu|agitou|encerrou|aconteceu|brilhou|arrasou|emocionou|foi sucesso|noite de ontem|deixa saudade|bate recorde de p[uú]blico)\b/i;
@@ -413,6 +413,12 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
       query: 'OnlyFans OR Privacy OR "conteúdo adulto" OR "criadora de conteúdo" Brasil',
     },
     {
+      section: "liberal",
+      topic: "🌶️",
+      label: "Sexualidade & Comportamento Liberal",
+      query: '(swing OR fetiche OR "vida sexual" OR "casal liberal" OR "trisal" OR "ménage") Brasil',
+    },
+    {
       section: "salvador",
       topic: "🎉",
       label: "Rolês & Shows em Salvador",
@@ -420,10 +426,10 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
     },
   ];
 
-  const cutoffMs = Date.now() - 10 * 86_400_000;
   const perFeedResults = await Promise.all(
     feeds.map(async (feed) => {
       try {
+        const cutoffMs = Date.now() - (feed.section === "liberal" ? 30 : 10) * 86_400_000;
         const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(feed.query)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 7000);
@@ -468,11 +474,11 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
     }),
   );
 
-  // Garante 2-3 pautas do bloco Liberal/Creators e 2 do bloco Salvador/RMS, sem assuntos repetidos
+  // Garante 3 pautas do bloco Liberal/Creators e no máximo 2 do bloco Salvador/RMS, sem assuntos repetidos
   const picked = [];
   const pickedTitles = [];
-  const liberalLists = [perFeedResults[0] || [], perFeedResults[1] || []];
-  const salvadorList = perFeedResults[2] || [];
+  const liberalLists = [perFeedResults[0] || [], perFeedResults[1] || [], perFeedResults[2] || []];
+  const salvadorList = perFeedResults[3] || [];
 
   const tryAdd = (item) => {
     if (!item || picked.length >= maxItems) return false;
@@ -482,7 +488,7 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
     return true;
   };
 
-  for (let round = 0; round < 4 && picked.filter((i) => i.section === "liberal").length < 3; round++) {
+  for (let round = 0; round < 5 && picked.filter((i) => i.section === "liberal").length < 3; round++) {
     for (const list of liberalLists) {
       if (picked.filter((i) => i.section === "liberal").length >= 3) break;
       tryAdd(list[round]);
@@ -491,8 +497,8 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
   for (let i = 0; i < salvadorList.length && picked.filter((x) => x.section === "salvador").length < 2; i++) {
     tryAdd(salvadorList[i]);
   }
-  // Completa até maxItems se algum bloco teve menos itens
-  for (const list of perFeedResults) {
+  // Completa até maxItems priorizando pautas liberais (sem passar de 2 itens de Salvador)
+  for (const list of liberalLists) {
     for (const item of list) {
       if (picked.length >= maxItems) break;
       tryAdd(item);
