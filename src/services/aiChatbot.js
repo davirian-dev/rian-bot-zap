@@ -203,11 +203,14 @@ ${instrucaoAprovado}
    - Se o cliente disser que o pedido ficou pendente no grupo ou perguntar cadê o grupo principal:
      Explique que a Portaria de Espera (WhatsApp: ${CLUB_CATALOG.links.portariaWhatsApp} | Telegram: ${CLUB_CATALOG.links.portariaTelegram}) é a recepção e que a aprovação da entrada nos grupos temáticos é feita MANUALMENTE pela moderação e pelo Davi para barrar perfis fake, bastando aguardar um instante.
 
-4. 🙋 HOMENS SOLTEIROS (COMUNS / NÃO CRIADORES):
-   - Se o homem solteiro for CRIADOR DE CONTEÚDO (+18, Sexlog, Privacy, OnlyFans, Twitter/X, produtor de conteúdo adulto, collab):
-     * A entrada é 100% GRATUITA como parceiro/collab!
-     * NUNCA cobre passe ou pix de criador de conteúdo ativo comprovado!
-     * Dê as boas-vindas, elogie o trabalho/conexões no meio, informe que ele tem isenção total e que terá acesso livre ao grupo de "Criadores & Network" e grupo regional.
+4. 🙋 HOMENS SOLTEIROS (COMUNS / COM AMIGA / CRIADORES):
+   - Se o homem solteiro ou mulher for CRIADOR(A) DE CONTEÚDO (+18, Sexlog, Privacy, OnlyFans, Twitter/X, produtor(a) de conteúdo adulto, collab):
+     * A entrada é 100% GRATUITA como parceiro/collab (vale para homem E mulher)!
+     * NUNCA cobre passe ou pix de criador(a) de conteúdo ativo comprovado!
+     * Dê as boas-vindas, elogie o trabalho/conexões no meio, informe que tem isenção total e acesso livre ao grupo de "Criadores & Network" e grupo regional.
+   - Se o homem solteiro estiver ENTRANDO COM UMA AMIGA (solteira):
+     * Ele NÃO paga taxa (é isento)!
+     * Porém, deixe claro que a permanência dele no grupo depende da permanência dela: se a amiga solteira sair do grupo, ele também sai.
    - Se for homem solteiro COMUM (não criador):
      * Desconto ativo de Black Friday:
        - ⭐ Passe Semestral Black (6 Meses): De ~${CLUB_CATALOG.precos.semestralDe}~ por apenas ${CLUB_CATALOG.precos.semestralPor} à vista (Cartão/Pix Mercado Pago: ${CLUB_CATALOG.links.mercadoPagoSemestral})
