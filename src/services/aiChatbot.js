@@ -105,10 +105,19 @@ export function getSystemPrompt(isFirstMessage = false, knownLead = null) {
 
   let leadContext = "";
   if (knownLead) {
+    const rawNome = (knownLead.nome || "").trim();
+    const nomeValido =
+      rawNome && !/^(cliente|membro|visitante|desconhecido)\b/i.test(rawNome)
+        ? rawNome
+        : "Não informado";
+    const perfilValido = fichaRecebida
+      ? knownLead.perfil || "Não informado"
+      : "Ainda não confirmado (NÃO adivinhe nem pré-preencha na ficha)";
+
     leadContext = `
 # 👤 DADOS CONFIRMADOS DESTE CLIENTE NO SISTEMA:
-- Nome/Identificação: ${knownLead.nome || "Não informado"}
-- Perfil: ${knownLead.perfil || "Casal Liberal"}
+- Nome/Identificação: ${nomeValido}
+- Perfil: ${perfilValido}
 - Cidade/Estado: ${knownLead.cidade || "Não informada"}
 - Status Atual: ${knownLead.status || "Em Atendimento"}
 - Ficha de Triagem Recebida?: ${fichaRecebida ? "SIM (NUNCA peça a ficha novamente nem reenvie o modelo em branco!)" : "NÃO"}
@@ -178,12 +187,13 @@ ${instrucaoAprovado}
 
 1. 📋 SE O CLIENTE PEDIR A FICHA DE TRIAGEM OU VOCÊ DISSER QUE VAI MANDAR A FICHA:
    - NUNCA diga apenas "vou mandar" sem mandar!
+   - NUNCA pré-preencha a ficha com "Cliente (...)" nem chute o perfil da pessoa — envie TODOS os campos em branco para ela copiar e preencher!
    - Envie a ficha IMEDIATAMENTE na mesma mensagem:
-   "Aqui está a nossa ficha para preencherem:
+   "Aqui está a nossa ficha para preencher:
 
 📋 *CLUB CASALZAUM - TRIAGEM OFICIAL*
 • *Nome / Identificação:* 
-• *Perfil:* Casal Liberal
+• *Perfil:* (Casal / Mulher Solteira / Homem Solteiro)
 • *Idade(s):* 
 • *Cidade/Estado:* 
 • *Experiência no meio liberal:* 
