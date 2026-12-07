@@ -102,6 +102,9 @@ O link acima é da nossa *Portaria de Espera* (grupo seguro de recepção). Assi
 • Sigilo absoluto e respeito mútuo.
 • Proibido salvar, vazar fotos ou gravar tela.
 • Proibido chamar membros no privado sem autorização mútua.
+• Em encontros presenciais: preservativo obrigatório, higiene em dia e consentimento sempre.
+
+📚 *Guias oficiais:* \`${PREFIX}regras\` | \`${PREFIX}saude\` | \`${PREFIX}privacidade\` | \`${PREFIX}guia\`
 
 Sejam muito bem-vindos e curtam bastante! Qualquer dúvida, é só nos chamar por aqui. 😉🔥`;
     } else if (isMulher) {
@@ -120,6 +123,8 @@ Parabéns, ${nomeLead}! Sua verificação foi aprovada com sucesso e você já f
 
 📌 *COMO FUNCIONA O ACESSO:*
 Entre na Portaria de Espera acima! Lá a nossa moderação vai te direcionar manualmente para o grupo de Casadas & Solteiras e os demais grupos temáticos.
+
+📚 *Guias oficiais:* \`${PREFIX}regras\` | \`${PREFIX}saude\` | \`${PREFIX}privacidade\` | \`${PREFIX}guia\`
 
 Aproveite com total respeito e privacidade! Abraços, Davi & Mari. 💕`;
     } else {
@@ -147,6 +152,8 @@ Entre na nossa Portaria de Espera pelos links acima. Assim que entrar, a modera�
 • Proibido salvar, vazar fotos ou gravar tela (o material possui rastreador).
 • Proibido chamar membros no privado sem autorização prévia.
 • Em encontros presenciais: preservativo obrigatório, higiene em dia e consentimento sempre.
+
+📚 *Guias oficiais:* \`${PREFIX}regras\` | \`${PREFIX}saude\` | \`${PREFIX}privacidade\` | \`${PREFIX}guia\`
 
 Qualquer dúvida, responda aqui diretamente aos administradores. Aproveite os conteúdos sem moderação! 😉🔥`;
     }
