@@ -1,0 +1,94 @@
+import path from "node:path";
+import { ASSETS_DIR, BOT_NAME, PREFIX } from "../../config.js";
+import { getPrefix } from "../../utils/database.js";
+import { readMore } from "../../utils/index.js";
+
+export function menuMidiasMessage(groupJid) {
+  const p = getPrefix(groupJid);
+
+  return `╭━━⪩ 📥 MÍDIAS, FIGURINHAS & FERRAMENTAS ⪨━━${readMore()}
+▢
+▢ • ${BOT_NAME}
+▢ • Downloads, Stickers, Áudio, Utilitários & Canvas
+▢
+╰━━─「🎬」─━━
+
+╭━━⪩ 📥 DOWNLOADS ⪨━━
+▢
+▢ • ${p}play [música] ➔ Baixa áudio/música do YouTube
+▢ • ${p}playvideo [busca] ➔ Baixa vídeo do YouTube
+▢ • ${p}yt-mp3 [link] ➔ Converte YouTube para MP3
+▢ • ${p}yt-mp4 [link] ➔ Baixa YouTube em MP4
+▢ • ${p}yt-search [busca] ➔ Pesquisa vídeos no YouTube
+▢ • ${p}instagram [link] ➔ Baixa fotos e Reels do Instagram
+▢ • ${p}tik-tok [link] ➔ Baixa vídeos do TikTok sem marca d'água
+▢ • ${p}tik-tok-audio [link] ➔ Baixa apenas o áudio do TikTok
+▢ • ${p}facebook [link] ➔ Baixa vídeos do Facebook
+▢ • ${p}pinterest [busca/link] ➔ Baixa fotos e vídeos do Pinterest
+▢ • ${p}xtwitter [link] ➔ Baixa vídeos do X / Twitter
+▢
+╰━━─「🎶」─━━
+
+╭━━⪩ 🔊 FIGURINHAS & ÁUDIO ⪨━━
+▢
+▢ • ${p}sticker ➔ Cria figurinha de foto ou vídeo
+▢ • ${p}stickeraudio [música] ➔ Cria figurinha com som (atalho: ${p}as)
+▢ • ${p}rename [nome] ➔ Renomeia pacote de figurinha preservando áudio
+▢ • ${p}attp / ${p}ttp [texto] ➔ Figurinhas de texto (animada / estática)
+▢ • ${p}brat / ${p}bratvid [texto] ➔ Figurinha no estilo Brat
+▢ • ${p}mix 🔥+😈 ➔ Combina 2 emojis em figurinha (Emoji Kitchen)
+▢ • ${p}moldura ➔ Cerca uma mensagem com 12 figurinhas (moldura de gato)
+▢ • ${p}cercar [opção] ➔ Cerca a mensagem marcada com figurinhas
+▢ • ${p}rs [opção] ➔ Reage à mensagem marcada com figurinha
+▢ • ${p}toimage ➔ Converte figurinha de volta para foto
+▢ • ${p}togif ➔ Converte figurinha animada em GIF
+▢ • ${p}to-mp3 ➔ Extrai áudio de qualquer vídeo
+▢ • ${p}efeitos-audio ➔ 8 efeitos de áudio (grave, esquilo, lento, eco, robô...)
+▢
+╰━━─「🔊」─━━
+
+╭━━⪩ 🛠️ UTILITÁRIOS ⪨━━
+▢
+▢ • ${p}revelar ➔ Revela mídia ou texto de visualização única (1x)
+▢ • ${p}gerar-link ➔ Gera link direto para arquivos e fotos
+▢ • ${p}removebg ➔ Remove o fundo de uma imagem
+▢ • ${p}topdf [nome] ➔ Converte uma imagem em arquivo PDF
+▢ • ${p}fake-chat ➔ Simula print falso de conversa no WhatsApp
+▢ • ${p}clima [cidade] ➔ Previsão do tempo e temperatura
+▢ • ${p}horoscopo [signo] ➔ Horóscopo diário com imagem
+▢ • ${p}dolar ➔ Cotação em tempo real de Dólar, Euro e Bitcoin
+▢ • ${p}letra [música] ➔ Busca letra completa de qualquer música
+▢ • ${p}cep [número] ➔ Consulta endereço por CEP
+▢ • ${p}meu-lid ➔ Descobre seu LID interno do WhatsApp
+▢ • ${p}info [comando] ➔ Explica uso e detalhes de qualquer comando
+▢ • ${p}ping ➔ Verifica latência e tempo de resposta do bot
+▢ • ${p}exemplos ➔ Menu técnico de exemplos interativos (botões, listas, etc.)
+▢
+╰━━─「🛠️」─━━
+
+╭━━⪩ 🎨 CANVAS & EFEITOS DE FOTO ⪨━━
+▢
+▢ • ${p}procurado ➔ Cartaz de Procurado / Wanted com a foto
+▢ • ${p}naodenemagua ➔ Montagem meme "Não dê nem água"
+▢ • ${p}lula / ${p}bolsonaro ➔ Montagens políticas com a foto
+▢ • ${p}blur / ${p}contraste / ${p}inverter / ${p}gray ➔ Filtros visuais
+▢ • ${p}pixel / ${p}cadeia / ${p}rip / ${p}espelhar ➔ Efeitos divertidos
+▢
+╰━━─「🎨」─━━
+
+👉 Voltar ao início: *${p}menu* | Clube: *${p}menuclube* | Jogos: *${p}jogos* | IA: *${p}menuia*`;
+}
+
+export default {
+  name: "menumidias",
+  description: "Aba completa de downloads, figurinhas com som, áudio, utilitários e canvas",
+  commands: ["menumidias", "midias"],
+  usage: `${PREFIX}menumidias`,
+  handle: async ({ remoteJid, sendSuccessReact, sendImageFromFile }) => {
+    await sendSuccessReact();
+    await sendImageFromFile(
+      path.join(ASSETS_DIR, "images", "takeshi-bot.png"),
+      `\n\n${menuMidiasMessage(remoteJid)}`
+    );
+  },
+};

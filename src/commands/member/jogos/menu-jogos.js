@@ -94,7 +94,9 @@ export function menuJogosMessage(groupJid) {
 ▢
 ╰━━─「📖」─━━
 
-💡 *Dica:* Todos os jogos são 100% gratuitos e funcionam tanto aqui no grupo quanto no privado! Divirtam-se! 🥂✨`;
+💡 *Dica:* Todos os jogos são 100% gratuitos e funcionam tanto aqui no grupo quanto no privado! Divirtam-se! 🥂✨
+
+👉 Voltar ao início: *${p}menu* | Clube: *${p}menuclube* | IA: *${p}menuia* | Mídias: *${p}menumidias*`;
 }
 
 export default {
