@@ -15,7 +15,7 @@ export default {
     await sendReact("👑");
 
     const caption =
-`👑 *PRAZER, SOMOS DAVI & MARI — CASALZAUM!* 🥂✨
+`*PRAZER, SOMOS DAVI & MARI — CASALZAUM!* 🥂✨
 
 Somos um casal real de *Salvador/BA*, criadores e *ADMs oficiais do Club Casalzaum*.
 
@@ -25,14 +25,12 @@ Somos um casal real de *Salvador/BA*, criadores e *ADMs oficiais do Club Casalza
 • Precisou de ajuda, teve alguma dúvida ou alguém invadiu seu privado sem permissão? Pode chamar a gente direto no PV com print que resolvemos na hora com sigilo total.
 
 📲 *NOSSAS REDES & LINKS OFICIAIS:*
-• *Instagram:* ${CLUB_CATALOG.links.instagram}
-• *TikTok:* ${CLUB_CATALOG.links.tiktok}
 • *Portal do Clube:* ${CLUB_CATALOG.links.portal}
-• *Central de Links:* ${CLUB_CATALOG.links.centralLinks}
+• *Redes Sociais & Links:* ${CLUB_CATALOG.links.centralLinks}
 • *Vitrine VIP (+18):* ${CLUB_CATALOG.links.vitrineVip}
-• *Canal Free no Telegram:* ${CLUB_CATALOG.links.canalFreeTelegram}
+• *Club Casalzaum Telegram Free:* ${CLUB_CATALOG.links.canalFreeTelegram}
 
-📚 *Comandos úteis:* \`${PREFIX}regras\` | \`${PREFIX}pv\` | \`${PREFIX}meioliberal\` | \`${PREFIX}vip\`
+📚 *Comandos úteis:* \`${PREFIX}regras\` | \`${PREFIX}pv\` | \`${PREFIX}meioliberal\`
 
 Sejam muito bem-vindos ao *Club Casalzaum* — fiquem à vontade, respeitem os limites de todos e curtam bastante! 🔥`;
 
