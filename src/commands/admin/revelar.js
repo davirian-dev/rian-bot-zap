@@ -134,6 +134,12 @@ export default {
         throw error;
       }
 
+      if (error?.message?.includes("No valid media URL or directPath")) {
+        throw new WarningError(
+          "Essa mídia de visualização única já foi aberta ou expirou no WhatsApp, não é mais possível revelar."
+        );
+      }
+
       console.error("Erro geral:", error);
       throw new DangerError("Ocorreu um erro ao processar a mídia. Tente novamente.");
     } finally {
