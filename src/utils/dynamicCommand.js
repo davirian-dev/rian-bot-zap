@@ -27,6 +27,7 @@ import {
   getAutoResponderResponse,
   getPrefix,
   isActiveAntiLinkGroup,
+  isActiveStrictAntiLinkGroup,
   isActiveAutoResponderGroup,
   isActiveAutoStickerGroup,
   isActiveGroup,
@@ -141,9 +142,11 @@ export async function dynamicCommand(paramsHandler, startProcess) {
   const isGroup = remoteJid?.endsWith("@g.us");
   const activeGroup = isGroup && isActiveGroup(remoteJid);
 
-  const isPortaria = remoteJid === "120363430157797204@g.us";
+  const isStrictAntiLink =
+    isActiveStrictAntiLinkGroup(remoteJid) ||
+    remoteJid === "120363430157797204@g.us";
 
-  if (activeGroup && isActiveAntiLinkGroup(remoteJid) && isSpamOrBlockedLink(fullMessage, isPortaria)) {
+  if (activeGroup && isActiveAntiLinkGroup(remoteJid) && isSpamOrBlockedLink(fullMessage, isStrictAntiLink)) {
     if (!userLid) {
       return;
     }

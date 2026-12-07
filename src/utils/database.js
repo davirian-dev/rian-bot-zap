@@ -16,6 +16,7 @@ const databasePath = path.resolve(__dirname, "..", "..", "database");
 
 const AFK_GROUPS_FILE = "afk-groups";
 const ANTI_LINK_GROUPS_FILE = "anti-link-groups";
+const ANTI_LINK_STRICT_GROUPS_FILE = "anti-link-strict-groups";
 const AUTO_RESPONDER_FILE = "auto-responder";
 const AUTO_RESPONDER_GROUPS_FILE = "auto-responder-groups";
 const AUTO_STICKER_GROUPS_FILE = "auto-sticker-groups";
@@ -275,13 +276,12 @@ export function deactivateAntiLinkGroup(groupId) {
 
   const index = antiLinkGroups.indexOf(groupId);
 
-  if (index === -1) {
-    return;
+  if (index !== -1) {
+    antiLinkGroups.splice(index, 1);
+    writeJSON(filename, antiLinkGroups);
   }
 
-  antiLinkGroups.splice(index, 1);
-
-  writeJSON(filename, antiLinkGroups);
+  deactivateStrictAntiLinkGroup(groupId);
 }
 
 export function isActiveAntiLinkGroup(groupId) {
@@ -290,6 +290,29 @@ export function isActiveAntiLinkGroup(groupId) {
   const antiLinkGroups = readJSON(filename);
 
   return antiLinkGroups.includes(groupId);
+}
+
+export function activateStrictAntiLinkGroup(groupId) {
+  activateAntiLinkGroup(groupId);
+  const strictGroups = readJSON(ANTI_LINK_STRICT_GROUPS_FILE, []);
+  if (!strictGroups.includes(groupId)) {
+    strictGroups.push(groupId);
+    writeJSON(ANTI_LINK_STRICT_GROUPS_FILE, strictGroups);
+  }
+}
+
+export function deactivateStrictAntiLinkGroup(groupId) {
+  const strictGroups = readJSON(ANTI_LINK_STRICT_GROUPS_FILE, []);
+  const index = strictGroups.indexOf(groupId);
+  if (index !== -1) {
+    strictGroups.splice(index, 1);
+    writeJSON(ANTI_LINK_STRICT_GROUPS_FILE, strictGroups);
+  }
+}
+
+export function isActiveStrictAntiLinkGroup(groupId) {
+  const strictGroups = readJSON(ANTI_LINK_STRICT_GROUPS_FILE, []);
+  return strictGroups.includes(groupId);
 }
 
 export function activateAutoStickerGroup(groupId) {

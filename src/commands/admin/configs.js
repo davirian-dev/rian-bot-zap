@@ -2,6 +2,7 @@ import { PREFIX } from "../../config.js";
 import {
   isActiveAntiLinkGroup,
   isActiveAutoResponderGroup,
+  isActiveStrictAntiLinkGroup,
   isActiveWelcomeGroup
 } from "../../utils/database.js";
 
@@ -21,15 +22,23 @@ export default {
     await sendSuccessReact();
 
     const antiLink = isActiveAntiLinkGroup(remoteJid);
+    const antiLinkStrict =
+      isActiveStrictAntiLinkGroup(remoteJid) ||
+      remoteJid === "120363430157797204@g.us";
     const autoResp = isActiveAutoResponderGroup(remoteJid);
     const welcome = isActiveWelcomeGroup(remoteJid);
 
     const f = (status) => (status ? "✅ Ativado" : "❌ Desativado");
+    const antiLinkLabel = !antiLink
+      ? "❌ Desativado"
+      : antiLinkStrict
+        ? "🔒 Ativado (TOTAL — bloqueia todos)"
+        : "🛡️ Ativado (FLEXÍVEL — bloqueia grupos/apostas)";
 
     return sendReply(
       `╭━━⪩ 🛡️ STATUS DE SEGURANÇA ⪨━━\n` +
       `▢\n` +
-      `▢ • ${antiLink ? "✅" : "❌"} *Anti-Link:* ${f(antiLink)}\n` +
+      `▢ • ${antiLink ? "✅" : "❌"} *Anti-Link:* ${antiLinkLabel}\n` +
       `▢ • ✅ *Anti-Golpe / Pix (171):* ✅ Ativado (Blindagem Ativa)\n` +
       `▢ • ✅ *Anti-Chamadas:* ✅ Ativado (Bloqueio Automático)\n` +
       `▢ • ${welcome ? "✅" : "❌"} *Boas-Vindas Oficial:* ${f(welcome)}\n` +
@@ -38,7 +47,7 @@ export default {
       `▢\n` +
       `╰━━─「🔒」─━━\n\n` +
       `💡 *Como alterar:*\n` +
-      `Digite *${PREFIX}anti-link 1* para ativar ou *0* para desativar.\n` +
+      `Digite *${PREFIX}anti-link 1* (flexível), *${PREFIX}anti-link total* (bloqueia tudo) ou *0* (desligar).\n` +
       `Digite *${PREFIX}welcome 1* para ligar as boas-vindas oficiais.`
     );
   },

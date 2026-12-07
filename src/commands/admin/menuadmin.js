@@ -30,7 +30,7 @@ export function menuAdminMessage(groupJid) {
 
 ╭━━⪩ 🛡️ SEGURANÇA & ANTIS (1/0) ⪨━━
 ▢
-▢ • ${p}anti-link (1/0) ➔ Bloqueia links de outros grupos e sites
+▢ • ${p}anti-link (1/total/0) ➔ 1: flexível (libera Insta/Sexlog/+18/notícias) | total: bloqueia todos | 0: desliga
 ▢ • ${p}anti-spam (on/off/status) ➔ Bloqueia flood/spam automático no grupo
 ▢ • ${p}anti-delete (on/off/status) ➔ Log de mensagens apagadas no PV do dono (dono)
 ▢ • ${p}anti-call (1/0) ➔ Bloqueia ligações indesejadas no bot
