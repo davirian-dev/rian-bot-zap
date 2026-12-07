@@ -17,6 +17,7 @@ import { PREFIX } from "../config.js";
 import {
   iaAtivaNoGrupo,
   mensagemChamaIa,
+  registrarAtividadeHumanaGrupoIa,
   registrarMensagemGrupoIa,
   responderIaGrupo,
 } from "../services/groupAi.js";
@@ -47,6 +48,10 @@ export async function customMiddleware({
     const texto = String(rawMsg || "").trim();
     const p = commonFunctions.prefix || PREFIX;
     const isCommandPrefix = /^[!/=]/.test(texto) || texto.startsWith(p);
+
+    if (jid?.endsWith("@g.us") && !webMessage?.key?.fromMe && iaAtivaNoGrupo(jid)) {
+      registrarAtividadeHumanaGrupoIa(jid);
+    }
 
     if (
       jid?.endsWith("@g.us") &&

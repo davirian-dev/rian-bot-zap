@@ -348,6 +348,19 @@ export function registrarMensagemGrupoIa({ jid, nome, texto }) {
   }
 }
 
+export function registrarAtividadeHumanaGrupoIa(jid) {
+  if (!jid || !iaGrupos[jid]) return;
+  const agora = Date.now();
+  const precisaSalvar =
+    iaGrupos[jid].aguardandoResposta ||
+    agora - (iaGrupos[jid].ultimaMensagemHumanaEm || 0) > 2 * 60 * 1000;
+  iaGrupos[jid].ultimaMensagemHumanaEm = agora;
+  iaGrupos[jid].aguardandoResposta = false;
+  if (precisaSalvar) {
+    gravarJsonSeguro(ARQUIVO_IA_GRUPOS, iaGrupos);
+  }
+}
+
 export function montarTranscricaoIa(jid) {
   const lista = Array.isArray(iaConversas[jid]) ? iaConversas[jid] : [];
   if (!lista.length) return "(sem mensagens recentes registradas)";
@@ -741,7 +754,7 @@ export function iniciarQuebraGeloIaGrupos(socket) {
                 role: "user",
                 parts: [
                   {
-                    text: "Este grupo está há mais de 24 horas sem nenhuma mensagem. Escreva UMA mensagem bem curta (1 a 2 frases) e natural para puxar assunto com a galera dentro da personalidade deste grupo, sem dizer 'olá pessoal' genérico nem parecer robô.",
+                    text: "Escreva UMA pergunta ou puxada de assunto bem curta (1 a 2 frases) e natural para animar a resenha dentro da personalidade deste grupo. REGRAS OBRIGATÓRIAS: NUNCA reclame de silêncio, NUNCA diga que o grupo está parado, vazio, dormindo ou hibernando, e NÃO diga 'olá pessoal' genérico.",
                   },
                 ],
               },
