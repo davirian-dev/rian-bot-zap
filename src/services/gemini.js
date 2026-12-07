@@ -1,6 +1,6 @@
 import { getGeminiApiKeyFromDb } from "../utils/database.js";
 
-const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
 const DEFAULT_TIMEOUT_MS = 45_000;
 
 export function getGeminiApiKey() {

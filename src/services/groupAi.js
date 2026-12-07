@@ -550,7 +550,14 @@ export async function responderIaGrupo({
   userLid = "",
   replyText = "",
 }) {
-  if (!getGeminiApiKey()) return;
+  if (!getGeminiApiKey()) {
+    const ultimoAviso = iaAvisoErro.get("missing_gemini_key") || 0;
+    if (Date.now() - ultimoAviso >= 5 * 60 * 1000) {
+      iaAvisoErro.set("missing_gemini_key", Date.now());
+      console.log("[IA Grupo] GEMINI_API_KEY não configurada — resposta ignorada.");
+    }
+    return;
+  }
 
   const idMsg = String(msg?.key?.id || "");
   const agora = Date.now();

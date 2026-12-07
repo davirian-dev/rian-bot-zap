@@ -379,8 +379,8 @@ async function callGroq(userId, userMessage, knownLead) {
     ...history
   ];
 
-  // Modelos ativos e testados na conta Groq
-  const models = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"];
+  // Modelos ativos e válidos na conta Groq
+  const models = ["llama-3.3-70b-versatile", "qwen/qwen3-32b", "openai/gpt-oss-120b"];
   let lastError;
 
   for (const model of models) {

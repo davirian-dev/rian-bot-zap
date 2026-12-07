@@ -191,8 +191,17 @@ export async function onMessage({ socket, event, startProcess }) {
   const webMessage = event;
 
   // 1. Deduplicação por ID de mensagem (impede duplicidade do Baileys/WhatsApp)
+  // Só marca como processado se houver payload real (evita travar retry de descriptografia Signal em contatos novos)
   const msgId = webMessage?.key?.id;
-  if (msgId) {
+  const hasRealMessagePayload = Boolean(
+    webMessage?.message &&
+      Object.keys(webMessage.message).some(
+        (k) =>
+          k !== "messageContextInfo" &&
+          k !== "senderKeyDistributionMessage",
+      ),
+  );
+  if (msgId && hasRealMessagePayload) {
     if (processedMessageIds.has(msgId)) {
       return;
     }
@@ -304,9 +313,12 @@ export async function onMessage({ socket, event, startProcess }) {
           return;
         }
 
-        const msgTime = webMessage.messageTimestamp
-          ? Number(webMessage.messageTimestamp) * 1000
-          : Date.now();
+        const rawTsFromMe = Number(
+          webMessage.messageTimestamp?.toNumber?.() ??
+            webMessage.messageTimestamp ??
+            0,
+        );
+        const msgTime = rawTsFromMe ? rawTsFromMe * 1000 : Date.now();
         const isRecentFromMe = Date.now() - msgTime < PAUSE_DURATION_MS;
 
         if (isRecentFromMe) {
@@ -415,9 +427,12 @@ export async function onMessage({ socket, event, startProcess }) {
       }
 
       // 4. MENSAGEM DE CONVERSA COMUM (PROCESSADA PELA IA DAVI & MARI)
-      const msgTime = webMessage.messageTimestamp
-        ? Number(webMessage.messageTimestamp) * 1000
-        : Date.now();
+      const rawTsPv = Number(
+        webMessage.messageTimestamp?.toNumber?.() ??
+          webMessage.messageTimestamp ??
+          0,
+      );
+      const msgTime = rawTsPv ? rawTsPv * 1000 : Date.now();
       if (msgTime < BOT_START_TIME - 15000) {
         if (trimmed && isMensagemTriagem(trimmed)) {
           try {
