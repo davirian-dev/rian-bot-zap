@@ -423,25 +423,30 @@ async function callOpenRouter(userId, userMessage, knownLead) {
     ...history
   ];
 
-  const response = await axios.post(
-    url,
-    {
-      model: "openrouter/auto",
-      messages,
-      temperature: 0.75,
-      max_tokens: 240
-    },
-    {
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "HTTP-Referer": "https://clubcasalzaum",
-        "X-Title": "Club Casalzaum Chatbot"
+  let reply = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await axios.post(
+      url,
+      {
+        model: "openrouter/auto",
+        messages,
+        temperature: 0.75,
+        max_tokens: 300
       },
-      timeout: 10000
-    }
-  );
+      {
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "HTTP-Referer": "https://clubcasalzaum",
+          "X-Title": "Club Casalzaum Chatbot"
+        },
+        timeout: 10000
+      }
+    );
 
-  const reply = response?.data?.choices?.[0]?.message?.content;
+    reply = response?.data?.choices?.[0]?.message?.content;
+    if (reply && reply.trim()) break;
+  }
+
   if (!reply || !reply.trim()) throw new Error("OpenRouter retornou resposta vazia");
   return sanitizarResposta(reply, isFirstMessage, knownLead);
 }
@@ -509,7 +514,7 @@ export async function getAiResponse(userId, userMessage) {
   } else if (knownLead?.perfil?.toLowerCase().includes("casal") || lowerMsg.includes("casal")) {
     fallbackReply = "Perfeito, casal! Entendido perfeitamente! 😊 Lembrando que para casais a entrada no Club Casalzaum é 100% gratuita! Qualquer dúvida nos avisem por aqui. Davi & Mari.";
   } else if (history.length > 2) {
-    fallbackReply = "Entendido perfeitamente! Já estamos conferindo aqui para dar sequência no atendimento de vocês. Qualquer dúvida estamos à disposição! Davi & Mari.";
+    fallbackReply = "Opa, deu uma travadinha aqui na minha tela 😅 Pode repetir ou me dizer certinho o que você precisa?";
   } else {
     fallbackReply = 
       `${saudacao}! Seja muito bem-vindo(a) ao Club Casalzaum! 🥂\n\n` +
