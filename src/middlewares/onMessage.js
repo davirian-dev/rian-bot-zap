@@ -184,17 +184,39 @@ export function detectMediaType(pvMsg) {
   return "";
 }
 
-async function notificarModHumano(socket, remoteJid, combinedText) {
+async function resolverTelefoneContato(socket, remoteJid, webMessage = null) {
+  const altJid = webMessage?.key?.remoteJidAlt;
+  if (typeof altJid === "string" && altJid.endsWith("@s.whatsapp.net")) {
+    return { fone: altJid.replace(/@.*/, ""), isLid: false };
+  }
+
+  if (typeof remoteJid === "string" && remoteJid.endsWith("@lid")) {
+    try {
+      const pnJid = await socket?.signalRepository?.lidMapping?.getPNForLID?.(remoteJid);
+      if (typeof pnJid === "string" && pnJid.includes("@")) {
+        return { fone: pnJid.replace(/@.*/, ""), isLid: false };
+      }
+    } catch {
+      // Fallback para o próprio LID se o mapeamento não existir
+    }
+    return { fone: remoteJid.replace(/@.*/, ""), isLid: true };
+  }
+
+  return { fone: String(remoteJid || "").replace(/@.*/, ""), isLid: false };
+}
+
+async function notificarModHumano(socket, remoteJid, combinedText, webMessage = null) {
   if (!OWNER_LID || !remoteJid || remoteJid === OWNER_LID) return;
   try {
     const lead = obterLeadPorTelefone(remoteJid);
     const nome = lead?.nome || remoteJid.split("@")[0];
-    const fone = remoteJid.replace(/@.*/, "");
+    const { fone, isLid } = await resolverTelefoneContato(socket, remoteJid, webMessage);
+    const contatoLabel = isLid ? `${fone} (LID)` : fone;
     const resumo = String(combinedText || "").slice(0, 180);
     const texto =
       `🙋 *Atendimento humano necessário no PV*\n` +
       `👤 *Nome:* ${nome}\n` +
-      `📱 *Contato:* ${fone}\n` +
+      `📱 *Contato:* ${contatoLabel}\n` +
       `💬 *Mensagem:* "${resumo}"\n` +
       `⏸️ _Bot pausado por 30 min neste contato._`;
     const sent = await socket.sendMessage(OWNER_LID, { text: texto });
@@ -216,11 +238,12 @@ async function notificarModVerificacao(socket, remoteJid, webMessage, mediaType 
     const nome = lead?.nome || webMessage?.pushName || remoteJid.split("@")[0];
     const perfil = lead?.perfil || "Em identificação";
     const fichaStatus = lead?.fichaRecebida ? "Sim ✅" : "Ainda não";
-    const fone = remoteJid.replace(/@.*/, "");
+    const { fone, isLid } = await resolverTelefoneContato(socket, remoteJid, webMessage);
+    const contatoLabel = isLid ? `${fone} (LID)` : fone;
     const texto =
       `🔔 *Mídia recebida no PV (${mediaType})*\n` +
       `👤 *Nome:* ${nome}\n` +
-      `📱 *Contato:* ${fone}\n` +
+      `📱 *Contato:* ${contatoLabel}\n` +
       `🏷️ *Perfil:* ${perfil}\n` +
       `📋 *Ficha enviada:* ${fichaStatus}\n` +
       `⚡ *Aprovar rápido:* !aprovar ${fone}`;
