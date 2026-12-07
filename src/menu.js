@@ -14,7 +14,7 @@ export function menuMessage(groupJid) {
 
   return `╭━━⪩ 👑 ${BOT_NAME.toUpperCase()} ⪨━━${readMore()}
 ▢
-▢ • Data: ${date.toLocaleDateString("pt-br")} | Hora: ${date.toLocaleTimeString("pt-br")}
+▢ • Data: ${date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })} | Hora: ${date.toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo" })}
 ▢ • Prefixo: *${prefix}* | Versão: ${pkg.version}
 ▢
 ╰━━─「🪐」─━━
