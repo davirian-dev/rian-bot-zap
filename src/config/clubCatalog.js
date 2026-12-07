@@ -17,6 +17,7 @@ export const CLUB_CATALOG = {
   },
   links: {
     portariaWhatsApp: "https://chat.whatsapp.com/CuqFrtYkz2B9KWlPhTcAcI",
+    comunidadeWhatsApp: "https://chat.whatsapp.com/EujQsr5l9XCDxDQmMPxEm6",
     portariaTelegram: "https://t.me/+mRdx7YbjWwk5ZGVh",
     canalFreeTelegram: "https://t.me/+ncfKomCDBQliNjVh",
     portal: "https://clubcasalzaum.vercel.app",

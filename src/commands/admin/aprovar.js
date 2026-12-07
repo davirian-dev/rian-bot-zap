@@ -18,7 +18,7 @@ const ADMIN_IDS = [
 export default {
   name: "aprovar",
   description: "Aprova o membro (Casal, Solteira ou Pagante), salva no histórico/memória e envia mensagem oficial com instruções",
-  commands: ["aprovar", "liberar", "aprovado", "liberado", "aprovador"],
+  commands: ["aprovar", "aprovar-triagem", "aprovartriagem", "liberar", "aprovado", "liberado", "aprovador"],
   usage: `${PREFIX}aprovar @membro ou no PV direto`,
   /**
    * @param {CommandHandleProps} props
