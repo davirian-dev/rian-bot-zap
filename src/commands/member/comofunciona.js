@@ -27,7 +27,7 @@ A *Portaria* é apenas a nossa recepção de segurança (sala de espera) para ba
 ⏳ *3. E DEPOIS QUE EU MANDAR?*
 É só aguardar aqui na Portaria! A aprovação é feita *manualmente* pelo Davi e pela moderação, que colocam vocês direto nos grupos principais.
 
-📚 *Guias úteis:* \`${PREFIX}regras\` | \`${PREFIX}saude\` | \`${PREFIX}privacidade\` | \`${PREFIX}meioliberal\``;
+📚 *Guias úteis:* \`${PREFIX}regras\` | \`${PREFIX}pv\` | \`${PREFIX}saude\` | \`${PREFIX}privacidade\` | \`${PREFIX}meioliberal\``;
 
     await sendReply(msg);
   },

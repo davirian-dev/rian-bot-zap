@@ -299,7 +299,7 @@ export function capturarLead(remoteJid, text) {
       perfilDetectado = "Homem Solteiro";
     }
 
-    const existe = triagens.find(t => t.fone === phoneOnly);
+    const existe = triagens.find(t => t.jid === remoteJid || t.fone === phoneOnly);
     if (!existe) {
       const agora = new Date();
       const dataFormatada = `${agora.toLocaleDateString("pt-BR")} ${agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
@@ -310,6 +310,7 @@ export function capturarLead(remoteJid, text) {
         data: dataFormatada,
         nome: `Cliente (${phoneOnly.slice(-4)})`,
         fone: phoneOnly,
+        jid: remoteJid,
         perfil: perfilDetectado,
         cidade: "Identificando...",
         idade: "Não informada",
@@ -324,6 +325,10 @@ export function capturarLead(remoteJid, text) {
       salvarTriagens(triagens);
       infoLog(`[LeadCaptor] Lead identificado e salvo no Painel: ${phoneOnly} (${perfilDetectado})`);
       return novoLead;
+    }
+    if (!existe.jid) {
+      existe.jid = remoteJid;
+      salvarTriagens(triagens);
     }
     return existe;
   }

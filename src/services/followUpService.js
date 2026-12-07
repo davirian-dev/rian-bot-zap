@@ -39,12 +39,22 @@ export function montarMensagemFollowUp(lead) {
     return "Oi! Passando só pra lembrar que a ficha já tá certinha aqui 😊 Quando puder mandar a foto simples com 👍 ou áudio de 5s, a gente já libera o acesso nos grupos!";
   }
 
-  return "Oi! Se ainda tiver interesse em entrar no Club Casalzaum, é só mandar a ficha preenchida quando tiver um tempinho livre 😊 Sem pressa!";
+  return "Oi! Se ainda quiser entrar no Club Casalzaum, nem precisa copiar a ficha se tiver corrido 😊 Pode mandar solto mesmo: se são casal ou solteira, idade(s) e cidade! Sem pressa.";
+}
+
+function resolverJidLead(lead) {
+  if (lead?.jid) return lead.jid;
+  const fone = String(lead?.fone || "").replace(/\D/g, "");
+  if (fone.length >= 10 && fone.length <= 13) {
+    return `${fone}@s.whatsapp.net`;
+  }
+  return "";
 }
 
 export function isElegivelFollowUp(lead, nowMs = Date.now()) {
-  if (!lead || !lead.jid || !lead.createdAt) return false;
-  if (lead.jid.endsWith("@g.us") || lead.jid === OWNER_LID || lead.jid.includes("160602467102822")) {
+  const targetJid = resolverJidLead(lead);
+  if (!lead || !targetJid || !lead.createdAt) return false;
+  if (targetJid.endsWith("@g.us") || targetJid === OWNER_LID || targetJid.includes("160602467102822")) {
     return false;
   }
   if (lead.followUpEnviado || lead.verificacaoRecebida) return false;
@@ -57,7 +67,7 @@ export function isElegivelFollowUp(lead, nowMs = Date.now()) {
   const ageMs = nowMs - Number(lead.createdAt);
   if (ageMs < MIN_DELAY_MS || ageMs > MAX_AGE_MS) return false;
 
-  if (isSavedContact([lead.jid, lead.fone])) return false;
+  if (isSavedContact([targetJid, lead.fone])) return false;
 
   return true;
 }
@@ -73,16 +83,17 @@ export async function executarCicloFollowUp(socket = activeSocket) {
     if (enviados >= MAX_PER_CYCLE) break;
     if (!isElegivelFollowUp(lead, nowMs)) continue;
 
+    const targetJid = resolverJidLead(lead);
     const texto = montarMensagemFollowUp(lead);
     try {
-      atualizarStatusLead(lead.jid, lead.status, { followUpEnviado: true });
-      await socket.sendMessage(lead.jid, { text: texto });
-      recordMessage(lead.jid, "assistant", texto);
+      atualizarStatusLead(targetJid, lead.status, { followUpEnviado: true });
+      await socket.sendMessage(targetJid, { text: texto });
+      recordMessage(targetJid, "assistant", texto);
       enviados += 1;
       infoLog(`[FollowUp] Lembrete único enviado para ${lead.nome || lead.fone}.`);
       await new Promise((r) => setTimeout(r, 3000));
     } catch (err) {
-      errorLog(`[FollowUp] Falha ao enviar lembrete para ${lead.jid}: ${err.message}`);
+      errorLog(`[FollowUp] Falha ao enviar lembrete para ${targetJid}: ${err.message}`);
     }
   }
 

@@ -2,16 +2,21 @@ import { PREFIX } from "../../config.js";
 
 export default {
   name: "meioliberal",
-  description: "Guia oficial Entenda o Meio Liberal: dicas para casais, solteiros e glossário",
-  commands: ["meioliberal", "guialiberal", "glossario", "iniciantes"],
+  description: "Explica o intuito do Club Casalzaum, o que é o meio liberal, dicas e glossário",
+  commands: ["meioliberal", "guialiberal", "glossario", "iniciantes", "intuito", "sobre"],
   usage: `${PREFIX}meioliberal`,
 
   handle: async ({ sendReply, sendReact }) => {
     await sendReact("📖");
 
     const msg =
-`📖 *ENTENDA O MEIO LIBERAL — CLUB CASALZAUM* 🥂
-_Informação, liberdade, consentimento e respeito_
+`📖 *ENTENDA O MEIO LIBERAL & O INTUITO DO GRUPO* 🥂
+_Club Casalzaum — Informação, liberdade, consentimento e respeito_
+
+🎯 *QUAL É O INTUITO DO GRUPO?*
+O *Club Casalzaum* é uma comunidade adulta (+18), privada e verificada, criada para conectar *casais liberais, mulheres solteiras e homens solteiros selecionados* em um ambiente leve, sigiloso e respeitoso.
+• Aqui você pode fazer amizades, trocar ideias, tirar dúvidas, curtir festas/eventos e construir conexões reais — *sem nenhuma obrigação* de ir além do que você quiser.
+• Não é grupo de bagunça nem de assédio: todo mundo passa por triagem anti-fake e segue regras claras de convivência.
 
 💑 *PARA CASAIS:*
 • *Decisão conjunta:* os dois precisam querer, sem pressão ou chantagem.

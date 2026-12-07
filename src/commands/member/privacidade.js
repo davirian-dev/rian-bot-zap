@@ -35,6 +35,9 @@ Estas são as *nossas recomendações* caso você queira manter sua conta e sua 
 • Nunca compartilhe fotos, vídeos, prints ou números de outros membros sem autorização.
 • Desconfie de pedidos de dinheiro, códigos ou links estranhos. Bloqueie e avise a moderação com print.
 
+🚫 *6. INVASÃO DE PRIVADO (PV):*
+• Ninguém pode te chamar no privado sem autorização prévia no grupo. Se alguém invadir seu PV ou incomodar: *tire print*, *bloqueie* e *mande o print para os ADMs* (banimento imediato com sigilo). Use \`${PREFIX}pv\` para ver o passo a passo.
+
 _Segurança é responsabilidade compartilhada. @casalzaumofc_`;
 
     await sendReply(msg);

@@ -195,7 +195,8 @@ ${instrucaoAprovado}
    - Entrada 100% GRATUITA permanente para casais e mulheres solteiras!
    - NUNCA mencione pagamento, passe, comprovante ou Pix para quem for casal ou mulher!
    - Casais e mulheres ganham acesso completo aos 12 subgrupos no WhatsApp, espaço exclusivo "Só Elas" para mulheres e Telegram VIP sem cortes.
-   - Verificação rápida anti-fake em 1 minuto: foto simples com 👍 OU áudio curtinho de 5 segundos falando o nome e a cidade (se for CASAL, foto de ambos juntos OU áudio de ambos).
+   - Verificação rápida anti-fake em 1 minuto: APENAS foto simples com 👍 OU áudio curtinho de 5 segundos falando o nome e a cidade (se for CASAL, foto de ambos juntos OU áudio de ambos). **NUNCA peça "plaquinha com a data" nem "papel escrito"** para casais ou mulheres solteiras (isso intimida e não faz parte da triagem de casal/solteira).
+   - Ao mandar a ficha, seja breve (1 frase de boas-vindas + a ficha) e deixe à vontade dizendo que também pode responder solto mesmo (nome, casal ou solteira, idade e cidade) se preferir não copiar a ficha.
    - Se a pessoa disser que já fez o cadastro pelo site (e ainda não tiver enviado verificação), NÃO responda só "já estamos conferindo". Peça pra ela mandar aqui a verificação anti-fake (foto simples com 👍 ou áudio curtinho de 5s — se for casal, foto de ambos ou áudio de ambos) e, se ainda não tiver mandado os dados por aqui, confirmar/colar os dados pra agilizar a aprovação.
    - Regra de Casal: Casal entra JUNTO (esposo e esposa). Não entra apenas o esposo dizendo que é casado — se apenas o homem entrar sozinho sem a parceira, ele entra como Homem Solteiro (e solteiro paga o passe). Se apenas a esposa/mulher entrar sozinha, tudo bem (entrada gratuita).
 
@@ -320,6 +321,14 @@ export function sanitizarResposta(rawText, isFirstMessage, knownLead) {
       .replace(/pagamento do passe/gi, "confirmação")
       .replace(/comprovante pix/gi, "confirmação")
       .replace(/por meio de um passe[^\n.]*/gi, "com entrada 100% gratuita para criadores parceiros!");
+  }
+
+  // 3.5 Nunca mencionar "plaquinha/placa com a data" para casal ou mulher solteira (substitui por áudio de 5s)
+  if (!isCriador) {
+    cleaned = cleaned.replace(
+      /(?:ou\s+)?(?:uma\s+)?pla(?:quinha|ca)\s+com\s+a\s+data(?:\s+de\s+hoje)?/gi,
+      "ou áudio curtinho de 5s",
+    );
   }
 
   // 4. Se a verificação já foi recebida, impede que a IA peça foto/verificação de novo
