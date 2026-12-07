@@ -9,33 +9,36 @@ import { WarningError } from "../../errors/index.js";
 
 export default {
   name: "ativar-tudo",
-  description: "Ativa todas as melhores funções do grupo de uma só vez (Welcome, Exit, Anti-link)",
+  description: "Ativa as funções recomendadas do grupo (use: portaria ou comunidade)",
   commands: ["ativar-tudo", "setup-grupo", "blindar-grupo", "iniciar-grupo"],
-  usage: `${PREFIX}ativar-tudo`,
+  usage: `${PREFIX}setup-grupo [portaria|comunidade]`,
 
-  handle: async ({ remoteJid, isGroup, sendReply, sendSuccessReact }) => {
+  handle: async ({ remoteJid, isGroup, args, sendReply, sendSuccessReact }) => {
     if (!isGroup) {
       throw new WarningError("Esse comando só pode ser usado dentro de grupos!");
     }
 
+    const perfil = (args[0] || "comunidade").toLowerCase();
+    const isPortaria = perfil === "portaria";
+
     await sendSuccessReact();
 
-    // Ativa todas as funções essenciais no banco de dados do grupo
     activateWelcomeGroup(remoteJid);
     activateExitGroup(remoteJid);
-    activateAntiLinkGroup(remoteJid);
+    if (!isPortaria) {
+      activateAntiLinkGroup(remoteJid);
+    }
 
-    const msg = 
-`🚀 *SETUP COMPLETO ATIVADO COM SUCESSO!* 🛡️✨
-
-O grupo agora está 100% configurado e protegido pelo *Takeshi Bot*:
-
-✅ *Boas-Vindas Oficiais:* Ativado (/welcome 1)
-✅ *Aviso de Saída:* Ativado (/exit 1)
-✅ *Anti-Link Inteligente:* Ativado (/anti-link 1)
-✅ *Sistema de Advertências (Warn):* Ativo
-
-👑 *O grupo está pronto para receber os membros com segurança total!*`;
+    const msg = isPortaria
+      ? `🚀 *SETUP PORTARIA ATIVADO!* 🔑\n\n` +
+        `✅ *Boas-Vindas Oficiais:* Ativado (\`${PREFIX}welcome 1\`)\n` +
+        `✅ *Aviso de Saída:* Ativado (\`${PREFIX}exit 1\`)\n` +
+        `💡 *Dica:* mantenha \`${PREFIX}modo-hot off\` e \`${PREFIX}anti-spam on\` na Portaria.`
+      : `🚀 *SETUP COMUNIDADE ATIVADO!* 🛡️✨\n\n` +
+        `✅ *Boas-Vindas Oficiais:* Ativado (\`${PREFIX}welcome 1\`)\n` +
+        `✅ *Aviso de Saída:* Ativado (\`${PREFIX}exit 1\`)\n` +
+        `✅ *Anti-Link:* Ativado (\`${PREFIX}anti-link 1\`)\n` +
+        `💡 *Dica:* mantenha \`${PREFIX}modo-hot on\` e \`${PREFIX}ia on\` na Comunidade.`;
 
     await sendReply(msg);
   }
