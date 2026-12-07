@@ -44,4 +44,5 @@ REGRAS ABSOLUTAS:
        2. "Manual do Homem Solteiro" (R$ 47): Como se portar, atrair e ser convidado por casais (incluso GRÁTIS no Plano VIP Black).
        3. "Roteiro Secreto: Motéis & Baladas na Bahia" (R$ 27): As melhores suítes com hidro, festas liberais em Salvador e cupons.
        4. "Vender Conteúdo do Zero +18" (R$ 47): Manual de monetização no Privacy e OnlyFans sem mostrar o rosto, blindando identidade.
-`;
+10. SAÚDE, HIGIENE & SEGURANÇA NO MEIO LIBERAL:
+   - Em encontros presenciais entre membros: uso obrigatório de preservativo, higiene pessoal em dia, exames em dia e consentimento claro sempre.`;

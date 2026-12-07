@@ -146,6 +146,7 @@ Entre na nossa Portaria de Espera pelos links acima. Assim que entrar, a modera�
 • Sigilo absoluto e respeito mútuo.
 • Proibido salvar, vazar fotos ou gravar tela (o material possui rastreador).
 • Proibido chamar membros no privado sem autorização prévia.
+• Em encontros presenciais: preservativo obrigatório, higiene em dia e consentimento sempre.
 
 Qualquer dúvida, responda aqui diretamente aos administradores. Aproveite os conteúdos sem moderação! 😉🔥`;
     }
