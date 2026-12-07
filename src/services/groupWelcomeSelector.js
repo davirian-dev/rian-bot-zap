@@ -21,7 +21,7 @@ export function obterMensagemBoasVindasGrupo(grupoNome) {
     return (
 `👋 Oi @member! Bem-vindo(a) à *Portaria do Club Casalzaum* 🔑🔞
 
-Aqui é apenas a *recepção e triagem* — o movimento de verdade (prévias, resenha e encontros) rola no *Grupo Principal* após a liberação.
+Aqui é apenas a *recepção e triagem*. O *Club Casalzaum* é uma comunidade liberal adulta (+18) com *12 subgrupos temáticos* (resenha, prévias, dicas, festas e encontros reais com sigilo e respeito) — o movimento rola lá dentro do *Grupo Principal* após a liberação.
 
 ✅ *Grátis:* Casais, Mulheres Solteiras e Criadores(as) de Conteúdo +18 (homem ou mulher)
 🙋‍♂️ *Homem Solteiro com amiga (solteira):* isento de taxa, mas a permanência depende da dela (se a amiga sair, ele também sai)
