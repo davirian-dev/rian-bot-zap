@@ -12,7 +12,7 @@ export default {
     const msg =
 `🛡️ *PROTEÇÃO & PRIVACIDADE NO WHATSAPP — CLUB CASALZAUM*
 
-Revise suas configurações para manter sua conta e sua privacidade blindadas:
+Estas são as *nossas recomendações* caso você queira manter sua conta e sua privacidade no máximo:
 
 🔒 *1. PROTEÇÕES ATIVADAS NO GRUPO:*
 • *Mensagens temporárias (24 horas):* Todas as mensagens do grupo são apagadas automaticamente após 24h, garantindo mais discrição e tranquilidade.
