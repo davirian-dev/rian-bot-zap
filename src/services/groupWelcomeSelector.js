@@ -21,16 +21,16 @@ export function obterMensagemBoasVindasGrupo(grupoNome) {
     return (
 `👋 Oi @member! Bem-vindo(a) à *Portaria do Club Casalzaum* 🔑🔞
 
-Aqui é apenas a *triagem* — o conteúdo e a resenha rolam no *Grupo Principal* após a verificação anti-fake.
+Aqui é apenas a *recepção e triagem* — o movimento de verdade (prévias, resenha e encontros) rola no *Grupo Principal* após a liberação.
 
-✅ *Grátis:* Mulheres, Casais e Criadores +18
-👑 *Homem Solteiro:* acesso VIP (digite *!planos*)
+✅ *Grátis:* Casais, Mulheres Solteiras e Criadores(as) de Conteúdo +18 (homem ou mulher)
+🙋‍♂️ *Homem Solteiro com amiga (solteira):* isento de taxa, mas a permanência depende da dela (se a amiga sair, ele também sai)
+👑 *Homem Solteiro comum:* triagem + passe (digite *!planos*)
 
-📸 *Para liberar sua entrada, envie aqui ou no PV:*
-• Foto com 👍 + papel com a data de hoje *OU*
-• Áudio de 5s dizendo seu nome e cidade
+📸 *Para liberar sua entrada, envie no PV da moderação:*
+• Foto simples com 👍 *OU* áudio de 5s falando nome e cidade *(se for casal, foto de ambos juntos ou áudio de ambos)*
 
-💬 Moderação: *@casalzaumofc* — já te atendemos! 🥂🔥`
+📌 *Dúvidas?* Digite *!comofunciona* ou *!regras* — já te atendemos! 🥂🔥`
     );
   }
 
