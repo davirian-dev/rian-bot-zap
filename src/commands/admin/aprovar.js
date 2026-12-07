@@ -104,7 +104,7 @@ O link acima é da nossa *Portaria de Espera* (grupo seguro de recepção). Assi
 • Proibido chamar membros no privado sem autorização mútua.
 • Em encontros presenciais: preservativo obrigatório, higiene em dia e consentimento sempre.
 
-📚 *Guias oficiais:* \`${PREFIX}regras\` | \`${PREFIX}saude\` | \`${PREFIX}privacidade\` | \`${PREFIX}guia\`
+📚 *Guias oficiais:* \`${PREFIX}regras\` | \`${PREFIX}saude\` | \`${PREFIX}privacidade\` | \`${PREFIX}meioliberal\`
 
 Sejam muito bem-vindos e curtam bastante! Qualquer dúvida, é só nos chamar por aqui. 😉🔥`;
     } else if (isMulher) {
@@ -124,7 +124,7 @@ Parabéns, ${nomeLead}! Sua verificação foi aprovada com sucesso e você já f
 📌 *COMO FUNCIONA O ACESSO:*
 Entre na Portaria de Espera acima! Lá a nossa moderação vai te direcionar manualmente para o grupo de Casadas & Solteiras e os demais grupos temáticos.
 
-📚 *Guias oficiais:* \`${PREFIX}regras\` | \`${PREFIX}saude\` | \`${PREFIX}privacidade\` | \`${PREFIX}guia\`
+📚 *Guias oficiais:* \`${PREFIX}regras\` | \`${PREFIX}saude\` | \`${PREFIX}privacidade\` | \`${PREFIX}meioliberal\`
 
 Aproveite com total respeito e privacidade! Abraços, Davi & Mari. 💕`;
     } else {
@@ -153,7 +153,7 @@ Entre na nossa Portaria de Espera pelos links acima. Assim que entrar, a modera�
 • Proibido chamar membros no privado sem autorização prévia.
 • Em encontros presenciais: preservativo obrigatório, higiene em dia e consentimento sempre.
 
-📚 *Guias oficiais:* \`${PREFIX}regras\` | \`${PREFIX}saude\` | \`${PREFIX}privacidade\` | \`${PREFIX}guia\`
+📚 *Guias oficiais:* \`${PREFIX}regras\` | \`${PREFIX}saude\` | \`${PREFIX}privacidade\` | \`${PREFIX}meioliberal\`
 
 Qualquer dúvida, responda aqui diretamente aos administradores. Aproveite os conteúdos sem moderação! 😉🔥`;
     }

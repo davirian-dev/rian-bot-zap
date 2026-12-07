@@ -1,10 +1,10 @@
 import { PREFIX } from "../../config.js";
 
 export default {
-  name: "guia",
+  name: "meioliberal",
   description: "Guia oficial Entenda o Meio Liberal: dicas para casais, solteiros e glossário",
-  commands: ["guia", "meioliberal", "glossario", "iniciantes"],
-  usage: `${PREFIX}guia`,
+  commands: ["meioliberal", "guialiberal", "glossario", "iniciantes"],
+  usage: `${PREFIX}meioliberal`,
 
   handle: async ({ sendReply, sendReact }) => {
     await sendReact("📖");

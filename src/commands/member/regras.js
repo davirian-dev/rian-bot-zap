@@ -3,7 +3,7 @@ import { PREFIX } from "../../config.js";
 export default {
   name: "regras",
   description: "Exibe as regras do grupo Club Casalzaum",
-  commands: ["regras", "rules", "regulamento", "termo"],
+  commands: ["regras", "rules", "regulamento", "termos"],
   usage: `${PREFIX}regras`,
 
   handle: async ({ sendReply, sendReact }) => {
@@ -35,7 +35,7 @@ Ative a *Confirmação em Duas Etapas* no WhatsApp (\`Configurações → Conta 
 📚 *Guias oficiais do Clube:*
 • \`${PREFIX}saude\` — Prevenção de IST, PrEP/PEP e cuidado íntimo
 • \`${PREFIX}privacidade\` — Guia de proteção no WhatsApp
-• \`${PREFIX}guia\` — Entenda o meio liberal e glossário
+• \`${PREFIX}meioliberal\` — Entenda o meio liberal e glossário
 
 _Ao permanecer no grupo, você concorda integralmente com estas regras. @casalzaumofc_`;
 

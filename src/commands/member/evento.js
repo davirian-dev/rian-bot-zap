@@ -2,10 +2,10 @@ import { PREFIX } from "../../config.js";
 import { fetchUpcomingSalvadorEvent } from "../../services/dailyNewsDigest.js";
 
 export default {
-  name: "evento",
+  name: "eventos",
   description: "Mostra o próximo grande evento em Salvador e região para a galera combinar de ir",
-  commands: ["evento", "eventos", "role", "roles", "salvador"],
-  usage: `${PREFIX}evento`,
+  commands: ["eventos", "agendassa", "rolessa", "proximoevento"],
+  usage: `${PREFIX}eventos`,
 
   handle: async ({ sendReply, sendReact }) => {
     await sendReact("🎉");
