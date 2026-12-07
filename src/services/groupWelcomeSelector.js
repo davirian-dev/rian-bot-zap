@@ -23,7 +23,7 @@ export function obterMensagemBoasVindasGrupo(grupoNome) {
 
 Aqui é apenas a *recepção e triagem*. O *Club Casalzaum* é uma comunidade liberal adulta (+18) com *12 subgrupos temáticos* (resenha, prévias, dicas, festas e encontros reais com sigilo e respeito) — o movimento rola lá dentro do *Grupo Principal* após a liberação.
 
-✅ *Grátis:* Casais, Mulheres Solteiras e Criadores(as) de Conteúdo +18 (homem ou mulher)
+✅ *Grátis:* Casais *(entrando juntos: esposo e esposa — se só o esposo entrar, entra como solteiro e paga; esposa sozinha OK)*, Mulheres Solteiras e Criadores(as) de Conteúdo +18 (homem ou mulher)
 🙋‍♂️ *Homem Solteiro com amiga (solteira):* isento de taxa, mas a permanência depende da dela (se a amiga sair, ele também sai)
 👑 *Homem Solteiro comum:* triagem + passe (digite *!planos*)
 

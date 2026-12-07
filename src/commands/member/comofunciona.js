@@ -20,7 +20,7 @@ A *Portaria* é apenas a nossa recepção de segurança (sala de espera) para ba
 ✅ *2. COMO ENTRAR NO GRUPO PRINCIPAL:*
 1️⃣ Envie sua *ficha de triagem* no privado (PV) da moderação / Davi & Mari.
 2️⃣ Mande a *verificação rápida anti-fake* no PV: uma foto simples fazendo 👍 OU um áudio de 5 segundos dizendo seu nome e cidade.
-   • *Casais, Mulheres Solteiras e Criadores(as) de Conteúdo (homem ou mulher):* entrada 100% gratuita!
+   • *Casais, Mulheres Solteiras e Criadores(as) de Conteúdo (homem ou mulher):* entrada 100% gratuita! *(Regra de casal: o casal entra junto — se apenas o esposo entrar sozinho, entra como Homem Solteiro e paga o passe; se a esposa entrar sozinha, OK).*
    • *Homem Solteiro com amiga (solteira):* isento de taxa, mas a permanência dele depende da dela (se a amiga sair, ele também sai).
    • *Homens Solteiros (comuns):* entrada mediante triagem + passe (digite \`${PREFIX}planos\`).
 
