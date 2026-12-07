@@ -15,20 +15,23 @@ export default {
 Revise suas configurações para manter sua conta e sua privacidade blindadas:
 
 🔒 *1. PROTEÇÕES ATIVADAS NO GRUPO:*
-• Privacidade avançada do chat ativada.
-• Salvamento automático de mídias na galeria desativado.
-• Meta AI e exportação do chat bloqueadas.
+• *Mensagens temporárias (24 horas):* Todas as mensagens do grupo são apagadas automaticamente após 24h, garantindo mais discrição e tranquilidade.
+• *Visualização única obrigatória:* Mídias sensíveis no grupo seguem a regra de visualização única.
 
-📱 *2. PROTEJA SUA CONTA:*
+📱 *2. EVITE ENCHER A MEMÓRIA & GALERIA:*
+• *Desative o download automático:* \`WhatsApp → Configurações → Armazenamento e dados → Download automático de mídia\` (desmarque fotos/vídeos no Wi-Fi e dados móveis).
+• *Oculte mídias da galeria:* \`Configurações → Conversas → Visibilidade de mídia\` (desative para não salvar fotos/vídeos na galeria do celular).
+
+🔐 *3. PROTEJA SUA CONTA:*
 • *Confirmação em duas etapas (2FA):* \`WhatsApp → Configurações → Conta → Confirmação em duas etapas\`. Crie seu PIN de 6 dígitos e nunca compartilhe códigos.
 • *Dispositivos conectados:* encerre qualquer sessão que você não reconheça.
 • *Bloqueio do app:* ative digital, reconhecimento facial ou senha de tela.
 
-👁️ *3. REFORCE SUA PRIVACIDADE:*
+👁️ *4. REFORCE SUA PRIVACIDADE:*
 • Limite foto, recado, status e visto por último apenas a contatos ou pessoas escolhidas.
 • Restrinja quem pode adicionar você em grupos e confira em \`Configurações → Privacidade → Avançadas\` o bloqueio de mensagens desconhecidas.
 
-⚠️ *4. CUIDADO COM GOLPES & CONTEÚDO:*
+⚠️ *5. CUIDADO COM GOLPES & CONTEÚDO:*
 • Nunca compartilhe fotos, vídeos, prints ou números de outros membros sem autorização.
 • Desconfie de pedidos de dinheiro, códigos ou links estranhos. Bloqueie e avise a moderação com print.
 
