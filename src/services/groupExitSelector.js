@@ -20,8 +20,7 @@ export function obterMensagemSaidaGrupo(grupoNome) {
   // 1. 🔑 PORTARIA & RECEPÇÃO SEGURA
   if (g.includes("portaria")) {
     return (
-`🚪 @member acabou de sair da Portaria.
-Não completou a triagem ou preferiu não prosseguir com a verificação. Se decidir retornar no futuro para fazer a triagem com segurança, as portas estarão abertas! 🥂`
+`🚪 @member saiu da Portaria antes de concluir a triagem. Portas abertas se quiser voltar! 🥂`
     );
   }
 
