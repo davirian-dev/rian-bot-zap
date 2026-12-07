@@ -1,0 +1,33 @@
+import { PREFIX } from "../../config.js";
+
+export default {
+  name: "comofunciona",
+  description: "Explica o que é a Portaria de Espera e como entrar no Grupo Principal do Club Casalzaum",
+  commands: ["comofunciona", "principal", "grupoprincipal"],
+  usage: `${PREFIX}comofunciona`,
+
+  handle: async ({ sendReply, sendReact }) => {
+    await sendReact("🚪");
+
+    const msg =
+`🚪 *O QUE É A PORTARIA E COMO ENTRAR NO GRUPO PRINCIPAL?* 👑
+
+Se você acabou de chegar aqui na *Portaria de Espera*, calma que é bem simples:
+
+📌 *1. O QUE É ESTE GRUPO?*
+A *Portaria* é apenas a nossa recepção de segurança (sala de espera) para barrar perfis fakes. Os papos, prévias e encontros acontecem lá dentro nos *12 grupos temáticos* e no *Grupo Principal*!
+
+✅ *2. COMO ENTRAR NO GRUPO PRINCIPAL:*
+1️⃣ Envie sua *ficha de triagem* no privado (PV) da moderação / Davi & Mari.
+2️⃣ Mande a *verificação rápida anti-fake* no PV: uma foto simples fazendo 👍 OU um áudio de 5 segundos dizendo seu nome e cidade.
+   • *Casais e Mulheres Solteiras:* entrada 100% gratuita!
+   • *Homens Solteiros:* entrada mediante triagem + passe (digite \`${PREFIX}planos\`).
+
+⏳ *3. E DEPOIS QUE EU MANDAR?*
+É só aguardar aqui na Portaria! A aprovação é feita *manualmente* pelo Davi e pela moderação, que colocam vocês direto nos grupos principais.
+
+📚 *Guias úteis:* \`${PREFIX}regras\` | \`${PREFIX}saude\` | \`${PREFIX}privacidade\` | \`${PREFIX}meioliberal\``;
+
+    await sendReply(msg);
+  },
+};

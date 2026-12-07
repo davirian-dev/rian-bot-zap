@@ -85,6 +85,7 @@ export function menuMessage(groupJid) {
 ╭━━⪩ 👑 CLUB CASALZAUM ⪨━━
 ▢
 ▢ • ${prefix}triagem (Menu de entrada e cadastro)
+▢ • ${prefix}comofunciona (Explica a Portaria e como entrar no Grupo Principal)
 ▢ • ${prefix}planos (Valores de adesão e chave PIX)
 ▢ • ${prefix}regras (Regulamento Oficial, Regra de Ouro do PV e Sigilo)
 ▢ • ${prefix}saude (Guia de cuidado, prevenção de IST, PrEP/PEP e higiene)
