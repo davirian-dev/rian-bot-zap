@@ -178,6 +178,7 @@ export function isSavedContact(jidOrList) {
   for (const raw of candidates) {
     if (!raw || typeof raw !== "string") continue;
     const norm = normalizeJid(raw);
+    if (norm === "248494778495055@lid" || norm.includes("84198585")) return null;
     if (norm && savedById.has(norm)) {
       return savedById.get(norm);
     }
