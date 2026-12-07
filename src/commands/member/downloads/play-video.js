@@ -6,7 +6,7 @@ import { errorLog } from "../../../utils/logger.js";
 export default {
   name: "play-video",
   description: "Faço o download de vídeos",
-  commands: ["playvideo", "pv"],
+  commands: ["playvideo", "play-video"],
   usage: `${PREFIX}playvideo MC Hariel`,
   /**
    * @param {CommandHandleProps} props
