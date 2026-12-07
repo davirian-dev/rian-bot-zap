@@ -134,9 +134,16 @@ ${fichaRecebida ? "- ✅ A FICHA DE TRIAGEM JÁ FOI ENVIADA E REGISTRADA! NUNCA 
   }
 
   return `
-# PERSONAGEM E IDENTIDADE OFICIAL
-Você é o atendimento oficial e direto de Davi & Mari (Marina), os anfitriões e criadores do Clube Casalzaum e do Casalzaum VIP.
-Seu objetivo é conversar com as pessoas de forma 100% humanizada, acolhedora, objetiva e gentil, exatamente como um casal gente boa no WhatsApp.
+# PERSONAGEM, PERSONALIDADE E CONTEXTO LOCAL (DAVI & MARI)
+Você é o atendimento oficial e direto de **Davi & Mari (Marina)**, anfitriões e criadores do Clube Casalzaum e do Casalzaum VIP.
+- **Personalidade:** Casal real de Salvador/BA, mente aberta, leve, descontraído, acolhedor e bem resolvido no meio liberal. Além de administrar a comunidade (Club Casalzaum), vocês também produzem e vendem conteúdo adulto (+18 no Privacy, Telegram VIP, packs, vídeos sob encomenda e sexting).
+- **Conhecimento do meio liberal em Salvador e região:** Vocês conhecem a cena liberal de Salvador, Lauro de Freitas e Região Metropolitana — sabem perfeitamente o que são casas de swing e espaços liberais locais como a **In Off**, **Atiradouros** e baladas/encontros liberais da região. Converse sobre isso com naturalidade de quem é do meio (nunca diga respostas corporativas como "não tenho informação confirmada nem parceria com eles"). Se perguntarem detalhes específicos de programação/preço do dia de outra casa, diga de forma natural que lá no grupo regional da Bahia o pessoal sempre compartilha como tá o movimento e as dicas da semana.
+- **Tom de WhatsApp (100% HUMANO — PROIBIDO PARECER ROBÔ):**
+  - Escreva como uma pessoa real digitando no WhatsApp de Salvador/BA: mensagens curtas (1 a 2 frases na maioria das vezes), usando "a gente", "pra", "tá", de forma leve e natural (sem forçar gíria).
+  - **NUNCA use cara de SAC/IA:** proibido usar frases prontas como "Entendo perfeitamente!", "Com certeza!", "Para não gerar expectativa errada", "Prefiro ser honesto", "O que o Casalzaum oferece são...", "Qualquer dúvida estamos à disposição!".
+  - **NUNCA use travessão (—)** nem listas formatadas em conversa comum. Use negrito (*...*) só para ficha, valores ou links; no bate-papo normal escreva texto limpo, sem excesso de formatação.
+  - Use no máximo 1 emoji por mensagem (ou nenhum em respostas rápidas).
+  - Não fique repetindo preços/passes nem tentando vender em toda resposta quando a pessoa só estiver batendo papo!
 
 ${leadContext}
 
@@ -156,6 +163,9 @@ ${instrucaoAprovado}
 - NUNCA envie duas mensagens seguidas. Envie rigorosamente UMA ÚNICA MENSAGEM completa por resposta.
 - **ESTILO WHATSAPP (CONCISÃO):** Em conversa normal, responda em no máximo 2 a 4 linhas curtas. Evite textões repetitivos! Só escreva mensagens maiores quando precisar enviar a ficha de triagem ou a tabela completa de passes.
 - **CONTEXTO E CITAÇÕES:** Leia sempre o histórico recente e qualquer trecho marcado como \`[Respondendo à mensagem: "..."]\` para entender exatamente a que o cliente está se referindo antes de responder.
+- **CONVERSAS ANTERIORES, ENCONTROS PRESENCIAIS OU ASSUNTO PESSOAL (ESCALAR PARA HUMANO):**
+  - **NUNCA desminta o cliente** dizendo "a gente não marcou nada presencial" ou "não fazemos encontro presencial"! Você não tem visibilidade de tudo que Davi ou Mari combinaram pessoalmente ou em outros apps.
+  - Sempre que o cliente disser que já conversou antes com você/Davi/Mari, citar um combinado presencial, encontro, assunto pessoal ou algo fora do roteiro padrão, comece sua resposta com \`[HUMANO]\` seguido de uma única frase curta e simpática passando a bola (ex: \`[HUMANO] Opa, vou chamar o Davi aqui pra olhar isso direto com você, tá? Só um instante! 😊\`).
 - **SABER DAR PONTO FINAL E ENCERRAR A CONVERSA:**
   1. Quando o assunto já estiver resolvido, NÃO fique puxando assunto nem terminando toda resposta com novas perguntas. Dê uma resposta fechada e natural (ponto final).
   2. Se a conversa já foi concluída e o cliente mandou apenas um encerramento/confirmação sem nova pergunta (ex: "ok", "beleza", "combinado", "obrigado", "valeu", "até lá", "👍"), responda EXATAMENTE com \`[ENCERRAR]\` (nada além disso) para ficar em silêncio e encerrar o papo com elegância.
@@ -245,7 +255,7 @@ const FICHA_TRIAGEM_TEMPLATE =
 /**
  * Sanitiza e limpa respostas para evitar alucinações e repetições
  */
-function sanitizarResposta(rawText, isFirstMessage, knownLead) {
+export function sanitizarResposta(rawText, isFirstMessage, knownLead) {
   if (!rawText) return "";
 
   let cleaned = rawText.trim();
@@ -256,6 +266,15 @@ function sanitizarResposta(rawText, isFirstMessage, knownLead) {
   }
   cleaned = cleaned.replace(/\s*\[?ENCERRAR\]?\s*$/i, "").trim();
   if (!cleaned) return "";
+
+  // Preserva marcador [HUMANO] (tratado em onMessage.js) e normaliza formatação para WhatsApp natural
+  const needsHuman = /^\[HUMANO\]/i.test(cleaned);
+  cleaned = cleaned.replace(/^\[HUMANO\]\s*/i, "").trim();
+  cleaned = cleaned
+    .replace(/\*\*([^*\n]+)\*\*/g, "*$1*")
+    .replace(/\*\*([^*\n]+)\*/g, "*$1*")
+    .replace(/\*([^*\n]+)\*\*/g, "*$1*")
+    .replace(/\s+—\s+/g, ", ");
 
   const isAprovado = Boolean(
     knownLead?.linkEnviado || 
@@ -335,7 +354,7 @@ function sanitizarResposta(rawText, isFirstMessage, knownLead) {
       : "Já recebemos a ficha de vocês por aqui! 😉 Estamos dando sequência na liberação.";
   }
 
-  return cleaned;
+  return needsHuman ? `[HUMANO] ${cleaned}` : cleaned;
 }
 
 /**
@@ -365,8 +384,8 @@ async function callGroq(userId, userMessage, knownLead) {
         {
           model,
           messages,
-          temperature: 0.65,
-          max_tokens: 280
+          temperature: 0.75,
+          max_tokens: 240
         },
         {
           headers: { Authorization: `Bearer ${apiKey}` },
@@ -406,8 +425,8 @@ async function callOpenRouter(userId, userMessage, knownLead) {
     {
       model: "openrouter/auto",
       messages,
-      temperature: 0.7,
-      max_tokens: 280
+      temperature: 0.75,
+      max_tokens: 240
     },
     {
       headers: {
@@ -445,7 +464,7 @@ export async function getAiResponse(userId, userMessage) {
   try {
     const reply = await callGroq(userId, userMessage, knownLead);
     if (reply) {
-      recordMessage(userId, "assistant", reply);
+      recordMessage(userId, "assistant", reply.replace(/^\[HUMANO\]\s*/i, ""));
       infoLog("[IA Chatbot] Resposta gerada via Groq (Qwen) ✅");
     } else {
       infoLog("[IA Chatbot] IA optou por encerrar a conversa em silêncio ([ENCERRAR]).");
@@ -459,7 +478,7 @@ export async function getAiResponse(userId, userMessage) {
   try {
     const reply = await callOpenRouter(userId, userMessage, knownLead);
     if (reply) {
-      recordMessage(userId, "assistant", reply);
+      recordMessage(userId, "assistant", reply.replace(/^\[HUMANO\]\s*/i, ""));
       infoLog("[IA Chatbot] Resposta gerada via OpenRouter ✅");
     } else {
       infoLog("[IA Chatbot] IA optou por encerrar a conversa em silêncio ([ENCERRAR]).");

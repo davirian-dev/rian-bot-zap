@@ -130,6 +130,27 @@ export function detectMediaType(pvMsg) {
   return "";
 }
 
+async function notificarModHumano(socket, remoteJid, combinedText) {
+  if (!OWNER_LID || !remoteJid || remoteJid === OWNER_LID) return;
+  try {
+    const lead = obterLeadPorTelefone(remoteJid);
+    const nome = lead?.nome || remoteJid.split("@")[0];
+    const fone = remoteJid.replace(/@.*/, "");
+    const resumo = String(combinedText || "").slice(0, 180);
+    const texto =
+      `🙋 *Atendimento humano necessário no PV*\n` +
+      `👤 *Nome:* ${nome}\n` +
+      `📱 *Contato:* ${fone}\n` +
+      `💬 *Mensagem:* "${resumo}"\n` +
+      `⏸️ _Bot pausado por 30 min neste contato._`;
+    const sent = await socket.sendMessage(OWNER_LID, { text: texto });
+    if (sent?.key?.id) botSentMessageIds.add(sent.key.id);
+    infoLog(`[Moderação] Alerta de escalonamento humano enviado para OWNER_LID (${nome}).`);
+  } catch (err) {
+    errorLog(`[Moderação] Falha ao enviar alerta humano: ${err.message}`);
+  }
+}
+
 async function notificarModVerificacao(socket, remoteJid, webMessage, mediaType = "mídia") {
   if (!OWNER_LID || !remoteJid || remoteJid === OWNER_LID) return;
   const lastAlert = verificationAlertMap.get(remoteJid) || 0;
@@ -544,20 +565,30 @@ export async function onMessage({ socket, event, startProcess }) {
               }
 
               if (respostaFinal && respostaFinal.trim()) {
-                const sentMsg = await socket.sendMessage(remoteJid, {
-                  text: respostaFinal,
-                });
-                if (sentMsg?.key?.id) {
-                  botSentMessageIds.add(sentMsg.key.id);
-                  if (botSentMessageIds.size > 2000) {
-                    const first = botSentMessageIds.values().next().value;
-                    botSentMessageIds.delete(first);
-                  }
+                const escalateToHuman = /^\[HUMANO\]/i.test(respostaFinal.trim());
+                const textoParaEnviar = respostaFinal.replace(/^\[HUMANO\]\s*/i, "").trim();
+
+                if (escalateToHuman) {
+                  humanPauseMap.set(remoteJid, Date.now() + 30 * 60 * 1000);
+                  notificarModHumano(socket, remoteJid, combinedText);
                 }
-                userState.lastResponseTime = Date.now();
-                infoLog(
-                  `[WhatsApp PV] Mensagem única enviada com sucesso para ${remoteJid} ✅`,
-                );
+
+                if (textoParaEnviar) {
+                  const sentMsg = await socket.sendMessage(remoteJid, {
+                    text: textoParaEnviar,
+                  });
+                  if (sentMsg?.key?.id) {
+                    botSentMessageIds.add(sentMsg.key.id);
+                    if (botSentMessageIds.size > 2000) {
+                      const first = botSentMessageIds.values().next().value;
+                      botSentMessageIds.delete(first);
+                    }
+                  }
+                  userState.lastResponseTime = Date.now();
+                  infoLog(
+                    `[WhatsApp PV] Mensagem única enviada com sucesso para ${remoteJid} ✅`,
+                  );
+                }
               }
 
               try {
