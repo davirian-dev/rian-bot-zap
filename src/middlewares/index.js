@@ -156,12 +156,16 @@ const BLOCKED_INVITE_OR_SPAM_DOMAINS = [
 const SPAM_PHRASE_PATTERN =
   /\b(ganhe dinheiro|renda extra|urubu do pix|pix premiado|chama no pv|entre no (?:meu |nosso )?grupo|entra no (?:meu |nosso )?grupo|grupo vip gr[aá]tis|pack de fotos|pack vazado|tigrinho|fortune tiger)\b/i;
 
-export function isSpamOrBlockedLink(text) {
+export function isSpamOrBlockedLink(text, strict = false) {
   if (!text || typeof text !== "string") {
     return false;
   }
 
   const lower = text.toLowerCase();
+
+  if (strict) {
+    return isLink(text);
+  }
 
   if (
     OFFICIAL_SAFE_LINK_FRAGMENTS.some((safe) =>

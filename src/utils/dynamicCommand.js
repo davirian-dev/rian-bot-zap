@@ -141,7 +141,9 @@ export async function dynamicCommand(paramsHandler, startProcess) {
   const isGroup = remoteJid?.endsWith("@g.us");
   const activeGroup = isGroup && isActiveGroup(remoteJid);
 
-  if (activeGroup && isActiveAntiLinkGroup(remoteJid) && isSpamOrBlockedLink(fullMessage)) {
+  const isPortaria = remoteJid === "120363430157797204@g.us";
+
+  if (activeGroup && isActiveAntiLinkGroup(remoteJid) && isSpamOrBlockedLink(fullMessage, isPortaria)) {
     if (!userLid) {
       return;
     }
