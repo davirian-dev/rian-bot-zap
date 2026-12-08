@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { OWNER_LID, OWNER_NUMBER } from "../config.js";
+import { OWNER_LID } from "../config.js";
 import { getActiveSocket } from "../connection.js";
 import { loadBlacklist } from "../commands/admin/blacklist.js";
 import { onlyNumbers } from "../utils/index.js";
@@ -123,7 +123,7 @@ export function agendarPesquisaSaida({ remoteJid, userLid, data, author, grupoNo
     if (!jid || !digits) return false;
 
     // Ignora dono/bot
-    const ownerDigits = onlyNumbers(OWNER_NUMBER);
+    const ownerDigits = onlyNumbers(OWNER_LID);
     if (
       jid === OWNER_LID ||
       jid.includes("160602467102822") ||
@@ -260,7 +260,7 @@ export async function handleExitFeedbackReply(socket, webMessage, text) {
       text: "Muito obrigado pelo retorno! 🙏 Anotamos aqui com carinho pra melhorar cada vez mais o Club. As portas ficam sempre abertas quando quiser voltar! 😊",
     });
 
-    const ownerTarget = OWNER_LID || (OWNER_NUMBER ? `${onlyNumbers(OWNER_NUMBER)}@s.whatsapp.net` : "");
+    const ownerTarget = OWNER_LID || "";
     if (ownerTarget) {
       await socket.sendMessage(ownerTarget, {
         text:
