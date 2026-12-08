@@ -17,6 +17,7 @@ import {
 import { extractUserLid, onlyNumbers } from "../utils/index.js";
 import { errorLog } from "../utils/logger.js";
 import { loadBlacklist } from "../commands/admin/blacklist.js";
+import { agendarPesquisaSaida } from "../services/exitFeedbackService.js";
 
 const recentParticipantEvents = new Map();
 const DEDUP_TTL_MS = 10_000;
@@ -94,6 +95,7 @@ export async function onGroupParticipantsUpdate({
   remoteJid,
   socket,
   action,
+  author,
 }) {
   try {
     if (!remoteJid.endsWith("@g.us")) {
@@ -171,7 +173,7 @@ export async function onGroupParticipantsUpdate({
       });
 
       console.log(`[Welcome] ✅ Boas-vindas enviada para @${userNumber} no grupo "${grupoNome || remoteJid}"!`);
-    } else if (isActiveExitGroup(remoteJid) && action === "remove") {
+    } else if (action === "remove") {
       let grupoNome = "";
       let meta = null;
       try {
@@ -185,15 +187,14 @@ export async function onGroupParticipantsUpdate({
         return;
       }
 
-      // Seleciona a mensagem especializada de saída para o grupo específico (Portaria, Geral, etc.)
-      const templateExit = grupoNome
-        ? obterMensagemSaidaGrupo(grupoNome)
-        : exitMessage || getExitMessage();
-      const { text, mentions } = applyMemberPlaceholder(templateExit, userLid);
-
-      await socket.sendMessage(remoteJid, {
-        text,
-        mentions,
+      // Mensagem pública de saída desativada para evitar efeito manada;
+      // dispara pesquisa discreta no PV apenas para saída voluntária (com travas anti-ban).
+      agendarPesquisaSaida({
+        remoteJid,
+        userLid,
+        data,
+        author,
+        grupoNome,
       });
     }
   } catch (error) {

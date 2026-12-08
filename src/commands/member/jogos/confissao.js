@@ -46,7 +46,9 @@ export default {
   handle: async ({
     fullArgs,
     remoteJid,
+    socket,
     sendText,
+    sendReply,
     sendReact,
   }) => {
     const texto = (fullArgs || "").trim();
@@ -54,18 +56,36 @@ export default {
     await sendReact("🤫");
 
     if (texto) {
-      return sendText(
-        `🤫 *CONFISSÃO / CONTO ANÔNIMO* 🔥\n\n` +
+      const payload =
+        `🤫 *CONFISSÃO ANÔNIMA DO CLUB* 🔥\n\n` +
         `_"${texto}"_\n\n` +
-        `👀 _O que vocês acham disso? Reajam ou comentem!_`
-      );
+        `👀 _O que vocês acham disso? Reajam ou comentem!_\n` +
+        `💌 _Quer confessar no sigilo? Mande *${PREFIX}confissao seu texto* no meu PV!_`;
+
+      // Se enviado no PV do bot, publica 100% anônimo no grupo Geral
+      if (!remoteJid?.endsWith("@g.us") && socket) {
+        const geralJid =
+          process.env.CLUB_CASALZAUM_GROUP_JID ||
+          (process.env.DAILY_DIGEST_JIDS || "")
+            .split(",")
+            .map((j) => j.trim())
+            .find((j) => j.endsWith("@g.us")) ||
+          "120363431011611307@g.us";
+
+        await socket.sendMessage(geralJid, { text: payload });
+        return sendReply(
+          "✅ Sua confissão foi publicada *100% anonimamente* no grupo *🥂 Geral | Club Casalzaum*! 🤫🔥"
+        );
+      }
+
+      return sendText(payload);
     }
 
     const sorteada = drawFromDeck(remoteJid, "confissao", CONFISSOES_PRONTAS);
     return sendText(
       `🤫 *CONFISSÃO DA RODADA* 🔥\n\n` +
       `_"${sorteada}"_\n\n` +
-      `💬 _Quer mandar a sua? Use: *${PREFIX}confissao seu texto*_`
+      `💬 _Quer mandar a sua no sigilo? Envie *${PREFIX}confissao seu texto* no meu PV!_`
     );
   },
 };

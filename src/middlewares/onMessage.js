@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DATABASE_DIR, DEVELOPER_MODE, OWNER_LID } from "../config.js";
 import { getAiResponse, recordMessage } from "../services/aiChatbot.js";
+import { handleExitFeedbackReply } from "../services/exitFeedbackService.js";
 import {
   registrarMensagemAntiDelete,
   verificarMensagemApagada,
@@ -325,6 +326,19 @@ export async function onMessage({ socket, event, startProcess }) {
           : trimmed;
       const mediaType = detectMediaType(pvMsg);
       const hasVerificationMedia = Boolean(mediaType);
+
+      // 0. CAPTURA DE RESPOSTA À PESQUISA DISCRETA DE SAÍDA DE GRUPO
+      if (
+        trimmed &&
+        !webMessage.key.fromMe &&
+        !trimmed.startsWith("!") &&
+        !trimmed.startsWith("/") &&
+        !trimmed.startsWith("=")
+      ) {
+        if (await handleExitFeedbackReply(socket, webMessage, trimmed)) {
+          return;
+        }
+      }
 
       // 1. COMANDOS DO TAKESHI BOT COM PREFIXO (!, /, =)
       if (

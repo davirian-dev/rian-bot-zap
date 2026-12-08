@@ -8,9 +8,13 @@ import { getWeeklyQuizRanking } from "./quizRanking.js";
 import { onlyNumbers } from "../utils/index.js";
 import { errorLog, infoLog, warningLog } from "../utils/logger.js";
 import { pickNextNichePoll } from "./nichePolls.js";
+import { isOptedOutFromGames } from "./gameOptOut.js";
+import { lerContatosGrupos } from "./groupMembersSaver.js";
+import { formatWeeklyOffersMessage } from "../commands/admin/oferta.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.resolve(__dirname, "../../database/weekly-agenda-state.json");
+const EVENTO_SALVADOR_FILE = path.resolve(__dirname, "../../database/evento-salvador.json");
 
 const DEFAULT_GROUP_JIDS = {
   geral: "120363431011611307@g.us",
@@ -21,7 +25,34 @@ const DEFAULT_GROUP_JIDS = {
   festas: "120363411572682861@g.us",
   casaisSolteiras: "120363411525326617@g.us",
   casadasSolteiras: "120363428541092914@g.us",
+  ofertas: "120363412978423182@g.us",
 };
+
+const QUEM_TEM_SEXTA_HOT = [
+  "Quem tem mais chances de topar um rolê liberal de última hora hoje à noite?",
+  "Quem tem mais chances de mandar foto em visualização única no grupo errado?",
+  "Quem tem mais chances de puxar um ménage no primeiro encontro?",
+  "Quem tem mais chances de transformar um jantar tranquilo em 4 horas de motel?",
+  "Quem tem mais chances de mandar a cantada mais ousada no privado de alguém daqui?",
+  "Quem tem mais chances de sugerir uma troca de casais no meio da festa?",
+  "Quem tem mais chances de perder a linha depois de dois shots de tequila?",
+  "Quem tem mais chances de fazer cara de anjo no grupo e ser o(a) mais safado(a) no off?",
+  "Quem tem mais chances de dar match com alguém do próprio grupo no off?",
+  "Quem tem mais chances de estender o pernoite no motel porque o clima não esfriou?",
+];
+
+function lerEventoSalvadorBloco() {
+  try {
+    if (!fs.existsSync(EVENTO_SALVADOR_FILE)) return "";
+    const ev = JSON.parse(fs.readFileSync(EVENTO_SALVADOR_FILE, "utf-8"));
+    const titulo = String(ev?.titulo || ev?.nome || ev?.title || "").trim();
+    if (!titulo) return "";
+    const detalhes = [ev?.data, ev?.local, ev?.descricao].filter(Boolean).join(" • ");
+    return `\n\n📍 *DESTAQUE DO FDS EM SALVADOR:*\n*${titulo}*${detalhes ? `\n_${detalhes}_` : ""}`;
+  } catch {
+    return "";
+  }
+}
 
 // Enquetes de nicho (múltipla escolha, sem @todos) distribuídas pelos grupos ativos.
 const NICHE_POLL_SCHEDULE = [
@@ -48,11 +79,11 @@ const AGENDA_BY_DAY = {
     key: "terca",
     envKey: "AGENDA_TERCA_JID",
     time: "18:00",
-    title: "💬 *TERÇA DO CONTO ERÓTICO*",
+    title: "🤫 *TERÇA DAS CONFISSÕES ANÔNIMAS & ÁUDIOS*",
     message:
-      "Hoje é dia de soltar a imaginação! 😈✨\n\n" +
-      "Qual foi a experiência real mais marcante (ou fantasia que você ainda quer viver)? Pode mandar em texto ou áudio!\n\n" +
-      "🔥 _Reage com 🔥 quem vai acompanhar os relatos de hoje!_",
+      "Hoje é dia de soltar a imaginação no sigilo! 😈🎙️\n\n" +
+      `💌 *Confissão 100% Anônima:* mande \`${PREFIX}confissao seu relato ou fantasia\` no **PV do bot** e eu publico aqui no Geral **sem revelar quem mandou**!\n\n` +
+      "🎙️ *Desafio relâmpago:* quem tem coragem de mandar um áudio de 10s contando uma fantasia?",
   },
   3: {
     key: "quarta",
@@ -79,10 +110,10 @@ const AGENDA_BY_DAY = {
     envKey: "AGENDA_QUINTA_JID",
     defaultJids: [DEFAULT_GROUP_JIDS.criadores],
     time: "18:00",
-    title: "👑 *QUINTA DAS CRIADORAS*",
+    title: "👑 *QUINTA DAS CRIADORAS & VITRINE ABERTA*",
     message:
       "Dia de dar destaque para as nossas criadoras parceiras e conteúdos VIP! 💎🔥\n\n" +
-      "Criadoras de plantão: podem divulgar suas prévias e responder perguntas da galera! Membros: qual estilo de conteúdo vocês mais curtem?\n\n" +
+      `✨ *Vitrine Relâmpago liberada agora:* criadoras podem mandar seu teaser com \`${PREFIX}vitrine [frase / @]\` e responder perguntas da galera!\n\n` +
       `👉 _Cardápio oficial com \`${PREFIX}vip\` ou \`${PREFIX}acervo\`_\n` +
       "💎 _Prévias e VIP sem censura no Telegram: https://t.me/casalzaumofc_bot_",
   },
@@ -342,7 +373,8 @@ export function startWeeklyAgenda(socket) {
               : [getFallbackGroupJid()].filter(Boolean));
 
         if (targetJids.length > 0) {
-          const text = `${agenda.title}\n\n${agenda.message}`;
+          const eventoExtra = agenda.key === "sexta" ? lerEventoSalvadorBloco() : "";
+          const text = `${agenda.title}\n\n${agenda.message}${eventoExtra}`;
           for (const targetJid of targetJids) {
             try {
               await liveSocket.sendMessage(targetJid, { text });
@@ -512,6 +544,80 @@ export function startWeeklyAgenda(socket) {
         state.sentNichePollSlots = sentPollSlots.slice(-60);
         state.usedNichePolls = usedNichePolls;
         saveState(state);
+      }
+
+      // 6. Sábado às 14:00 BRT: Drop de Ofertas & Cupons no grupo Promoções & Ofertas (sem @todos)
+      const offersTime = process.env.OFFERS_DROP_TIME || "14:00";
+      if (dayOfWeek === 6 && timeStr >= offersTime && state.lastOffersDropDate !== dateKey) {
+        const offersTargetJid = (process.env.PROMOCOES_JID || DEFAULT_GROUP_JIDS.ofertas).trim();
+        if (offersTargetJid && offersTargetJid.endsWith("@g.us")) {
+          const offersText = formatWeeklyOffersMessage();
+          await liveSocket.sendMessage(offersTargetJid, { text: offersText });
+          infoLog(`WeeklyAgenda: Drop de Ofertas enviado para ${offersTargetJid}`);
+
+          state.lastOffersDropDate = dateKey;
+          saveState(state);
+        }
+      }
+
+      // 7. Sexta às 20:00 BRT: Rodada automática de "Quem Tem Mais Chances (+18)" no Geral (enquete com 4 membros ativos)
+      const fridayGameTime = process.env.FRIDAY_GAME_TIME || "20:00";
+      if (dayOfWeek === 5 && timeStr >= fridayGameTime && state.lastFridayGameDate !== dateKey) {
+        const gameTargetJid = (process.env.FRIDAY_GAME_JID || DEFAULT_GROUP_JIDS.geral).trim();
+        if (gameTargetJid && gameTargetJid.endsWith("@g.us")) {
+          const meta = await liveSocket.groupMetadata(gameTargetJid).catch(() => null);
+          const botNum = onlyNumbers(liveSocket?.user?.id || "");
+          const contatos = lerContatosGrupos();
+          const nomesPorNum = new Map();
+          for (const c of contatos) {
+            const num = onlyNumbers(c?.fone || c?.jid || "");
+            if (num && c?.nome) nomesPorNum.set(num, c.nome);
+          }
+
+          const elegiveis = (meta?.participants || [])
+            .map((p) => {
+              const id = p?.id || "";
+              const num = onlyNumbers(id);
+              return { id, num, nome: nomesPorNum.get(num) || `Membro ${num.slice(-4)}` };
+            })
+            .filter((c) => c.id && c.num && c.num !== botNum && !isOptedOutFromGames(c.id));
+
+          // Embaralha e pega 4 indicados
+          for (let i = elegiveis.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [elegiveis[i], elegiveis[j]] = [elegiveis[j], elegiveis[i]];
+          }
+          const sorteados = elegiveis.slice(0, 4);
+
+          if (sorteados.length >= 2) {
+            const usedIdx = Number(state.lastFridayGameIdx ?? -1);
+            const nextIdx = (usedIdx + 1) % QUEM_TEM_SEXTA_HOT.length;
+            const pergunta = QUEM_TEM_SEXTA_HOT[nextIdx];
+            const mencoes = sorteados.map((s) => s.id);
+            const lista = sorteados.map((s, i) => `${i + 1}. @${s.num}`).join("\n");
+
+            await liveSocket.sendMessage(gameTargetJid, {
+              text:
+                `🗳️ *ESQUENTA DE SEXTA — QUEM TEM MAIS CHANCES? (+18)* 🔥\n\n` +
+                `❓ *${pergunta}*\n\n` +
+                `🎯 *Indicados da rodada:*\n${lista}\n\n` +
+                `👇 _Vote na enquete abaixo!_`,
+              mentions: mencoes,
+            });
+            await sendGroupPoll(
+              liveSocket,
+              gameTargetJid,
+              `🔥 ${pergunta}`.slice(0, 250),
+              sorteados.map((s) => `${s.nome} (final ${s.num.slice(-4)})`.slice(0, 95)),
+              true,
+            );
+            infoLog(`WeeklyAgenda: rodada automática de Quem Tem Hot enviada para ${gameTargetJid}`);
+            state.lastFridayGameIdx = nextIdx;
+          }
+
+          state.lastFridayGameDate = dateKey;
+          saveState(state);
+        }
       }
     } catch (err) {
       errorLog(`WeeklyAgenda: falha ao enviar dinâmica do dia: ${err.message}`);
