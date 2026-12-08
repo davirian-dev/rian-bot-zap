@@ -1,4 +1,5 @@
 import { PREFIX } from "../../../config.js";
+import { registrarBonusEngajamento } from "../../../services/groupActivityTracker.js";
 import { drawFromDeck } from "../../../utils/gameDeck.js";
 
 const CONFISSOES_PRONTAS = [
@@ -46,6 +47,8 @@ export default {
   handle: async ({
     fullArgs,
     remoteJid,
+    userLid,
+    webMessage,
     socket,
     sendText,
     sendReply,
@@ -56,6 +59,11 @@ export default {
     await sendReact("🤫");
 
     if (texto) {
+      const ganhouBonus = registrarBonusEngajamento(
+        userLid || remoteJid,
+        5,
+        webMessage?.pushName || "",
+      );
       const payload =
         `🤫 *CONFISSÃO ANÔNIMA DO CLUB* 🔥\n\n` +
         `_"${texto}"_\n\n` +
@@ -74,7 +82,8 @@ export default {
 
         await socket.sendMessage(geralJid, { text: payload });
         return sendReply(
-          "✅ Sua confissão foi publicada *100% anonimamente* no grupo *🥂 Geral | Club Casalzaum*! 🤫🔥"
+          "✅ Sua confissão foi publicada *100% anonimamente* no grupo *🥂 Geral | Club Casalzaum*! 🤫🔥" +
+            (ganhouBonus ? "\n🏆 _Você ganhou *+5 pts* no Ranking da semana!_" : "")
         );
       }
 

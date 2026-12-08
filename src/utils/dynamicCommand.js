@@ -21,6 +21,27 @@ import {
   verifyPrefix,
 } from "../middlewares/index.js";
 import { processAutoSticker } from "../services/sticker.js";
+import { registrarBonusEngajamento } from "../services/groupActivityTracker.js";
+
+const GAME_BONUS_COMMANDS = new Set([
+  "eununca",
+  "voceprefere",
+  "quemtem",
+  "termo",
+  "stop",
+  "fariaounaofaria",
+  "fetiche",
+  "roleta",
+  "batebola",
+  "matchcollab",
+  "historia",
+  "quiz",
+  "quizliberal",
+  "bola8",
+  "raspadinha",
+  "sortudo",
+  "vod",
+]);
 import { badMacHandler } from "./badMacHandler.js";
 import { checkCommandCooldown, hasCommandCooldown } from "./commandCooldown.js";
 import {
@@ -389,6 +410,14 @@ Sua mensagem foi apagada.
       type,
       startProcess,
     });
+
+    if (remoteJid?.endsWith("@g.us") && GAME_BONUS_COMMANDS.has(command?.name)) {
+      registrarBonusEngajamento(
+        userLid || remoteJid,
+        3,
+        paramsHandler?.webMessage?.pushName || "",
+      );
+    }
   } catch (error) {
     if (badMacHandler.handleError(error, `command:${command?.name}`)) {
       await sendWarningReply(

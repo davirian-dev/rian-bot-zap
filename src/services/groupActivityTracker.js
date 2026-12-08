@@ -127,6 +127,85 @@ export function registrarAtividadeMensagem(webMessage) {
   }
 }
 
+const bonusCooldownMap = new Map();
+const BONUS_COOLDOWN_DEFAULT_MS = 3 * 60 * 1000;
+
+/**
+ * Soma pontos bônus de engajamento (ex.: !confissao, jogos do grupo) no Ranking semanal,
+ * com cooldown por usuário para evitar farm de spam.
+ */
+export function registrarBonusEngajamento(
+  userJidOrPhone,
+  pontos = 3,
+  pushName = "",
+  { cooldownMs = BONUS_COOLDOWN_DEFAULT_MS } = {},
+) {
+  try {
+    const fone = String(userJidOrPhone || "").split("@")[0].replace(/[^0-9]/g, "");
+    const pts = Math.max(1, Math.min(20, Number(pontos) || 0));
+    if (!fone || !pts) return false;
+
+    const nowMs = Date.now();
+    const lastBonus = bonusCooldownMap.get(fone) || 0;
+    if (cooldownMs > 0 && nowMs - lastBonus < cooldownMs) {
+      return false;
+    }
+    bonusCooldownMap.set(fone, nowMs);
+
+    const atividade = lerAtividadeMembros();
+    const hoje = new Date(nowMs);
+    const diaKey = hoje.toISOString().split("T")[0];
+    const semanaKey = `${hoje.getFullYear()}-W${getWeekNumber(hoje)}`;
+    const mesKey = `${hoje.getFullYear()}-${hoje.getMonth() + 1}`;
+
+    if (!atividade[fone]) {
+      atividade[fone] = {
+        fone,
+        nome: pushName || `Membro (${fone.slice(-4)})`,
+        totalMensagens: 0,
+        mensagensDia: 0,
+        mensagensSemana: 0,
+        mensagensMes: 0,
+        bonusSemana: 0,
+        ultimaMensagem: hoje.toISOString(),
+        diaAtual: diaKey,
+        semanaAtual: semanaKey,
+        mesAtual: mesKey,
+        statusClassificado: "ativo",
+      };
+    }
+
+    const reg = atividade[fone];
+    if (reg.diaAtual !== diaKey) {
+      reg.diaAtual = diaKey;
+      reg.mensagensDia = 0;
+    }
+    if (reg.semanaAtual !== semanaKey) {
+      reg.semanaAtual = semanaKey;
+      reg.mensagensSemana = 0;
+      reg.bonusSemana = 0;
+    }
+    if (reg.mesAtual !== mesKey) {
+      reg.mesAtual = mesKey;
+      reg.mensagensMes = 0;
+    }
+
+    reg.totalMensagens += pts;
+    reg.mensagensSemana += pts;
+    reg.mensagensMes += pts;
+    reg.bonusSemana = (Number(reg.bonusSemana) || 0) + pts;
+    reg.ultimaMensagem = hoje.toISOString();
+    reg.statusClassificado = "ativo";
+    if (pushName) reg.nome = pushName;
+
+    salvarAtividadeMembros(atividade);
+    return true;
+  } catch (err) {
+    infoLog(`[ActivityTracker] Erro ao registrar bônus: ${err.message}`);
+    return false;
+  }
+}
+
 async function getMediaBufferForModeration(webMessage) {
   const message = webMessage?.message;
   const thumb = message?.imageMessage?.jpegThumbnail || message?.videoMessage?.jpegThumbnail;
