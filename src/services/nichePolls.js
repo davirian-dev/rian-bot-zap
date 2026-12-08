@@ -248,6 +248,54 @@ export const NICHE_POLLS = [
       "Dentro de casa com visita surpresa",
     ],
   },
+  {
+    id: "dilema-menage",
+    pools: ["dilemas"],
+    name: "⚡ BATALHA DE QUARTA — Você prefere:",
+    singleChoice: true,
+    values: [
+      "🔥 Ménage feminino (H + 2M)",
+      "😈 Ménage masculino (2H + M)",
+      "🥂 Troca de casal completa",
+      "👀 Só assistir / ser assistido(a)",
+    ],
+  },
+  {
+    id: "dilema-lugar",
+    pools: ["dilemas"],
+    name: "⚡ BATALHA DE QUARTA — Onde o clima esquenta mais?",
+    singleChoice: true,
+    values: [
+      "🎭 Casa de swing / pista lotada",
+      "🛁 Suíte de motel privativa a 3 ou 4",
+      "🏖️ Viagem liberal / hotel fora da cidade",
+      "🚗 Adrenalina no carro / lugar proibido",
+    ],
+  },
+  {
+    id: "dilema-ritmo",
+    pools: ["dilemas"],
+    name: "⚡ BATALHA DE QUARTA — Na hora H você prefere:",
+    singleChoice: true,
+    values: [
+      "🕯️ Preliminares longas e provocação lenta",
+      "🔥 Pegada forte, tapa e sem rodeios",
+      "🎙️ Putaria falada no ouvido o tempo todo",
+      "⛓️ Dominação / submissão (BDSM)",
+    ],
+  },
+  {
+    id: "dilema-esquenta",
+    pools: ["dilemas"],
+    name: "⚡ BATALHA DE QUARTA — O que te deixa com mais vontade?",
+    singleChoice: true,
+    values: [
+      "📱 Sexting e fotos 1x provocando o dia inteiro",
+      "⚡ Convite de última hora às 23h",
+      "🍷 Jantar com clima e olhares antes",
+      "🎲 Jogo quente (Verdade ou Desafio) pra quebrar o gelo",
+    ],
+  },
 ];
 
 export function pickNextNichePoll(pool = "geral", usedIds = []) {

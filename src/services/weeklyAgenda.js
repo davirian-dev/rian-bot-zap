@@ -54,9 +54,10 @@ function lerEventoSalvadorBloco() {
   }
 }
 
-// Enquetes de nicho (múltipla escolha, sem @todos) distribuídas pelos grupos ativos.
+// Enquetes de nicho (sem @todos) distribuídas pelos grupos ativos.
 const NICHE_POLL_SCHEDULE = [
-  { key: "geral-tarde", envKey: "POLL_GERAL_JID", defaultJid: DEFAULT_GROUP_JIDS.geral, days: [1, 3, 6], time: "15:00", pool: "geral" },
+  { key: "geral-tarde", envKey: "POLL_GERAL_JID", defaultJid: DEFAULT_GROUP_JIDS.geral, days: [1, 6], time: "15:00", pool: "geral" },
+  { key: "geral-quarta-dilema", envKey: "POLL_GERAL_JID", defaultJid: DEFAULT_GROUP_JIDS.geral, days: [3], time: "15:00", pool: "dilemas" },
   { key: "casais-noite", envKey: "POLL_CASAIS_JID", defaultJid: DEFAULT_GROUP_JIDS.casaisSolteiras, days: [2, 5], time: "19:00", pool: "casais" },
   { key: "feminino-noite", envKey: "POLL_FEMININO_JID", defaultJid: DEFAULT_GROUP_JIDS.casadasSolteiras, days: [3, 6], time: "19:00", pool: "feminino" },
   { key: "contos-quinta", envKey: "POLL_CONTOS_JID", defaultJid: DEFAULT_GROUP_JIDS.contos, days: [4], time: "19:00", pool: "contos" },
@@ -69,10 +70,13 @@ const AGENDA_BY_DAY = {
     key: "segunda",
     envKey: "AGENDA_SEGUNDA_JID",
     time: "18:00",
-    title: "☕ *SEGUNDA DE BOAS-VINDAS & NETWORKING*",
+    title: "☕ *SEGUNDA DE BOAS-VINDAS & FICHA RÁPIDA*",
     message:
       "Semana começando no *Club Casalzaum*! 👋🔥\n\n" +
-      "Quem chegou agora pela triagem, já se apresenta aí: *de onde você é (Salvador, RMS ou outro estado) e o que busca no meio liberal?*\n\n" +
+      "Novatos (e veteranos que quiserem se reapresentar), mandem a *Ficha Rápida de 3 linhas* aí:\n" +
+      "📍 *Cidade/Estado:*\n" +
+      "🥂 *Perfil:* (Casal / Solteira / Solteiro / Criador(a))\n" +
+      "🔥 *1 fetiche ou o que busca no Club:*\n\n" +
       "💬 _Veteranos, bora dar as boas-vindas e puxar resenha!_",
   },
   2: {
@@ -151,10 +155,11 @@ const AGENDA_BY_DAY = {
     key: "domingo",
     envKey: "AGENDA_DOMINGO_JID",
     time: "18:00",
-    title: "🔥 *DOMINGO DE RESENHA & JOGOS DO CLUB*",
+    title: "🔥 *DOMINGO DE RESENHA, JOGOS & ESQUENTA DO RANKING*",
     message:
-      "Domingão de resenha leve antes da semana começar! 🍻✨\n\n" +
-      `Como foi o fim de semana de vocês? Vote na enquete abaixo ou puxe \`${PREFIX}voceprefere\`, \`${PREFIX}roleta\` ou \`${PREFIX}fetiche\` aqui no grupo!`,
+      "Domingão de resenha antes do fechamento da semana! 🍻✨\n\n" +
+      "⏰ *Logo mais às 20:00* sai o **Top 5 da Semana** — o 1º lugar vira **👑 Dono(a) do Domingo do Desejo (21h)** e ganha destaque no **Jornal Diário de Domingo**!\n\n" +
+      `Vote na enquete abaixo ou puxe \`${PREFIX}voceprefere\`, \`${PREFIX}roleta\` ou \`${PREFIX}fetiche\` pra garantir pontos agora!`,
     poll: {
       name: "🔥 Você prefere no Club Casalzaum:",
       values: [
@@ -477,7 +482,7 @@ export function startWeeklyAgenda(socket) {
             const allGroupMentions = await getGroupMentions(liveSocket, rankTargetJid);
             const mergedMentions = Array.from(new Set([...mentions, ...allGroupMentions]));
             const destaqueTop1 = top1Label
-              ? `\n\n👑 *DONO(A) DO DOMINGO DO DESEJO:* ${top1Label} conquistou o 1º lugar e tem o direito de escolher 1 pessoa do grupo pra puxar o desafio das 21h! 🔥`
+              ? `\n\n👑 *DONO(A) DO DOMINGO DO DESEJO:* ${top1Label} conquistou o 1º lugar, garante destaque no *Jornal Diário de Domingo* e tem o direito de escolher 1 pessoa do grupo pra puxar o desafio das 21h! 🔥`
               : "";
             const rankText =
               `🏆 *FECHAMENTO DA SEMANA — CLUB CASALZAUM* 🔥\n\n` +
