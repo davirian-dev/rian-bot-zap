@@ -40,7 +40,16 @@ const AGENDA_BY_DAY = {
     message:
       "Espaço aberto para diálogo maduro, respeito e troca de experiências reais! 🥂\n\n" +
       "*Pergunta da noite:* O que você considera indispensável para manter a chama acesa e a confiança em um relacionamento liberal duradouro?\n\n" +
-      "💬 _Compartilhe sua visão aqui no grupo!_",
+      "💬 _Vote na enquete abaixo e compartilhe sua visão!_",
+    poll: {
+      name: "🍷 O que mais mantém a chama acesa no meio liberal?",
+      values: [
+        "💬 Diálogo e limites claros",
+        "🔥 Fantasias novas a dois",
+        "🥂 Sair pra festas / casas liberais",
+        "📱 Interagir e provocar no grupo",
+      ],
+    },
   },
   4: {
     key: "quinta",
@@ -50,7 +59,8 @@ const AGENDA_BY_DAY = {
     message:
       "Dia de dar destaque para as nossas criadoras parceiras e conteúdos VIP! 💎🔥\n\n" +
       "Criadoras de plantão: podem divulgar suas prévias e responder perguntas da galera! Membros: qual estilo de conteúdo vocês mais curtem?\n\n" +
-      `👉 _Confira o cardápio oficial com \`${PREFIX}vip\` ou \`${PREFIX}acervo\`!_`,
+      `👉 _Cardápio oficial com \`${PREFIX}vip\` ou \`${PREFIX}acervo\`_\n` +
+      "💎 _Prévias e VIP sem censura no Telegram: https://t.me/casalzaumofc_bot_",
   },
   5: {
     key: "sexta",
@@ -60,7 +70,16 @@ const AGENDA_BY_DAY = {
     message:
       "Sextou no *Club Casalzaum*! 🥂🔥\n\n" +
       "Quem vai sair hoje ou neste fim de semana em Salvador/BA? Bora trocar dicas de casas liberais, suítes, festas e combinar camarotes!\n\n" +
-      "🔥 _Reage com 🔥 quem tá pronto(a) pro rolê!_",
+      "👇 _Vote na enquete abaixo pra gente ver quem tá no pique!_",
+    poll: {
+      name: "🥂 Qual a boa deste fim de semana?",
+      values: [
+        "🎭 Casa liberal / festa",
+        "🔥 Encontro privado / motel",
+        "📱 On aqui no grupo",
+        "😴 Descansando em casa",
+      ],
+    },
   },
   6: {
     key: "sabado",
@@ -79,8 +98,16 @@ const AGENDA_BY_DAY = {
     title: "🔥 *DOMINGO DE RESENHA & JOGOS DO CLUB*",
     message:
       "Domingão de resenha leve antes da semana começar! 🍻✨\n\n" +
-      `Como foi o fim de semana de vocês? Bora fechar o domingo jogando \`${PREFIX}voceprefere\`, \`${PREFIX}roleta\` ou \`${PREFIX}fetiche\` aqui no grupo!\n\n` +
-      "💬 _Quem tá online agora manda um 🔥!_",
+      `Como foi o fim de semana de vocês? Vote na enquete abaixo ou puxe \`${PREFIX}voceprefere\`, \`${PREFIX}roleta\` ou \`${PREFIX}fetiche\` aqui no grupo!`,
+    poll: {
+      name: "🔥 Você prefere no Club Casalzaum:",
+      values: [
+        "🥂 Encontro combinado com calma",
+        "⚡ Rolê liberal de última hora",
+        "📸 Provocação em 1x aqui no grupo",
+        "🎲 Jogos quentes na madrugada",
+      ],
+    },
   },
 };
 
@@ -123,7 +150,8 @@ const DINAMICA_HOT_BY_DAY = {
     message:
       "Sextou com putaria liberada no *Club Casalzaum*! 🫦🔞\n\n" +
       "🎥 *Desafio de hoje:* Enviem vídeos ou fotos transando em **Visualização Única (1x)** (ou prévias no nosso VIP/Telegram)!\n\n" +
-      "⚠️ _Obrigatório usar **Visualização Única (1x)** em conteúdo explícito no WhatsApp!_ 🔒🔥",
+      "⚠️ _Obrigatório usar **Visualização Única (1x)** em conteúdo explícito no WhatsApp!_ 🔒🔥\n" +
+      "💎 _Quer sem 1x e sem censura? Prévias no VIP: https://t.me/casalzaumofc_bot_",
   },
   6: {
     key: "sabado-hot",
@@ -131,7 +159,8 @@ const DINAMICA_HOT_BY_DAY = {
     message:
       "Sabadão totalmente liberado no *Club Casalzaum*! 😈🥂\n\n" +
       "📸 *Desafio de hoje:* Enviem fotos ou vídeos gostosos da forma que desejarem! 🍆🍑\n\n" +
-      "⚠️ _Conteúdo explícito sempre em **Visualização Única (1x)**!_ 🔒✨",
+      "⚠️ _Conteúdo explícito sempre em **Visualização Única (1x)**!_ 🔒✨\n" +
+      "💎 _Quer sem 1x e sem censura? Prévias no VIP: https://t.me/casalzaumofc_bot_",
   },
   0: {
     key: "domingo-hot",
@@ -142,6 +171,49 @@ const DINAMICA_HOT_BY_DAY = {
       "⚠️ _Fotos íntimas sempre em **Visualização Única (1x)**!_ 🔒",
   },
 };
+
+const WEEKLY_GRID_LINES = [
+  { day: 1, label: "🔥 *SEGUNDA DOS PEITOS:* Enviem uma foto bem gostosa do decote ou dos peitos. 😛" },
+  { day: 2, label: "♂️ *TERÇA DOS HOMENS:* Enviem fotos do pau em 1x. 🍆" },
+  { day: 3, label: "🍑 *QUARTA DOS BUMBUNS:* Enviem a melhor foto do rabão de vocês. 🌝" },
+  { day: 4, label: "🤫 *QUINTA DO MISTÉRIO:* Apresentação com foto provocante sem mostrar o rosto. 🫣" },
+  { day: 5, label: "🫦 *SEXTA DO METE METE:* Vídeos/fotos transando em 1x. 🔞" },
+  { day: 6, label: "🆓 *SÁBADO LIVRE:* Fotos/vídeos gostosos da forma que desejarem. 🍆🍑" },
+  { day: 0, label: "🥵 *DOMINGO DO DESEJO:* Foto de uma parte do corpo que queria que fosse usada por alguém do grupo (precisa marcar o @participante). ❤️‍🔥" },
+];
+
+export function getWeeklyScheduleText(dayOfWeek = getNowBR().dayOfWeek) {
+  const hotTime = process.env.DINAMICA_HOT_TIME || "21:00";
+  const todayItem = WEEKLY_GRID_LINES.find((item) => item.day === dayOfWeek);
+  const grid = WEEKLY_GRID_LINES.map((item) =>
+    item.day === dayOfWeek ? `👉 ${item.label}` : item.label,
+  ).join("\n\n");
+
+  return (
+    `🔥 *DINÂMICA DA SEMANA — CLUB CASALZAUM* 🔥\n` +
+    `_Todos os dias às ${hotTime} BRT_\n\n` +
+    `${grid}\n\n` +
+    (todayItem ? `📌 *Hoje:* ${todayItem.label.replace(/\*/g, "")}\n\n` : "") +
+    `⚠️ _Conteúdo explícito sempre em *Visualização Única (1x)* para manter o grupo seguro!_ 🔒\n` +
+    `💡 _Use *${PREFIX}dinamica* sempre que quiser consultar a grade._`
+  );
+}
+
+async function sendGroupPoll(liveSocket, groupJid, name, values, singleChoice = true) {
+  if (!groupJid || !name || !Array.isArray(values) || values.length < 2) return;
+  try {
+    await liveSocket.sendMessage(groupJid, {
+      poll: {
+        name,
+        selectableCount: singleChoice ? 1 : 0,
+        toAnnouncementGroup: true,
+        values,
+      },
+    });
+  } catch (err) {
+    warningLog(`WeeklyAgenda: falha ao enviar enquete para ${groupJid}: ${err.message}`);
+  }
+}
 
 async function getGroupMentions(liveSocket, groupJid) {
   if (!groupJid || !groupJid.endsWith("@g.us")) return [];
@@ -219,24 +291,40 @@ export function startWeeklyAgenda(socket) {
       const liveSocket = getActiveSocket() || socket;
       if (!liveSocket?.user) return;
 
-      // 1. Agenda semanal clássica (mantida intacta, agora marcando @todos)
+      // 0. Segunda-feira às 14:00 BRT: Grade Completa da Semana (Seg–Dom, pronta pra fixar, com @todos 1x/semana)
+      const gridTime = process.env.WEEKLY_GRID_TIME || "14:00";
+      if (dayOfWeek === 1 && timeStr >= gridTime && state.lastWeeklyGridDate !== dateKey) {
+        const gridTargetJid = process.env.DINAMICA_HOT_JID || getFallbackGroupJid();
+        if (gridTargetJid) {
+          const gridMentions = await getGroupMentions(liveSocket, gridTargetJid);
+          const gridText = `${getWeeklyScheduleText(dayOfWeek)}\n\n📢 @todos`;
+          await liveSocket.sendMessage(gridTargetJid, { text: gridText, mentions: gridMentions });
+          infoLog(`WeeklyAgenda: grade completa da semana enviada para ${gridTargetJid} (${gridMentions.length} marcados)`);
+
+          state.lastWeeklyGridDate = dateKey;
+          saveState(state);
+        }
+      }
+
+      // 1. Agenda semanal clássica (esquenta leve às 18:00 / Sex 16:30, SEM @todos para evitar fadiga)
       const agenda = AGENDA_BY_DAY[dayOfWeek];
       if (agenda && timeStr >= agenda.time && state.lastSentDate !== dateKey) {
         const targetJid = process.env[agenda.envKey] || getFallbackGroupJid();
         if (targetJid) {
-          const mentions = await getGroupMentions(liveSocket, targetJid);
-          const text = `${agenda.title}\n\n${agenda.message}\n\n📢 @todos`;
-          await liveSocket.sendMessage(targetJid, { text, mentions });
-          infoLog(`WeeklyAgenda: mensagem de ${agenda.key} enviada para ${targetJid} (${mentions.length} marcados)`);
+          const text = `${agenda.title}\n\n${agenda.message}`;
+          await liveSocket.sendMessage(targetJid, { text });
+          if (agenda.poll) {
+            await sendGroupPoll(liveSocket, targetJid, agenda.poll.name, agenda.poll.values, true);
+          }
+          infoLog(`WeeklyAgenda: mensagem de ${agenda.key} enviada para ${targetJid} (sem @todos)`);
 
           const avisosJid = (process.env.AGENDA_AVISOS_JID || "").trim();
           if (avisosJid && avisosJid.endsWith("@g.us") && avisosJid !== targetJid) {
-            const avisoMentions = await getGroupMentions(liveSocket, avisosJid);
             const avisoText =
               `📢 *HOJE NO CLUB CASALZAUM:*\n\n` +
               `${agenda.title}\n\n` +
-              `👉 *A dinâmica de hoje já começou no grupo temático! Corre lá pra participar!* 🔥🥂\n\n📢 @todos`;
-            await liveSocket.sendMessage(avisosJid, { text: avisoText, mentions: avisoMentions });
+              `👉 *A dinâmica de hoje já começou no grupo temático! Corre lá pra participar!* 🔥🥂`;
+            await liveSocket.sendMessage(avisosJid, { text: avisoText });
             infoLog(`WeeklyAgenda: chamado de ${agenda.key} enviado para Grupo de Avisos (${avisosJid})`);
           }
 
@@ -247,7 +335,7 @@ export function startWeeklyAgenda(socket) {
         }
       }
 
-      // 2. Dinâmica da Semana +18 (diária às 21:00 BRT ou DINAMICA_HOT_TIME, marcando @todos)
+      // 2. Dinâmica da Semana +18 (pico diário às 21:00 BRT ou DINAMICA_HOT_TIME, COM @todos + enquete nativa)
       const hotTime = process.env.DINAMICA_HOT_TIME || "21:00";
       const dinamicaHot = DINAMICA_HOT_BY_DAY[dayOfWeek];
       if (dinamicaHot && timeStr >= hotTime && state.lastHotSentDate !== dateKey) {
@@ -256,6 +344,13 @@ export function startWeeklyAgenda(socket) {
           const mentions = await getGroupMentions(liveSocket, hotTargetJid);
           const hotText = `${dinamicaHot.title}\n\n${dinamicaHot.message}\n\n📢 @todos`;
           await liveSocket.sendMessage(hotTargetJid, { text: hotText, mentions });
+          await sendGroupPoll(
+            liveSocket,
+            hotTargetJid,
+            "🔥 Vai participar da dinâmica de hoje?",
+            ["🔥 Tô dentro (vou mandar 1x)", "😈 Mando mais tarde", "👀 Hoje tô só admirando"],
+            true,
+          );
           infoLog(`WeeklyAgenda: dinâmica hot (${dinamicaHot.key}) enviada para ${hotTargetJid} (${mentions.length} marcados)`);
 
           state.lastHotSentDate = dateKey;
@@ -265,7 +360,7 @@ export function startWeeklyAgenda(socket) {
         }
       }
 
-      // 3. Ranking Automático de Domingo (20:00 BRT): Top 5 Ativos + Top 5 Quiz
+      // 3. Ranking Automático de Domingo (20:00 BRT): Top 5 Ativos + Top 5 Quiz + conexão com Domingo do Desejo (21h)
       const rankTime = process.env.SUNDAY_RANK_TIME || "20:00";
       if (dayOfWeek === 0 && timeStr >= rankTime && state.lastSundayRankDate !== dateKey) {
         const rankTargetJid = process.env.SUNDAY_RANK_JID || getFallbackGroupJid();
@@ -287,11 +382,13 @@ export function startWeeklyAgenda(socket) {
           const medals = ["🥇", "🥈", "🥉"];
           const mentions = [];
           const blocos = [];
+          let top1Label = null;
 
           if (topAtivos.length > 0) {
             const linhasAtivos = topAtivos.map((reg, i) => {
               const jid = participantByDigits.get(reg.fone);
               if (jid && !mentions.includes(jid)) mentions.push(jid);
+              if (i === 0 && jid) top1Label = `@${jid.split("@")[0]}`;
               return `${medals[i] || `${i + 1}º`} @${jid.split("@")[0]} — *${reg.mensagensSemana}* msgs`;
             });
             blocos.push(`💬 *TOP ${topAtivos.length} MAIS ATIVOS DA SEMANA:*\n${linhasAtivos.join("\n")}`);
@@ -301,6 +398,7 @@ export function startWeeklyAgenda(socket) {
             const linhasQuiz = topQuiz.map((entry, i) => {
               if (entry.userJid && !mentions.includes(entry.userJid)) mentions.push(entry.userJid);
               const label = entry.userJid ? `@${entry.userJid.split("@")[0]}` : (entry.pushName || "Membro");
+              if (!top1Label && i === 0) top1Label = label;
               return `${medals[i] || `${i + 1}º`} ${label} — *${entry.points}* pt(s)`;
             });
             blocos.push(`🧠 *TOP ${topQuiz.length} QUIZ DA SEMANA:*\n${linhasQuiz.join("\n")}`);
@@ -309,9 +407,13 @@ export function startWeeklyAgenda(socket) {
           if (blocos.length > 0) {
             const allGroupMentions = await getGroupMentions(liveSocket, rankTargetJid);
             const mergedMentions = Array.from(new Set([...mentions, ...allGroupMentions]));
+            const destaqueTop1 = top1Label
+              ? `\n\n👑 *DONO(A) DO DOMINGO DO DESEJO:* ${top1Label} conquistou o 1º lugar e tem o direito de escolher 1 pessoa do grupo pra puxar o desafio das 21h! 🔥`
+              : "";
             const rankText =
               `🏆 *FECHAMENTO DA SEMANA — CLUB CASALZAUM* 🔥\n\n` +
-              `${blocos.join("\n\n")}\n\n` +
+              `${blocos.join("\n\n")}` +
+              `${destaqueTop1}\n\n` +
               `👏 _Parabéns aos destaques da semana! Use *${PREFIX}perfil* para ver sua patente._`;
             await liveSocket.sendMessage(rankTargetJid, { text: rankText, mentions: mergedMentions });
             infoLog(`WeeklyAgenda: ranking automático de domingo enviado para ${rankTargetJid} (${mergedMentions.length} marcados)`);
@@ -322,12 +424,11 @@ export function startWeeklyAgenda(socket) {
         }
       }
 
-      // 4. Sexta e Sábado às 22:00 BRT: Vitrine Relâmpago + Jogos da Madrugada
+      // 4. Sexta e Sábado às 22:00 BRT: Vitrine Relâmpago + Jogos da Madrugada (SEM @todos para não colidir com 21h nem com o Jornal manual)
       const nightTime = process.env.WEEKEND_NIGHT_TIME || "22:00";
       if ((dayOfWeek === 5 || dayOfWeek === 6) && timeStr >= nightTime && state.lastWeekendNightDate !== dateKey) {
         const nightTargetJid = process.env.WEEKEND_NIGHT_JID || getFallbackGroupJid();
         if (nightTargetJid) {
-          const nightMentions = await getGroupMentions(liveSocket, nightTargetJid);
           const nightText =
             `🌙 *MADRUGADA DO CLUB LIBERADA — VITRINE & JOGOS!* 🔥🥂\n\n` +
             `✨ *Criadores:* A *Vitrine Relâmpago* está aberta! Mandem seu teaser com:\n` +
@@ -336,9 +437,9 @@ export function startWeeklyAgenda(socket) {
             `• *${PREFIX}quemtem hot* (Enquete no grupo)\n` +
             `• *${PREFIX}batebola @membro* (5 perguntas X ou Y)\n` +
             `• *${PREFIX}termo hot* ou *${PREFIX}stop hot*\n` +
-            `• *${PREFIX}matchcollab* (Sorteia dupla + enquete de parceria)\n\n📢 @todos`;
-          await liveSocket.sendMessage(nightTargetJid, { text: nightText, mentions: nightMentions });
-          infoLog(`WeeklyAgenda: chamada de madrugada (vitrine/jogos) enviada para ${nightTargetJid} (${nightMentions.length} marcados)`);
+            `• *${PREFIX}matchcollab* (Sorteia dupla + enquete de parceria)`;
+          await liveSocket.sendMessage(nightTargetJid, { text: nightText });
+          infoLog(`WeeklyAgenda: chamada de madrugada (vitrine/jogos) enviada para ${nightTargetJid} (sem @todos)`);
 
           state.lastWeekendNightDate = dateKey;
           saveState(state);
