@@ -5,7 +5,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { PREFIX } from "../../config.js";
+import { BOT_LID, OWNER_LID, PREFIX } from "../../config.js";
 import { onlyNumbers } from "../../utils/index.js";
 
 const BLACKLIST_FILE = path.resolve(process.cwd(), "database", "blacklist.json");
@@ -36,26 +36,31 @@ function saveBlacklist(banned) {
   fs.writeFileSync(BLACKLIST_FILE, JSON.stringify({ banned }, null, 2), "utf-8");
 }
 
-function extractTarget({ webMessage, args }) {
+function extractTarget({ webMessage, args, isReply, replyLid }) {
   const mentioned = webMessage?.message?.extendedTextMessage?.contextInfo?.mentionedJid?.[0];
   if (mentioned) {
-    return { jid: mentioned, num: onlyNumbers(mentioned) };
+    return { jid: mentioned, num: onlyNumbers(mentioned), usedArg0: Boolean(args?.[0]?.includes("@")) };
+  }
+
+  if (isReply && replyLid) {
+    return { jid: replyLid, num: onlyNumbers(replyLid), usedArg0: false };
   }
 
   const quotedParticipant = webMessage?.message?.extendedTextMessage?.contextInfo?.participant;
   if (quotedParticipant) {
-    return { jid: quotedParticipant, num: onlyNumbers(quotedParticipant) };
+    return { jid: quotedParticipant, num: onlyNumbers(quotedParticipant), usedArg0: false };
   }
 
   const rawArg = args?.[0];
   if (rawArg) {
     const num = onlyNumbers(rawArg);
     if (num) {
-      return { jid: `${num}@s.whatsapp.net`, num };
+      const jid = rawArg.includes("@") ? `${num}@lid` : `${num}@s.whatsapp.net`;
+      return { jid, num, usedArg0: true };
     }
   }
 
-  return { jid: "", num: "" };
+  return { jid: "", num: "", usedArg0: false };
 }
 
 export default {
@@ -68,6 +73,9 @@ export default {
     socket,
     remoteJid,
     args,
+    isReply,
+    replyLid,
+    userLid,
     commandName,
     webMessage,
     sendSuccessReply,
@@ -75,8 +83,14 @@ export default {
   }) => {
     const cmd = (commandName || "").toLowerCase();
     const banned = loadBlacklist();
+    const { jid: targetJid, num: targetNum, usedArg0 } = extractTarget({
+      webMessage,
+      args,
+      isReply,
+      replyLid,
+    });
 
-    if (cmd === "listanegra") {
+    if (cmd === "listanegra" && !targetNum) {
       if (banned.length === 0) {
         await sendSuccessReply("A lista negra está vazia.");
         return;
@@ -90,7 +104,6 @@ export default {
       return;
     }
 
-    const { jid: targetJid, num: targetNum } = extractTarget({ webMessage, args });
     if (!targetNum) {
       await sendErrorReply(
         `Mencione o usuário, responda a mensagem dele ou informe o número. Ex: ${PREFIX}bannegra @usuario motivo`
@@ -109,7 +122,18 @@ export default {
       return;
     }
 
-    const reason = args?.slice(1).join(" ").trim() || "Violação das regras do grupo";
+    if (
+      (userLid && onlyNumbers(userLid) === targetNum) ||
+      (OWNER_LID && onlyNumbers(OWNER_LID) === targetNum) ||
+      (BOT_LID && onlyNumbers(BOT_LID) === targetNum)
+    ) {
+      await sendErrorReply("Não é permitido colocar você mesmo, o dono ou o bot na lista negra.");
+      return;
+    }
+
+    const reasonArgs = usedArg0 ? args?.slice(1) : args;
+    const reason = reasonArgs?.join(" ").trim() || "Violação das regras do grupo";
+
     if (!banned.some((item) => item.num === targetNum)) {
       banned.push({
         num: targetNum,
@@ -120,12 +144,20 @@ export default {
       saveBlacklist(banned);
     }
 
+    let removedMsg = "";
     if (remoteJid.endsWith("@g.us")) {
-      await socket.groupParticipantsUpdate(remoteJid, [targetJid], "remove");
+      try {
+        await socket.groupParticipantsUpdate(remoteJid, [targetJid], "remove");
+        removedMsg = "Banido e adicionado à Lista Negra";
+      } catch {
+        removedMsg = "Adicionado à Lista Negra (não estava no grupo ou sem permissão para remover)";
+      }
+    } else {
+      removedMsg = "Adicionado à Lista Negra";
     }
 
     await socket.sendMessage(remoteJid, {
-      text: `🚫 *Banido e adicionado à Lista Negra:* ${targetNum}\n📌 *Motivo:* ${reason}`,
+      text: `🚫 *${removedMsg}:* ${targetNum}\n📌 *Motivo:* ${reason}`,
     });
   },
 };
