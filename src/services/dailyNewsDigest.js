@@ -16,7 +16,11 @@ import { errorLog, infoLog, warningLog } from "../utils/logger.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.resolve(__dirname, "../../database/daily-digest-state.json");
 const MANUAL_EVENT_FILE = path.resolve(__dirname, "../../database/evento-salvador.json");
-const DB_PATH = "C:\\Projetos\\portal-noticias-liberal\\backend\\data\\noticias.db";
+const DB_PATH =
+  process.env.PORTAL_NOTICIAS_DB_PATH ||
+  (fs.existsSync("/root/bots/portal-noticias-liberal/backend/data/noticias.db")
+    ? "/root/bots/portal-noticias-liberal/backend/data/noticias.db"
+    : "C:\\Projetos\\portal-noticias-liberal\\backend\\data\\noticias.db");
 const LOCAL_FALLBACK_IMAGES = [
   "C:\\Projetos\\club-casalzaum\\assets\\og_brasao_1200x630.jpg",
   path.resolve(__dirname, "../../assets/images/perfil-casal.png"),
