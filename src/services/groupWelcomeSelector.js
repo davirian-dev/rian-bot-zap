@@ -37,32 +37,20 @@ Aqui é apenas a *recepção e triagem*. O *Club Casalzaum* é uma comunidade li
   // 2. 🥂 GERAL | CLUB CASALZAUM (GRUPO PRINCIPAL DENTRO DA COMUNIDADE)
   if (g.includes("geral") && !g.includes("prévia") && !g.includes("previa")) {
     return (
-`👑 *BEM-VINDO(A) AO GRUPO GERAL DO CLUB CASALZAUM!* 🔞
+`👑 *BEM-VINDO(A) AO GERAL — CLUB CASALZAUM!* 🥂🔥
 
-Olá @member! Que alegria ter você aqui dentro da nossa Comunidade Principal! 🥂✨
+Oi @member! Cole aqui sua apresentação da triagem ou mande rapidinho:
+• *Perfil & Cidade:* (Casal / Solteira / Single + cidade)
+• *O que busca & PV:* (amizades, festas, encontros | PV aberto ou só com permissão)
 
-📣 *HORA DA SUA APRESENTAÇÃO OBRIGATÓRIA:*
-Este é o grupo oficial de apresentações e resenha aberta!
-👉 **Cole aqui agora no grupo o texto da sua apresentação** que você copiou no site da triagem!
+📌 *Regras de ouro:* respeito absoluto, zero invasão de PV sem permissão e conteúdo explícito sempre em *Visualização Única (1x)*.
 
-Caso não tenha copiado, envie respondendo este modelo rápido:
-• *Quem sou/somos:* (Casal, Mulher Solteira ou Single)
-• *Cidade/Estado:*
-• *Experiência no meio:* (Iniciante, curioso ou experiente)
-• *Objetivo no Club:* (Amizades, resenha, festas ou encontros)
-• *Regra do seu PV:* (Liberado ou Apenas com permissão no grupo)
+⚡ *Atalhos do Club:*
+• *!dinamica* (grade da semana 21h) • *!perfil* (sua patente) • *!jogos*
+• *!confissao* no PV do bot (publica 100% anônimo aqui)
+• 🗞️ *Jornal & Hub:* https://clubcasalzaum.vercel.app/comunidade/
 
-📌 *REGRAS DE CONVIVÊNCIA:*
-1. Respeito mútuo absoluto e sem julgamentos.
-2. Invasão de PV sem autorização dá banimento imediato.
-3. Proibido links externos e desrespeito.
-
-🎮 *DIVERSÃO & JOGOS DO ROBÔ:*
-Aqui no grupo você também pode interagir com os nossos jogos liberados:
-👉 Digite *!jogos* para ver a lista (Jogo da Forca, Jogo da Velha, Cassino, Raspadinha, Cantadas, Eu Nunca e muito mais)!
-👉 Digite *!menu* para ver todas as ferramentas.
-
-Sinta-se em casa e boa resenha com a família Casalzaum! 😈🔥`
+Sinta-se em casa e boa resenha! 😈✨`
     );
   }
 
