@@ -55,6 +55,10 @@ function extractParticipantDedupIds(data) {
   return [...ids];
 }
 
+function isCommunityAnnouncementGroup(meta) {
+  return Boolean(meta?.isCommunityAnnounce || meta?.isCommunity);
+}
+
 function applyMemberPlaceholder(template, userLid) {
   const hasMemberMention = template.includes("@member");
   const mentions = [];
@@ -115,12 +119,18 @@ export async function onGroupParticipantsUpdate({
 
     if (isActiveWelcomeGroup(remoteJid) && action === "add") {
       let grupoNome = "";
+      let meta = null;
       try {
-        const meta = await socket.groupMetadata(remoteJid);
+        meta = await socket.groupMetadata(remoteJid);
         if (meta && meta.subject) {
           grupoNome = meta.subject;
         }
       } catch (_) {}
+
+      if (isCommunityAnnouncementGroup(meta)) {
+        console.log(`[Welcome] ⏭️ Ignorando grupo de Avisos/Comunidade "${grupoNome || remoteJid}".`);
+        return;
+      }
 
       // Seleciona a mensagem especializada para o grupo específico (Portaria, Geral, Casais, etc.)
       const templateWelcome = grupoNome
@@ -136,12 +146,17 @@ export async function onGroupParticipantsUpdate({
       console.log(`[Welcome] ✅ Boas-vindas enviada para @${userNumber} no grupo "${grupoNome || remoteJid}"!`);
     } else if (isActiveExitGroup(remoteJid) && action === "remove") {
       let grupoNome = "";
+      let meta = null;
       try {
-        const meta = await socket.groupMetadata(remoteJid);
+        meta = await socket.groupMetadata(remoteJid);
         if (meta && meta.subject) {
           grupoNome = meta.subject;
         }
       } catch (_) {}
+
+      if (isCommunityAnnouncementGroup(meta)) {
+        return;
+      }
 
       // Seleciona a mensagem especializada de saída para o grupo específico (Portaria, Geral, etc.)
       const templateExit = grupoNome

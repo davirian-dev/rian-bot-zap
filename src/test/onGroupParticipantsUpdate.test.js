@@ -111,4 +111,34 @@ describe("onGroupParticipantsUpdate deduplication", () => {
     assert.match(sent[0].payload.text, /Portaria do Club Casalzaum/);
     assert.ok(sent[0].payload.text.length < 500);
   });
+
+  it("skips welcome and exit messages in community announcement groups", async () => {
+    const sent = [];
+    const socket = {
+      groupMetadata: async () => ({
+        subject: "Club Casalzaum",
+        isCommunityAnnounce: true,
+        announce: true,
+      }),
+      sendMessage: async (jid, payload) => {
+        sent.push({ jid, payload });
+      },
+    };
+
+    await onGroupParticipantsUpdate({
+      data: "5584977776666@s.whatsapp.net",
+      remoteJid: testGroupId,
+      socket,
+      action: "add",
+    });
+
+    await onGroupParticipantsUpdate({
+      data: "5584977776666@s.whatsapp.net",
+      remoteJid: testGroupId,
+      socket,
+      action: "remove",
+    });
+
+    assert.equal(sent.length, 0);
+  });
 });
