@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PREFIX } from "../../config.js";
+import { isShopeeAffiliateConfigured, sendShopeeOffersToGroup } from "../../services/shopeeAffiliate.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OFFERS_FILE = path.resolve(__dirname, "../../../database/ofertas-semana.json");
@@ -80,13 +81,34 @@ export default {
   name: "oferta",
   description: "Gerencia e dispara ofertas/achadinhos com link de afiliado no grupo Promoções & Ofertas",
   commands: ["oferta", "ofertas", "cupom"],
-  usage: `${PREFIX}oferta <add Título | Preço/Cupom | Link | ver | del N | limpar | enviar>`,
+  usage: `${PREFIX}oferta <auto [tema] | add Título | Preço | Link | ver | del N | limpar | enviar>`,
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ args, fullArgs, sendReply, sendText }) => {
+  handle: async ({ args, fullArgs, remoteJid, socket, sendReply, sendText }) => {
     const sub = (args[0] || "ver").toLowerCase();
     const rest = (fullArgs || "").replace(/^\S+\s*/, "").trim();
+
+    if (sub === "auto" || sub === "shopee") {
+      if (!isShopeeAffiliateConfigured()) {
+        return sendReply(
+          "⚠️ *Shopee Afiliados ainda não configurado no `.env`!*\n\n" +
+            "Pegue seu `App ID` e `Secret` em `affiliate.shopee.com.br` → *API Aberta* e adicione no `.env` da VPS:\n" +
+            "• `SHOPEE_AFFILIATE_APP_ID=...`\n" +
+            "• `SHOPEE_AFFILIATE_SECRET=...`",
+        );
+      }
+      await sendReply(`🔎 Buscando 3 achadinhos na Shopee${rest ? ` ("${rest}")` : ""}...`);
+      try {
+        const { sent, keyword } = await sendShopeeOffersToGroup(socket, remoteJid, { count: 3, keyword: rest });
+        if (!sent) {
+          return sendReply(`⚠️ Nenhuma oferta nova encontrada para "${keyword}". Tente outro termo.`);
+        }
+        return;
+      } catch (err) {
+        return sendReply(`❌ Erro ao consultar Shopee Afiliados: ${err.message}`);
+      }
+    }
 
     if (sub === "add" || sub === "adicionar") {
       if (!rest) {

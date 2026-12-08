@@ -11,6 +11,7 @@ import { pickNextNichePoll } from "./nichePolls.js";
 import { isOptedOutFromGames } from "./gameOptOut.js";
 import { lerContatosGrupos } from "./groupMembersSaver.js";
 import { formatWeeklyOffersMessage } from "../commands/admin/oferta.js";
+import { isShopeeAffiliateConfigured, sendShopeeOffersToGroup } from "./shopeeAffiliate.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.resolve(__dirname, "../../database/weekly-agenda-state.json");
@@ -551,14 +552,28 @@ export function startWeeklyAgenda(socket) {
         saveState(state);
       }
 
-      // 6. Sábado às 14:00 BRT: Drop de Ofertas & Cupons no grupo Promoções & Ofertas (sem @todos)
-      const offersTime = process.env.OFFERS_DROP_TIME || "14:00";
-      if (dayOfWeek === 6 && timeStr >= offersTime && state.lastOffersDropDate !== dateKey) {
+      // 6. Quarta 12:00 e Sábado 14:00 BRT: Drop de Ofertas & Achadinhos (Shopee Afiliados automático ou catálogo manual)
+      const offersWedTime = process.env.OFFERS_WED_TIME || "12:00";
+      const offersSatTime = process.env.OFFERS_DROP_TIME || "14:00";
+      const isWedDrop = dayOfWeek === 3 && timeStr >= offersWedTime;
+      const isSatDrop = dayOfWeek === 6 && timeStr >= offersSatTime;
+      if ((isWedDrop || isSatDrop) && state.lastOffersDropDate !== dateKey) {
         const offersTargetJid = (process.env.PROMOCOES_JID || DEFAULT_GROUP_JIDS.ofertas).trim();
         if (offersTargetJid && offersTargetJid.endsWith("@g.us")) {
-          const offersText = formatWeeklyOffersMessage({ advanceCursor: true });
-          await liveSocket.sendMessage(offersTargetJid, { text: offersText });
-          infoLog(`WeeklyAgenda: Drop de Ofertas enviado para ${offersTargetJid}`);
+          let sentShopee = 0;
+          if (isShopeeAffiliateConfigured()) {
+            try {
+              const res = await sendShopeeOffersToGroup(liveSocket, offersTargetJid, { count: 3 });
+              sentShopee = res.sent;
+            } catch (shopeeErr) {
+              warningLog(`WeeklyAgenda: falha Shopee Afiliados (usando fallback manual): ${shopeeErr.message}`);
+            }
+          }
+          if (sentShopee === 0) {
+            const offersText = formatWeeklyOffersMessage({ advanceCursor: true });
+            await liveSocket.sendMessage(offersTargetJid, { text: offersText });
+            infoLog(`WeeklyAgenda: Drop de Ofertas manual enviado para ${offersTargetJid}`);
+          }
 
           state.lastOffersDropDate = dateKey;
           saveState(state);
