@@ -7,9 +7,30 @@ import { lerAtividadeMembros } from "./groupActivityTracker.js";
 import { getWeeklyQuizRanking } from "./quizRanking.js";
 import { onlyNumbers } from "../utils/index.js";
 import { errorLog, infoLog, warningLog } from "../utils/logger.js";
+import { pickNextNichePoll } from "./nichePolls.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.resolve(__dirname, "../../database/weekly-agenda-state.json");
+
+const DEFAULT_GROUP_JIDS = {
+  geral: "120363431011611307@g.us",
+  liberal40: "120363433159833176@g.us",
+  criadores: "120363414212554664@g.us",
+  salvador: "120363430589324185@g.us",
+  festas: "120363411572682861@g.us",
+  casaisSolteiras: "120363411525326617@g.us",
+  casadasSolteiras: "120363428541092914@g.us",
+};
+
+// Enquetes de nicho (múltipla escolha, sem @todos) distribuídas pelos grupos ativos.
+// Contos Eróticos fica de fora (100% reservado para contos).
+const NICHE_POLL_SCHEDULE = [
+  { key: "geral-tarde", envKey: "POLL_GERAL_JID", defaultJid: DEFAULT_GROUP_JIDS.geral, days: [1, 3, 6], time: "15:00", pool: "geral" },
+  { key: "casais-noite", envKey: "POLL_CASAIS_JID", defaultJid: DEFAULT_GROUP_JIDS.casaisSolteiras, days: [2, 5], time: "19:00", pool: "casais" },
+  { key: "feminino-noite", envKey: "POLL_FEMININO_JID", defaultJid: DEFAULT_GROUP_JIDS.casadasSolteiras, days: [3, 6], time: "19:00", pool: "feminino" },
+  { key: "maduro-domingo", envKey: "POLL_40PLUS_JID", defaultJid: DEFAULT_GROUP_JIDS.liberal40, days: [0], time: "16:00", pool: "maduro" },
+  { key: "criadores-segunda", envKey: "POLL_CRIADORES_JID", defaultJid: DEFAULT_GROUP_JIDS.criadores, days: [1], time: "16:00", pool: "criadores" },
+];
 
 const AGENDA_BY_DAY = {
   1: {
@@ -35,6 +56,7 @@ const AGENDA_BY_DAY = {
   3: {
     key: "quarta",
     envKey: "AGENDA_QUARTA_JID",
+    defaultJids: [DEFAULT_GROUP_JIDS.liberal40],
     time: "18:00",
     title: "🍷 *QUARTA — NOITE 40+ LIBERAL*",
     message:
@@ -54,6 +76,7 @@ const AGENDA_BY_DAY = {
   4: {
     key: "quinta",
     envKey: "AGENDA_QUINTA_JID",
+    defaultJids: [DEFAULT_GROUP_JIDS.criadores],
     time: "18:00",
     title: "👑 *QUINTA DAS CRIADORAS*",
     message:
@@ -65,6 +88,7 @@ const AGENDA_BY_DAY = {
   5: {
     key: "sexta",
     envKey: "AGENDA_SEXTA_JID",
+    defaultJids: [DEFAULT_GROUP_JIDS.salvador, DEFAULT_GROUP_JIDS.festas],
     time: "16:30",
     title: "🎭 *SEXTA DO ESQUENTA & BALADAS (SALVADOR E REGIÃO)*",
     message:
@@ -306,20 +330,32 @@ export function startWeeklyAgenda(socket) {
         }
       }
 
-      // 1. Agenda semanal clássica (esquenta leve às 18:00 / Sex 16:30, SEM @todos para evitar fadiga)
+      // 1. Agenda semanal clássica (esquenta leve às 18:00 / Sex 16:30, roteada pro grupo temático, SEM @todos)
       const agenda = AGENDA_BY_DAY[dayOfWeek];
       if (agenda && timeStr >= agenda.time && state.lastSentDate !== dateKey) {
-        const targetJid = process.env[agenda.envKey] || getFallbackGroupJid();
-        if (targetJid) {
+        const envRaw = (process.env[agenda.envKey] || "").trim();
+        const targetJids = envRaw
+          ? envRaw.split(",").map((j) => j.trim()).filter((j) => j.endsWith("@g.us"))
+          : (Array.isArray(agenda.defaultJids) && agenda.defaultJids.length > 0
+              ? agenda.defaultJids
+              : [getFallbackGroupJid()].filter(Boolean));
+
+        if (targetJids.length > 0) {
           const text = `${agenda.title}\n\n${agenda.message}`;
-          await liveSocket.sendMessage(targetJid, { text });
-          if (agenda.poll) {
-            await sendGroupPoll(liveSocket, targetJid, agenda.poll.name, agenda.poll.values, true);
+          for (const targetJid of targetJids) {
+            try {
+              await liveSocket.sendMessage(targetJid, { text });
+              if (agenda.poll) {
+                await sendGroupPoll(liveSocket, targetJid, agenda.poll.name, agenda.poll.values, true);
+              }
+              infoLog(`WeeklyAgenda: mensagem de ${agenda.key} enviada para ${targetJid} (sem @todos)`);
+            } catch (sendErr) {
+              warningLog(`WeeklyAgenda: falha ao enviar ${agenda.key} para ${targetJid}: ${sendErr.message}`);
+            }
           }
-          infoLog(`WeeklyAgenda: mensagem de ${agenda.key} enviada para ${targetJid} (sem @todos)`);
 
           const avisosJid = (process.env.AGENDA_AVISOS_JID || "").trim();
-          if (avisosJid && avisosJid.endsWith("@g.us") && avisosJid !== targetJid) {
+          if (avisosJid && avisosJid.endsWith("@g.us") && !targetJids.includes(avisosJid)) {
             const avisoText =
               `📢 *HOJE NO CLUB CASALZAUM:*\n\n` +
               `${agenda.title}\n\n` +
@@ -444,6 +480,37 @@ export function startWeeklyAgenda(socket) {
           state.lastWeekendNightDate = dateKey;
           saveState(state);
         }
+      }
+
+      // 5. Enquetes rotativas do nicho (múltipla escolha, sem @todos) distribuídas pelos grupos do Club
+      const sentPollSlots = Array.isArray(state.sentNichePollSlots) ? state.sentNichePollSlots : [];
+      const usedNichePolls = state.usedNichePolls && typeof state.usedNichePolls === "object" ? state.usedNichePolls : {};
+      let pollStateDirty = false;
+
+      for (const job of NICHE_POLL_SCHEDULE) {
+        if (!job.days.includes(dayOfWeek) || timeStr < job.time) continue;
+        const slotKey = `${dateKey}|${job.key}`;
+        if (sentPollSlots.includes(slotKey)) continue;
+
+        const targetJid = (process.env[job.envKey] || job.defaultJid || "").trim();
+        if (!targetJid || !targetJid.endsWith("@g.us")) continue;
+
+        const usedForGroup = Array.isArray(usedNichePolls[targetJid]) ? usedNichePolls[targetJid] : [];
+        const { poll, resetUsed } = pickNextNichePoll(job.pool, usedForGroup);
+        if (!poll) continue;
+
+        await sendGroupPoll(liveSocket, targetJid, poll.name, poll.values, Boolean(poll.singleChoice));
+        infoLog(`WeeklyAgenda: enquete de nicho (${poll.id}) enviada para ${targetJid} [${job.key}]`);
+
+        sentPollSlots.push(slotKey);
+        usedNichePolls[targetJid] = resetUsed ? [poll.id] : [...usedForGroup, poll.id];
+        pollStateDirty = true;
+      }
+
+      if (pollStateDirty) {
+        state.sentNichePollSlots = sentPollSlots.slice(-60);
+        state.usedNichePolls = usedNichePolls;
+        saveState(state);
       }
     } catch (err) {
       errorLog(`WeeklyAgenda: falha ao enviar dinâmica do dia: ${err.message}`);

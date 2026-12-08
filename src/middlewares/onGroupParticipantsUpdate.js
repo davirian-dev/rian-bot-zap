@@ -16,6 +16,7 @@ import {
 } from "../utils/database.js";
 import { extractUserLid, onlyNumbers } from "../utils/index.js";
 import { errorLog } from "../utils/logger.js";
+import { loadBlacklist } from "../commands/admin/blacklist.js";
 
 const recentParticipantEvents = new Map();
 const DEDUP_TTL_MS = 10_000;
@@ -57,6 +58,19 @@ function extractParticipantDedupIds(data) {
 
 function isCommunityAnnouncementGroup(meta) {
   return Boolean(meta?.isCommunityAnnounce || meta?.isCommunity);
+}
+
+const SILENT_WELCOME_GROUP_JIDS = new Set([
+  "120363413761989677@g.us", // 💬 Contos Eróticos | Club Casalzaum (somente contos)
+]);
+
+function isSilentWelcomeGroup(remoteJid, grupoNome = "") {
+  if (SILENT_WELCOME_GROUP_JIDS.has(remoteJid)) return true;
+  const norm = String(grupoNome || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  return norm.includes("contos eroticos");
 }
 
 function applyMemberPlaceholder(template, userLid) {
@@ -117,6 +131,19 @@ export async function onGroupParticipantsUpdate({
       }
     }
 
+    if (action === "add") {
+      const bannedNums = new Set(loadBlacklist().map((item) => item.num));
+      const matchedId = dedupIds.find((id) => bannedNums.has(id)) || (bannedNums.has(userNumber) ? userNumber : "");
+      if (matchedId) {
+        const removeTarget = userLid || `${matchedId}@s.whatsapp.net`;
+        await socket.groupParticipantsUpdate(remoteJid, [removeTarget], "remove");
+        await socket.sendMessage(remoteJid, {
+          text: `🚫 *Lista Negra:* ${matchedId} foi removido automaticamente ao tentar entrar.`,
+        });
+        return;
+      }
+    }
+
     if (isActiveWelcomeGroup(remoteJid) && action === "add") {
       let grupoNome = "";
       let meta = null;
@@ -127,8 +154,8 @@ export async function onGroupParticipantsUpdate({
         }
       } catch (_) {}
 
-      if (isCommunityAnnouncementGroup(meta)) {
-        console.log(`[Welcome] ⏭️ Ignorando grupo de Avisos/Comunidade "${grupoNome || remoteJid}".`);
+      if (isCommunityAnnouncementGroup(meta) || isSilentWelcomeGroup(remoteJid, grupoNome)) {
+        console.log(`[Welcome] ⏭️ Ignorando boas-vindas no grupo "${grupoNome || remoteJid}".`);
         return;
       }
 
@@ -154,7 +181,7 @@ export async function onGroupParticipantsUpdate({
         }
       } catch (_) {}
 
-      if (isCommunityAnnouncementGroup(meta)) {
+      if (isCommunityAnnouncementGroup(meta) || isSilentWelcomeGroup(remoteJid, grupoNome)) {
         return;
       }
 
