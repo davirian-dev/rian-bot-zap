@@ -204,6 +204,50 @@ export const NICHE_POLLS = [
       "Participar das vitrines do Club",
     ],
   },
+  {
+    id: "contos-tema",
+    pools: ["contos"],
+    name: "📖 Qual tema de conto erótico você quer ler por aqui?",
+    singleChoice: false,
+    values: [
+      "Ménage feminino (H + 2M)",
+      "Ménage masculino (2H + M)",
+      "Troca de casal / casa de swing",
+      "Hotwife / Cuckold",
+      "Relato real de primeira vez no meio liberal",
+      "BDSM / dominação e submissão",
+      "Encontro proibido / segredo",
+      "Festa privê / orgia",
+    ],
+  },
+  {
+    id: "contos-estilo",
+    pools: ["contos"],
+    name: "🔥 Qual estilo de conto te dá mais tesão?",
+    singleChoice: false,
+    values: [
+      "Relato real vivido por casais/membros",
+      "Conto bem detalhado e lento (cheio de preliminares)",
+      "Direto ao ponto e bem explícito",
+      "Narrado em primeira pessoa (ponto de vista feminino)",
+      "Narrado em primeira pessoa (ponto de vista masculino)",
+      "História em partes (continuação)",
+    ],
+  },
+  {
+    id: "contos-cenario",
+    pools: ["contos"],
+    name: "🌙 Qual cenário deixa um conto erótico ainda melhor?",
+    singleChoice: false,
+    values: [
+      "Casa de swing / balada liberal",
+      "Motel temático / suíte com hidro",
+      "Viagem / hotel / praia à noite",
+      "Festa entre amigos que saiu do controle",
+      "Ambiente de trabalho / proibido",
+      "Dentro de casa com visita surpresa",
+    ],
+  },
 ];
 
 export function pickNextNichePoll(pool = "geral", usedIds = []) {

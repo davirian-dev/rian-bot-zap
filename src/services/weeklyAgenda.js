@@ -14,6 +14,7 @@ const STATE_FILE = path.resolve(__dirname, "../../database/weekly-agenda-state.j
 
 const DEFAULT_GROUP_JIDS = {
   geral: "120363431011611307@g.us",
+  contos: "120363413761989677@g.us",
   liberal40: "120363433159833176@g.us",
   criadores: "120363414212554664@g.us",
   salvador: "120363430589324185@g.us",
@@ -23,11 +24,11 @@ const DEFAULT_GROUP_JIDS = {
 };
 
 // Enquetes de nicho (múltipla escolha, sem @todos) distribuídas pelos grupos ativos.
-// Contos Eróticos fica de fora (100% reservado para contos).
 const NICHE_POLL_SCHEDULE = [
   { key: "geral-tarde", envKey: "POLL_GERAL_JID", defaultJid: DEFAULT_GROUP_JIDS.geral, days: [1, 3, 6], time: "15:00", pool: "geral" },
   { key: "casais-noite", envKey: "POLL_CASAIS_JID", defaultJid: DEFAULT_GROUP_JIDS.casaisSolteiras, days: [2, 5], time: "19:00", pool: "casais" },
   { key: "feminino-noite", envKey: "POLL_FEMININO_JID", defaultJid: DEFAULT_GROUP_JIDS.casadasSolteiras, days: [3, 6], time: "19:00", pool: "feminino" },
+  { key: "contos-quinta", envKey: "POLL_CONTOS_JID", defaultJid: DEFAULT_GROUP_JIDS.contos, days: [4], time: "19:00", pool: "contos" },
   { key: "maduro-domingo", envKey: "POLL_40PLUS_JID", defaultJid: DEFAULT_GROUP_JIDS.liberal40, days: [0], time: "16:00", pool: "maduro" },
   { key: "criadores-segunda", envKey: "POLL_CRIADORES_JID", defaultJid: DEFAULT_GROUP_JIDS.criadores, days: [1], time: "16:00", pool: "criadores" },
 ];
