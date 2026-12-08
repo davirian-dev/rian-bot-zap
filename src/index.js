@@ -138,7 +138,7 @@ async function startBot() {
     startDailyNewsDigest(socket);
     // startNightlyNewspaper(socket); // Desativado a pedido do usuário (jornal do grupo feito manualmente)
     startWeeklyAgenda(socket);
-    iniciarQuebraGeloIaGrupos(socket);
+    // iniciarQuebraGeloIaGrupos(socket); // Desativado a pedido do usuário
 
     setInterval(() => {
       const currentStats = badMacHandler.getStats();

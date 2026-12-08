@@ -874,11 +874,21 @@ export async function sendDigestToTarget(socket, jid, digestData) {
     return { ok: true, withImage: false, msgId: res?.key?.id };
   }
 
+  let groupMentions = [];
+  if (jid.endsWith("@g.us")) {
+    try {
+      const meta = await socket.groupMetadata(jid);
+      groupMentions = (meta?.participants || []).map((p) => p.id).filter(Boolean);
+    } catch {}
+  }
+  const groupCaption = groupMentions.length > 0 ? `${targetCaption}\n\n📢 @todos` : targetCaption;
+
   for (const imgSrc of candidateImages) {
     try {
       const res = await socket.sendMessage(jid, {
         image: { url: imgSrc },
-        caption: targetCaption,
+        caption: groupCaption,
+        mentions: groupMentions,
       });
       return { ok: true, withImage: true, msgId: res?.key?.id };
     } catch (imgErr) {
@@ -886,7 +896,7 @@ export async function sendDigestToTarget(socket, jid, digestData) {
     }
   }
 
-  const res = await socket.sendMessage(jid, { text: targetCaption });
+  const res = await socket.sendMessage(jid, { text: groupCaption, mentions: groupMentions });
   return { ok: true, withImage: false, msgId: res?.key?.id };
 }
 

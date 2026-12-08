@@ -5,31 +5,63 @@ import { PREFIX } from "../../config.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OFFERS_FILE = path.resolve(__dirname, "../../../database/ofertas-semana.json");
+const OFFERS_PER_DROP = 3;
 
-export function loadWeeklyOffers() {
+function loadStore() {
   try {
     if (fs.existsSync(OFFERS_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(OFFERS_FILE, "utf-8"));
-      return Array.isArray(parsed) ? parsed : [];
+      if (Array.isArray(parsed)) {
+        return { offers: parsed, cursor: 0 };
+      }
+      return {
+        offers: Array.isArray(parsed.offers) ? parsed.offers : [],
+        cursor: Number(parsed.cursor) || 0,
+      };
     }
   } catch (_) {}
-  return [];
+  return { offers: [], cursor: 0 };
 }
 
-function saveWeeklyOffers(offers) {
+function saveStore(store) {
   fs.mkdirSync(path.dirname(OFFERS_FILE), { recursive: true });
-  fs.writeFileSync(OFFERS_FILE, JSON.stringify(offers, null, 2));
+  fs.writeFileSync(OFFERS_FILE, JSON.stringify(store, null, 2));
 }
 
-export function formatWeeklyOffersMessage() {
-  const offers = loadWeeklyOffers();
+export function loadWeeklyOffers() {
+  return loadStore().offers;
+}
+
+function formatOfferEntry(o, idx) {
+  if (o.title && o.url) {
+    const pricePart = o.price ? ` — *${o.price}*` : "";
+    return `${idx + 1}. 🔥 *${o.title}*${pricePart}\n👉 ${o.url}`;
+  }
+  return `${idx + 1}. ${o.text || ""}`;
+}
+
+export function formatWeeklyOffersMessage({ advanceCursor = false } = {}) {
+  const store = loadStore();
+  const offers = store.offers;
 
   if (offers.length > 0) {
-    const linhas = offers.map((o, i) => `${i + 1}. ${o.text}`).join("\n\n");
+    let selected = offers;
+    if (offers.length > OFFERS_PER_DROP) {
+      selected = [];
+      for (let i = 0; i < OFFERS_PER_DROP; i++) {
+        selected.push(offers[(store.cursor + i) % offers.length]);
+      }
+      if (advanceCursor) {
+        store.cursor = (store.cursor + OFFERS_PER_DROP) % offers.length;
+        saveStore(store);
+      }
+    }
+
+    const linhas = selected.map((o, i) => formatOfferEntry(o, i)).join("\n\n");
     return (
-      `🏷️ *DROP DE OFERTAS & CUPONS — CLUB CASALZAUM* 🔥\n\n` +
+      `🏷️ *DROP DE OFERTAS & ACHADINHOS — CLUB CASALZAUM* 🔥\n\n` +
       `${linhas}\n\n` +
-      `💎 _Quer acesso VIP, packs promocionais e prévias sem censura? https://t.me/casalzaumofc_bot_\n` +
+      `💎 _Telegram VIP +18 (prévias e packs): https://t.me/casalzaumofc_bot_\n` +
       `🎟️ _Parceiros ou criadoras com cupom pra divulgar? Chamem a administração!_`
     );
   }
@@ -46,9 +78,9 @@ export function formatWeeklyOffersMessage() {
 
 export default {
   name: "oferta",
-  description: "Gerencia e dispara as ofertas/cupons semanais do grupo Promoções & Ofertas",
+  description: "Gerencia e dispara ofertas/achadinhos com link de afiliado no grupo Promoções & Ofertas",
   commands: ["oferta", "ofertas", "cupom"],
-  usage: `${PREFIX}oferta <add texto | ver | limpar | enviar>`,
+  usage: `${PREFIX}oferta <add Título | Preço/Cupom | Link | ver | del N | limpar | enviar>`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -58,37 +90,63 @@ export default {
 
     if (sub === "add" || sub === "adicionar") {
       if (!rest) {
-        return sendReply(`⚠️ Use: *${PREFIX}oferta add <título + cupom/link>*`);
+        return sendReply(
+          `⚠️ Use:\n*${PREFIX}oferta add Nome do Produto | R$ 49,90 | https://seu-link-afiliado*\n` +
+            `_(ou apenas ${PREFIX}oferta add texto + link)_`,
+        );
       }
-      const offers = loadWeeklyOffers();
-      offers.push({ text: rest, createdAt: new Date().toISOString() });
-      saveWeeklyOffers(offers);
-      return sendReply(`✅ Oferta #${offers.length} adicionada ao Drop de Sábado (14h)!\n\n_${rest}_`);
+      const store = loadStore();
+      const parts = rest.split("|").map((p) => p.trim()).filter(Boolean);
+      let entry;
+      if (parts.length >= 3) {
+        entry = { title: parts[0], price: parts[1], url: parts.slice(2).join(" | "), createdAt: new Date().toISOString() };
+      } else if (parts.length === 2 && /^https?:\/\//i.test(parts[1])) {
+        entry = { title: parts[0], price: "", url: parts[1], createdAt: new Date().toISOString() };
+      } else {
+        entry = { text: rest, createdAt: new Date().toISOString() };
+      }
+      store.offers.push(entry);
+      saveStore(store);
+      return sendReply(
+        `✅ Oferta #${store.offers.length} salva no catálogo rotativo (Sáb 14h)!\n\n${formatOfferEntry(entry, store.offers.length - 1)}`,
+      );
+    }
+
+    if (sub === "del" || sub === "remover" || sub === "rm") {
+      const idx = Number(args[1]) - 1;
+      const store = loadStore();
+      if (!Number.isInteger(idx) || idx < 0 || idx >= store.offers.length) {
+        return sendReply(`⚠️ Informe um número válido de 1 a ${store.offers.length}.`);
+      }
+      const [removed] = store.offers.splice(idx, 1);
+      if (store.cursor >= store.offers.length) store.cursor = 0;
+      saveStore(store);
+      return sendReply(`🗑️ Oferta removida: *${removed.title || removed.text}*`);
     }
 
     if (sub === "limpar" || sub === "clear") {
-      saveWeeklyOffers([]);
-      return sendReply("🧹 Lista de ofertas da semana limpa.");
+      saveStore({ offers: [], cursor: 0 });
+      return sendReply("🧹 Catálogo de ofertas limpo.");
     }
 
     if (sub === "enviar" || sub === "disparar") {
-      return sendText(formatWeeklyOffersMessage());
+      return sendText(formatWeeklyOffersMessage({ advanceCursor: true }));
     }
 
     const offers = loadWeeklyOffers();
     if (offers.length === 0) {
       return sendReply(
-        `🏷️ Nenhuma oferta customizada cadastrada (no Sábado 14h vai o Drop padrão do Club).\n\n` +
-          `• *${PREFIX}oferta add <texto>* — adicionar oferta/cupom\n` +
-          `• *${PREFIX}oferta enviar* — disparar agora neste grupo\n` +
-          `• *${PREFIX}oferta limpar* — zerar lista`,
+        `🏷️ Nenhuma oferta com afiliado cadastrada ainda.\n\n` +
+          `• *${PREFIX}oferta add Produto | Preço | https://link-afiliado*\n` +
+          `• *${PREFIX}oferta enviar* — disparar 3 ofertas agora\n` +
+          `• *${PREFIX}oferta del N* / *limpar*`,
       );
     }
 
-    const list = offers.map((o, i) => `${i + 1}. ${o.text}`).join("\n");
+    const list = offers.map((o, i) => formatOfferEntry(o, i)).join("\n\n");
     return sendReply(
-      `🏷️ *OFERTAS CADASTRADAS (${offers.length}):*\n\n${list}\n\n` +
-        `Use *${PREFIX}oferta enviar* para disparar agora ou *${PREFIX}oferta limpar* para zerar.`,
+      `🏷️ *CATÁLOGO DE OFERTAS (${offers.length})* _(dispara ${OFFERS_PER_DROP} por semana em rodízio)_:\n\n${list}\n\n` +
+        `Use *${PREFIX}oferta enviar* para disparar agora ou *${PREFIX}oferta del N* para remover.`,
     );
   },
 };

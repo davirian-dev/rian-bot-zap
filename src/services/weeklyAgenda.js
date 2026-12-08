@@ -556,7 +556,7 @@ export function startWeeklyAgenda(socket) {
       if (dayOfWeek === 6 && timeStr >= offersTime && state.lastOffersDropDate !== dateKey) {
         const offersTargetJid = (process.env.PROMOCOES_JID || DEFAULT_GROUP_JIDS.ofertas).trim();
         if (offersTargetJid && offersTargetJid.endsWith("@g.us")) {
-          const offersText = formatWeeklyOffersMessage();
+          const offersText = formatWeeklyOffersMessage({ advanceCursor: true });
           await liveSocket.sendMessage(offersTargetJid, { text: offersText });
           infoLog(`WeeklyAgenda: Drop de Ofertas enviado para ${offersTargetJid}`);
 
