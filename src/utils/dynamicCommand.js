@@ -168,7 +168,7 @@ export async function dynamicCommand(paramsHandler, startProcess) {
     remoteJid === "120363430157797204@g.us";
 
   if (activeGroup && isActiveAntiLinkGroup(remoteJid) && isSpamOrBlockedLink(fullMessage, isStrictAntiLink)) {
-    if (!userLid) {
+    if (!userLid || webMessage?.key?.fromMe || userLid === remoteJid) {
       return;
     }
 
