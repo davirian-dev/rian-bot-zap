@@ -2,7 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PREFIX } from "../../config.js";
+import { infoLog, warningLog } from "../../utils/logger.js";
 import { isShopeeAffiliateConfigured, sendShopeeOffersToGroup } from "../../services/shopeeAffiliate.js";
+import {
+  buscarProdutosML,
+  isMercadoLivreUrl,
+  resolverProdutoMercadoLivre,
+} from "../../services/mercadoLivreAffiliate.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OFFERS_FILE = path.resolve(__dirname, "../../../database/ofertas-semana.json");
@@ -36,28 +42,50 @@ export function loadWeeklyOffers() {
 function formatOfferEntry(o, idx) {
   if (o.title && o.url) {
     const pricePart = o.price ? ` — *${o.price}*` : "";
-    return `${idx + 1}. 🔥 *${o.title}*${pricePart}\n👉 ${o.url}`;
+    const offPart = Number(o.discount) >= 5 ? ` *(${o.discount}% OFF)*` : "";
+    return `${idx + 1}. 🔥 *${o.title}*${pricePart}${offPart}\n👉 ${o.url}`;
   }
   return `${idx + 1}. ${o.text || ""}`;
 }
 
-export function formatWeeklyOffersMessage({ advanceCursor = false } = {}) {
+function formatSingleOfferCaption(o, idx) {
+  const title = o.title || o.text || "Achadinho do Club";
+  const priceLine = o.price
+    ? `💰 *${o.price}*${Number(o.discount) >= 5 ? ` *(${o.discount}% OFF)*` : ""}\n`
+    : "";
+  const storeTag = o.source === "mercadolivre" ? "📦 _Entrega rápida e discreta no Mercado Livre_\n" : "";
+  const linkLine = o.url ? `\n👉 *Ver oferta oficial:*\n${o.url}` : "";
+
+  return (
+    `🏷️ *ACHADINHO #${idx + 1} — CLUB CASALZAUM* 🔥\n\n` +
+    `*${title}*\n` +
+    `${priceLine}${storeTag}${linkLine}`
+  );
+}
+
+function pickOffersForDrop({ advanceCursor = false } = {}) {
   const store = loadStore();
   const offers = store.offers;
+  if (offers.length === 0) return [];
 
-  if (offers.length > 0) {
-    let selected = offers;
-    if (offers.length > OFFERS_PER_DROP) {
-      selected = [];
-      for (let i = 0; i < OFFERS_PER_DROP; i++) {
-        selected.push(offers[(store.cursor + i) % offers.length]);
-      }
-      if (advanceCursor) {
-        store.cursor = (store.cursor + OFFERS_PER_DROP) % offers.length;
-        saveStore(store);
-      }
+  let selected = offers;
+  if (offers.length > OFFERS_PER_DROP) {
+    selected = [];
+    for (let i = 0; i < OFFERS_PER_DROP; i++) {
+      selected.push(offers[(store.cursor + i) % offers.length]);
     }
+    if (advanceCursor) {
+      store.cursor = (store.cursor + OFFERS_PER_DROP) % offers.length;
+      saveStore(store);
+    }
+  }
+  return selected;
+}
 
+export function formatWeeklyOffersMessage({ advanceCursor = false } = {}) {
+  const selected = pickOffersForDrop({ advanceCursor });
+
+  if (selected.length > 0) {
     const linhas = selected.map((o, i) => formatOfferEntry(o, i)).join("\n\n");
     return (
       `🏷️ *DROP DE OFERTAS & ACHADINHOS — CLUB CASALZAUM* 🔥\n\n` +
@@ -77,25 +105,91 @@ export function formatWeeklyOffersMessage({ advanceCursor = false } = {}) {
   );
 }
 
+export async function sendOffersDropToGroup(socket, groupJid, { advanceCursor = true } = {}) {
+  const selected = pickOffersForDrop({ advanceCursor });
+  if (selected.length === 0) {
+    await socket.sendMessage(groupJid, { text: formatWeeklyOffersMessage({ advanceCursor: false }) });
+    return { sent: 1, mode: "default" };
+  }
+
+  const hasPhotos = selected.some((o) => o.imageUrl && /^https?:\/\//i.test(o.imageUrl));
+  if (!hasPhotos) {
+    const linhas = selected.map((o, i) => formatOfferEntry(o, i)).join("\n\n");
+    await socket.sendMessage(groupJid, {
+      text:
+        `🏷️ *DROP DE OFERTAS & ACHADINHOS — CLUB CASALZAUM* 🔥\n\n` +
+        `${linhas}\n\n` +
+        `💎 _Telegram VIP +18 (prévias e packs): https://t.me/casalzaumofc_bot_`,
+    });
+    return { sent: selected.length, mode: "text" };
+  }
+
+  for (let i = 0; i < selected.length; i++) {
+    const item = selected[i];
+    const caption = formatSingleOfferCaption(item, i);
+    if (i > 0) await new Promise((r) => setTimeout(r, 2500));
+
+    try {
+      if (item.imageUrl && /^https?:\/\//i.test(item.imageUrl)) {
+        await socket.sendMessage(groupJid, {
+          image: { url: item.imageUrl },
+          caption,
+        });
+      } else {
+        await socket.sendMessage(groupJid, { text: caption });
+      }
+    } catch (imgErr) {
+      warningLog(`[Ofertas] Fallback texto para "${item.title || item.url}": ${imgErr.message}`);
+      await socket.sendMessage(groupJid, { text: caption });
+    }
+  }
+
+  infoLog(`[Ofertas] Drop com ${selected.length} achadinho(s) enviado para ${groupJid}.`);
+  return { sent: selected.length, mode: "photo" };
+}
+
 export default {
   name: "oferta",
-  description: "Gerencia e dispara ofertas/achadinhos com link de afiliado no grupo Promoções & Ofertas",
+  description: "Gerencia e dispara ofertas/achadinhos com link de afiliado (Mercado Livre / Shopee) no grupo Promoções & Ofertas",
   commands: ["oferta", "ofertas", "cupom"],
-  usage: `${PREFIX}oferta <auto [tema] | add Título | Preço | Link | ver | del N | limpar | enviar>`,
+  usage: `${PREFIX}oferta <add Link-ML | buscar termo | ver | del N | limpar | enviar | auto>`,
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ args, fullArgs, remoteJid, socket, sendReply, sendText }) => {
+  handle: async ({ args, fullArgs, remoteJid, socket, sendReply }) => {
     const sub = (args[0] || "ver").toLowerCase();
     const rest = (fullArgs || "").replace(/^\S+\s*/, "").trim();
+
+    if (sub === "buscar" || sub === "ml") {
+      if (!rest) {
+        return sendReply(`⚠️ Use: *${PREFIX}oferta buscar <termo>* (ex.: \`${PREFIX}oferta buscar oleo massagem\`)`);
+      }
+      await sendReply(`🔎 Buscando top 5 no Mercado Livre para *"${rest}"*...`);
+      try {
+        const items = await buscarProdutosML(rest, 5);
+        if (!items.length) {
+          return sendReply(`⚠️ Nenhum produto encontrado no Mercado Livre para "${rest}".`);
+        }
+        const linhas = items
+          .map(
+            (it, i) =>
+              `${i + 1}. *${it.title}* — *${it.price}*${it.discount >= 5 ? ` (${it.discount}% OFF)` : ""}\n🔗 ${it.permalink}`,
+          )
+          .join("\n\n");
+        return sendReply(
+          `🛒 *TOP 5 MERCADO LIVRE — "${rest}"*\n\n${linhas}\n\n` +
+            `💡 _Gere seu link de afiliado no painel do ML e cole aqui com:_\n*${PREFIX}oferta add <seu-link-sec>*`,
+        );
+      } catch (err) {
+        return sendReply(`❌ Não foi possível buscar no Mercado Livre agora: ${err.message}`);
+      }
+    }
 
     if (sub === "auto" || sub === "shopee") {
       if (!isShopeeAffiliateConfigured()) {
         return sendReply(
-          "⚠️ *Shopee Afiliados ainda não configurado no `.env`!*\n\n" +
-            "Pegue seu `App ID` e `Secret` em `affiliate.shopee.com.br` → *API Aberta* e adicione no `.env` da VPS:\n" +
-            "• `SHOPEE_AFFILIATE_APP_ID=...`\n" +
-            "• `SHOPEE_AFFILIATE_SECRET=...`",
+          "⚠️ *Shopee Afiliados não configurado no `.env`.*\n\n" +
+            `Para usar **Mercado Livre**, basta colar seu link oficial:\n👉 *${PREFIX}oferta add https://mercadolivre.com/sec/...*`,
         );
       }
       await sendReply(`🔎 Buscando 3 achadinhos na Shopee${rest ? ` ("${rest}")` : ""}...`);
@@ -113,24 +207,40 @@ export default {
     if (sub === "add" || sub === "adicionar") {
       if (!rest) {
         return sendReply(
-          `⚠️ Use:\n*${PREFIX}oferta add Nome do Produto | R$ 49,90 | https://seu-link-afiliado*\n` +
-            `_(ou apenas ${PREFIX}oferta add texto + link)_`,
+          `⚠️ Use:\n• *${PREFIX}oferta add https://mercadolivre.com/sec/...* _(puxa título, preço e foto sozinho!)_\n` +
+            `• *${PREFIX}oferta add Produto | R$ 49,90 | https://seu-link*`,
         );
       }
       const store = loadStore();
       const parts = rest.split("|").map((p) => p.trim()).filter(Boolean);
       let entry;
-      if (parts.length >= 3) {
+
+      if (parts.length === 1 && isMercadoLivreUrl(parts[0])) {
+        await sendReply("🔎 Lendo título, preço e foto do produto no Mercado Livre...");
+        const resolved = await resolverProdutoMercadoLivre(parts[0]);
+        entry = {
+          title: resolved.title || "Achadinho Mercado Livre",
+          price: resolved.price || "",
+          discount: resolved.discount || 0,
+          imageUrl: resolved.imageUrl || "",
+          url: resolved.url,
+          source: "mercadolivre",
+          createdAt: new Date().toISOString(),
+        };
+      } else if (parts.length >= 3) {
         entry = { title: parts[0], price: parts[1], url: parts.slice(2).join(" | "), createdAt: new Date().toISOString() };
       } else if (parts.length === 2 && /^https?:\/\//i.test(parts[1])) {
         entry = { title: parts[0], price: "", url: parts[1], createdAt: new Date().toISOString() };
       } else {
         entry = { text: rest, createdAt: new Date().toISOString() };
       }
+
       store.offers.push(entry);
       saveStore(store);
       return sendReply(
-        `✅ Oferta #${store.offers.length} salva no catálogo rotativo (Sáb 14h)!\n\n${formatOfferEntry(entry, store.offers.length - 1)}`,
+        `✅ Oferta #${store.offers.length} salva no catálogo rotativo (Qua 12h / Sáb 14h)!` +
+          (entry.imageUrl ? " 📸 _(com foto automática)_" : "") +
+          `\n\n${formatOfferEntry(entry, store.offers.length - 1)}`,
       );
     }
 
@@ -152,14 +262,16 @@ export default {
     }
 
     if (sub === "enviar" || sub === "disparar") {
-      return sendText(formatWeeklyOffersMessage({ advanceCursor: true }));
+      await sendOffersDropToGroup(socket, remoteJid, { advanceCursor: true });
+      return;
     }
 
     const offers = loadWeeklyOffers();
     if (offers.length === 0) {
       return sendReply(
-        `🏷️ Nenhuma oferta com afiliado cadastrada ainda.\n\n` +
-          `• *${PREFIX}oferta add Produto | Preço | https://link-afiliado*\n` +
+        `🏷️ Nenhuma oferta de afiliado cadastrada ainda.\n\n` +
+          `• *${PREFIX}oferta add https://mercadolivre.com/sec/...* _(puxa foto, preço e título sozinho!)_\n` +
+          `• *${PREFIX}oferta buscar <termo>* — buscar top 5 no ML\n` +
           `• *${PREFIX}oferta enviar* — disparar 3 ofertas agora\n` +
           `• *${PREFIX}oferta del N* / *limpar*`,
       );
@@ -167,7 +279,7 @@ export default {
 
     const list = offers.map((o, i) => formatOfferEntry(o, i)).join("\n\n");
     return sendReply(
-      `🏷️ *CATÁLOGO DE OFERTAS (${offers.length})* _(dispara ${OFFERS_PER_DROP} por semana em rodízio)_:\n\n${list}\n\n` +
+      `🏷️ *CATÁLOGO DE OFERTAS (${offers.length})* _(dispara ${OFFERS_PER_DROP} por Drop com foto em rodízio)_:\n\n${list}\n\n` +
         `Use *${PREFIX}oferta enviar* para disparar agora ou *${PREFIX}oferta del N* para remover.`,
     );
   },

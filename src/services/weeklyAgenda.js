@@ -10,7 +10,7 @@ import { errorLog, infoLog, warningLog } from "../utils/logger.js";
 import { pickNextNichePoll } from "./nichePolls.js";
 import { isOptedOutFromGames } from "./gameOptOut.js";
 import { lerContatosGrupos } from "./groupMembersSaver.js";
-import { formatWeeklyOffersMessage } from "../commands/admin/oferta.js";
+import { sendOffersDropToGroup } from "../commands/admin/oferta.js";
 import { isShopeeAffiliateConfigured, sendShopeeOffersToGroup } from "./shopeeAffiliate.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -570,9 +570,8 @@ export function startWeeklyAgenda(socket) {
             }
           }
           if (sentShopee === 0) {
-            const offersText = formatWeeklyOffersMessage({ advanceCursor: true });
-            await liveSocket.sendMessage(offersTargetJid, { text: offersText });
-            infoLog(`WeeklyAgenda: Drop de Ofertas manual enviado para ${offersTargetJid}`);
+            await sendOffersDropToGroup(liveSocket, offersTargetJid, { advanceCursor: true });
+            infoLog(`WeeklyAgenda: Drop de Ofertas (catálogo/ML) enviado para ${offersTargetJid}`);
           }
 
           state.lastOffersDropDate = dateKey;
