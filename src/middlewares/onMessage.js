@@ -14,6 +14,10 @@ import { DATABASE_DIR, DEVELOPER_MODE, OWNER_LID } from "../config.js";
 import { getAiResponse, recordMessage } from "../services/aiChatbot.js";
 import { handleExitFeedbackReply } from "../services/exitFeedbackService.js";
 import {
+  handleOnboardingReply,
+  handleRemovalReasonReply,
+} from "../services/memberOnboardingService.js";
+import {
   registrarMensagemAntiDelete,
   verificarMensagemApagada,
 } from "../services/antiDelete.js";
@@ -327,7 +331,7 @@ export async function onMessage({ socket, event, startProcess }) {
       const mediaType = detectMediaType(pvMsg);
       const hasVerificationMedia = Boolean(mediaType);
 
-      // 0. CAPTURA DE RESPOSTA À PESQUISA DISCRETA DE SAÍDA DE GRUPO
+      // 0. CAPTURA DE RESPOSTA À PESQUISA DISCRETA DE SAÍDA E TRIAGEM DE NOVOS MEMBROS
       if (
         trimmed &&
         !webMessage.key.fromMe &&
@@ -336,6 +340,9 @@ export async function onMessage({ socket, event, startProcess }) {
         !trimmed.startsWith("=")
       ) {
         if (await handleExitFeedbackReply(socket, webMessage, trimmed)) {
+          return;
+        }
+        if (await handleOnboardingReply(socket, webMessage, trimmed)) {
           return;
         }
       }
@@ -759,6 +766,9 @@ export async function onMessage({ socket, event, startProcess }) {
         webMessage.message?.imageMessage?.caption ||
         webMessage.message?.videoMessage?.caption ||
         "";
+      if (groupText) {
+        await handleRemovalReasonReply(socket, webMessage, groupText);
+      }
       if (groupText && !/^[!/=]filtro\b/i.test(groupText.trim())) {
         const blocked = findBlockedWord(groupJid, groupText);
         if (blocked) {

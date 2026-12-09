@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { BOT_LID, OWNER_LID, PREFIX } from "../../config.js";
+import { registrarLogModeracao } from "../../services/memberOnboardingService.js";
 import { onlyNumbers } from "../../utils/index.js";
 
 const BLACKLIST_FILE = path.resolve(process.cwd(), "database", "blacklist.json");
@@ -158,6 +159,15 @@ export default {
 
     await socket.sendMessage(remoteJid, {
       text: `🚫 *${removedMsg}:* ${targetNum}\n📌 *Motivo:* ${reason}`,
+    });
+
+    await registrarLogModeracao({
+      socket,
+      tipo: "blacklist",
+      grupoJid: remoteJid,
+      targetJid,
+      admJid: userLid,
+      motivo: reason,
     });
   },
 };

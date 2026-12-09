@@ -18,6 +18,10 @@ import { extractUserLid, onlyNumbers } from "../utils/index.js";
 import { errorLog } from "../utils/logger.js";
 import { loadBlacklist } from "../commands/admin/blacklist.js";
 import { agendarPesquisaSaida } from "../services/exitFeedbackService.js";
+import {
+  notificarEntradaMembro,
+  notificarRemocaoMembro,
+} from "../services/memberOnboardingService.js";
 
 const recentParticipantEvents = new Map();
 const DEDUP_TTL_MS = 10_000;
@@ -146,7 +150,7 @@ export async function onGroupParticipantsUpdate({
       }
     }
 
-    if (isActiveWelcomeGroup(remoteJid) && action === "add") {
+    if (action === "add") {
       let grupoNome = "";
       let meta = null;
       try {
@@ -156,23 +160,35 @@ export async function onGroupParticipantsUpdate({
         }
       } catch (_) {}
 
-      if (isCommunityAnnouncementGroup(meta) || isSilentWelcomeGroup(remoteJid, grupoNome)) {
-        console.log(`[Welcome] ⏭️ Ignorando boas-vindas no grupo "${grupoNome || remoteJid}".`);
+      if (isCommunityAnnouncementGroup(meta)) {
         return;
       }
 
-      // Seleciona a mensagem especializada para o grupo específico (Portaria, Geral, Casais, etc.)
-      const templateWelcome = grupoNome
-        ? obterMensagemBoasVindasGrupo(grupoNome)
-        : welcomeMessage || getWelcomeMessage();
-      const { text, mentions } = applyMemberPlaceholder(templateWelcome, userLid);
+      if (isActiveWelcomeGroup(remoteJid) && !isSilentWelcomeGroup(remoteJid, grupoNome)) {
+        // Seleciona a mensagem especializada para o grupo específico (Portaria, Geral, Casais, etc.)
+        const templateWelcome = grupoNome
+          ? obterMensagemBoasVindasGrupo(grupoNome)
+          : welcomeMessage || getWelcomeMessage();
+        const { text, mentions } = applyMemberPlaceholder(templateWelcome, userLid);
 
-      await socket.sendMessage(remoteJid, {
-        text,
-        mentions,
+        await socket.sendMessage(remoteJid, {
+          text,
+          mentions,
+        });
+
+        console.log(`[Welcome] ✅ Boas-vindas enviada para @${userNumber} no grupo "${grupoNome || remoteJid}"!`);
+      } else if (isActiveWelcomeGroup(remoteJid)) {
+        console.log(`[Welcome] ⏭️ Ignorando boas-vindas no grupo "${grupoNome || remoteJid}".`);
+      }
+
+      await notificarEntradaMembro({
+        socket,
+        remoteJid,
+        userLid,
+        data,
+        author,
+        grupoNome,
       });
-
-      console.log(`[Welcome] ✅ Boas-vindas enviada para @${userNumber} no grupo "${grupoNome || remoteJid}"!`);
     } else if (action === "remove") {
       let grupoNome = "";
       let meta = null;
@@ -183,7 +199,20 @@ export async function onGroupParticipantsUpdate({
         }
       } catch (_) {}
 
-      if (isCommunityAnnouncementGroup(meta) || isSilentWelcomeGroup(remoteJid, grupoNome)) {
+      if (isCommunityAnnouncementGroup(meta)) {
+        return;
+      }
+
+      await notificarRemocaoMembro({
+        socket,
+        remoteJid,
+        userLid,
+        data,
+        author,
+        grupoNome,
+      });
+
+      if (isSilentWelcomeGroup(remoteJid, grupoNome)) {
         return;
       }
 
