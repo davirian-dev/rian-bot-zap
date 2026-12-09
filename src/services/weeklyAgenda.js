@@ -588,7 +588,7 @@ export function startWeeklyAgenda(socket) {
         }
       }
 
-      // 5. Enquetes rotativas do nicho (múltipla escolha, sem @todos) distribuídas pelos grupos do Club
+      // 5. Enquetes rotativas do nicho (múltipla escolha, com chamada curta @todos exceto Seg 15h no Geral que já marcou às 14h)
       const sentPollSlots = Array.isArray(state.sentNichePollSlots) ? state.sentNichePollSlots : [];
       const usedNichePolls = state.usedNichePolls && typeof state.usedNichePolls === "object" ? state.usedNichePolls : {};
       let pollStateDirty = false;
@@ -604,6 +604,17 @@ export function startWeeklyAgenda(socket) {
         const usedForGroup = Array.isArray(usedNichePolls[targetJid]) ? usedNichePolls[targetJid] : [];
         const { poll, resetUsed } = pickNextNichePoll(job.pool, usedForGroup);
         if (!poll) continue;
+
+        const skipMention = job.key === "geral-tarde" && dayOfWeek === 1;
+        if (!skipMention) {
+          const pollMentions = await getGroupMentions(liveSocket, targetJid);
+          if (pollMentions.length > 0) {
+            await liveSocket.sendMessage(targetJid, {
+              text: `🗳️ *Enquete do Club no ar!* Vote abaixo 👇\n📢 @todos`,
+              mentions: pollMentions,
+            });
+          }
+        }
 
         await sendGroupPoll(liveSocket, targetJid, poll.name, poll.values, Boolean(poll.singleChoice));
         infoLog(`WeeklyAgenda: enquete de nicho (${poll.id}) enviada para ${targetJid} [${job.key}]`);
