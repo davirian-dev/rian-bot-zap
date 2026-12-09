@@ -12,7 +12,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OFFERS_FILE = path.resolve(__dirname, "../../../database/ofertas-semana.json");
-const OFFERS_PER_DROP = 3;
+const OFFERS_PER_DROP = 2;
 
 function loadStore() {
   try {

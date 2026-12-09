@@ -19,6 +19,7 @@ const EVENTO_SALVADOR_FILE = path.resolve(__dirname, "../../database/evento-salv
 
 const DEFAULT_GROUP_JIDS = {
   geral: "120363431011611307@g.us",
+  portaria: "120363430157797204@g.us",
   contos: "120363413761989677@g.us",
   liberal40: "120363433159833176@g.us",
   criadores: "120363414212554664@g.us",
@@ -76,19 +77,21 @@ const AGENDA_BY_DAY = {
       "Semana começando no *Club Casalzaum*! 👋🔥\n\n" +
       "Novatos (e veteranos que quiserem se reapresentar), mandem a *Ficha Rápida de 3 linhas* aí:\n" +
       "📍 *Cidade/Estado:*\n" +
-      "🥂 *Perfil:* (Casal / Solteira / Solteiro / Criador(a))\n" +
+      "🥂 *Perfil:* (Casal / Trisal / Solteira / Solteiro)\n" +
       "🔥 *1 fetiche ou o que busca no Club:*\n\n" +
+      "🌐 *Site da Comunidade:* https://clubcasalzaum.vercel.app\n" +
       "💬 _Veteranos, bora dar as boas-vindas e puxar resenha!_",
   },
   2: {
     key: "terca",
     envKey: "AGENDA_TERCA_JID",
     time: "18:00",
-    title: "🤫 *TERÇA DAS CONFISSÕES ANÔNIMAS & ÁUDIOS*",
+    title: "🤫 *TERÇA DAS CONFISSÕES & CORREIO ANÔNIMO*",
     message:
-      "Hoje é dia de soltar a imaginação no sigilo! 😈🎙️\n\n" +
-      `💌 *Confissão 100% Anônima:* mande \`${PREFIX}confissao seu relato ou fantasia\` no **PV do bot** e eu publico aqui no Geral **sem revelar quem mandou**!\n\n` +
-      "🎙️ *Desafio relâmpago:* quem tem coragem de mandar um áudio de 10s contando uma fantasia?",
+      "Hoje é dia de soltar a imaginação no sigilo! 😈💌\n\n" +
+      `💌 *Correio Elegante Anônimo:* mande \`${PREFIX}correio Nome | Mensagem\` no **PV do bot** e eu entrego aqui no grupo sem revelar quem mandou!\n` +
+      `🤫 *Confissão Anônima:* \`${PREFIX}confissao seu relato\` no PV do bot.\n\n` +
+      "🎓 _Quer evoluir a vida a dois? Cursos & Acervo +18:_ https://vip.davirian.live",
   },
   3: {
     key: "quarta",
@@ -148,9 +151,10 @@ const AGENDA_BY_DAY = {
     time: "18:00",
     title: "🔥 *SÁBADO LIVRE, BENEFÍCIOS & JOGOS*",
     message:
-      "Sabadão chegou! Hoje é dia de aproveitar os benefícios do clube e animar a resenha! 😈🥂\n\n" +
-      `Bora esquentar o grupo agora? Puxe um \`${PREFIX}eununca\`, \`${PREFIX}faria\` ou \`${PREFIX}vod\` aqui no chat e quero ver quem tem coragem de responder!\n\n` +
-      "🎟️ _Fique de olho nos cupons e ofertas parceiras da semana!_",
+      "Sabadão chegou! Hoje é dia de aproveitar a resenha e os jogos do Club! 😈🥂\n\n" +
+      `Bora esquentar o grupo agora? Puxe \`${PREFIX}eununca\`, \`${PREFIX}faria\`, \`${PREFIX}vod\` ou mande um \`${PREFIX}correio\` anônimo no PV do bot!\n\n` +
+      "🔥 *App KamaClub (Jogos & Desafios):* https://kamaclub-casalzaum.vercel.app\n" +
+      "💎 *Prévias & VIP sem censura no Telegram:* https://t.me/casalzaumofc_bot",
   },
   0: {
     key: "domingo",
@@ -176,76 +180,82 @@ const AGENDA_BY_DAY = {
 const DINAMICA_HOT_BY_DAY = {
   1: {
     key: "segunda-hot",
-    title: "🔥 *DINÂMICA DA SEMANA — SEGUNDA DOS PEITOS* 🔥",
+    time: "21:30",
+    title: "😏 *DINÂMICA DA SEMANA — SEGUNDA DA PROVOCAÇÃO* 🔥",
     message:
-      "Começando a semana pegando fogo no *Club Casalzaum*! 😛🔥\n\n" +
-      "📸 *Desafio de hoje:* Enviem uma foto bem gostosa do decote ou dos peitos aqui no grupo!\n\n" +
-      "⚠️ _Lembrete de ouro: fotos íntimas/explícitas sempre em **Visualização Única (1x)** para proteger o grupo!_ 🔒✨",
+      "Aquecendo a semana no *Club Casalzaum*! 😏🔥\n\n" +
+      "📸 *Desafio de hoje:* Mandem uma foto provocante — lingerie, decote, cueca ou aquele detalhe do corpo que chama atenção!\n\n" +
+      "⚠️ _Fotos íntimas sempre em **Visualização Única (1x)** para proteger o grupo!_ 🔒✨",
   },
   2: {
     key: "terca-hot",
-    title: "♂️ *DINÂMICA DA SEMANA — TERÇA DOS HOMENS* 🍆",
+    time: "21:30",
+    title: "🎙️ *DINÂMICA DA SEMANA — TERÇA DOS ÁUDIOS & CORREIO* 💌",
     message:
-      "Hoje a vez é dos homens brilharem no *Club Casalzaum*! 🔥😈\n\n" +
-      "📸 *Desafio de hoje:* Enviem fotos do pau 🍆 em **Visualização Única (1x)**!\n\n" +
-      "⚠️ _Atenção: sempre em Visualização Única (1x) para manter o grupo seguro!_ 🔒",
+      "Hoje não precisa nem de foto — vale a voz e a imaginação! 😈🎙️\n\n" +
+      `🎙️ *Desafio de hoje:* Mande um áudio curto contando uma fantasia OU envie um recado anônimo para alguém do grupo chamando o bot no PV com \`${PREFIX}correio Nome | Mensagem\`! 💌\n\n` +
+      "💬 _Quero ver quem tem coragem de soltar a voz hoje!_ 🔥",
   },
   3: {
     key: "quarta-hot",
-    title: "🍑 *DINÂMICA DA SEMANA — QUARTA DOS BUMBUNS* 🌝",
+    time: "21:30",
+    title: "🍑 *DINÂMICA DA SEMANA — QUARTA DOS BUMBUNS* 🔥",
     message:
       "Meio de semana merece aquela visão privilegiada no *Club Casalzaum*! 🍑🔥\n\n" +
-      "📸 *Desafio de hoje:* Enviem a melhor foto que tiverem do rabão de vocês!\n\n" +
+      "📸 *Desafio de hoje:* Enviem a melhor foto do bumbum/rabão de vocês!\n\n" +
       "⚠️ _Mídias mais ousadas sempre em **Visualização Única (1x)**!_ 🔒✨",
   },
   4: {
     key: "quinta-hot",
-    title: "🤫 *DINÂMICA DA SEMANA — QUINTA DO MISTÉRIO* 🫣",
+    time: "21:30",
+    title: "🤫 *DINÂMICA DA SEMANA — QUINTA DOS PEITOS & MISTÉRIO* 🫣",
     message:
       "Clima de mistério e sedução no *Club Casalzaum*! 🤫🔥\n\n" +
-      "📸 *Desafio de hoje:* Enviem sua apresentação com foto bem provocante *sem mostrar o rosto*! 🫣\n\n" +
-      "💬 _Quero ver a galera tentando adivinhar quem é quem!_ 👀✨",
+      "📸 *Desafio de hoje:* Enviem uma foto de decote/peitos ou pose bem provocante *sem mostrar o rosto*! 🫣\n\n" +
+      "⚠️ _Conteúdo explícito sempre em **Visualização Única (1x)**!_ 🔒✨",
   },
   5: {
     key: "sexta-hot",
-    title: "🫦 *DINÂMICA DA SEMANA — SEXTA DO METE METE* 🔞",
+    time: "22:00",
+    title: "🫦 *DINÂMICA DA SEMANA — SEXTA DO METE-METE* 🔞",
     message:
-      "Sextou com putaria liberada no *Club Casalzaum*! 🫦🔞\n\n" +
-      "🎥 *Desafio de hoje:* Enviem vídeos ou fotos transando em **Visualização Única (1x)** (ou prévias no nosso VIP/Telegram)!\n\n" +
+      "Sextou com clima lá no alto no *Club Casalzaum*! 🫦🔞\n\n" +
+      "🎥 *Desafio de hoje:* Enviem fotos ou vídeos transando ou no clima do rolê/motel em **Visualização Única (1x)**!\n\n" +
       "⚠️ _Obrigatório usar **Visualização Única (1x)** em conteúdo explícito no WhatsApp!_ 🔒🔥\n" +
-      "💎 _Quer sem 1x e sem censura? Prévias no VIP: https://t.me/casalzaumofc_bot_",
+      "💎 _Quer sem 1x e sem censura? VIP no Telegram:_ https://t.me/casalzaumofc_bot",
   },
   6: {
     key: "sabado-hot",
-    title: "🆓 *DINÂMICA DA SEMANA — SÁBADO LIVRE* 🍆🍑",
+    time: "22:00",
+    title: "🆓 *DINÂMICA DA SEMANA — SÁBADO LIBERADO* 🍆🍑",
     message:
       "Sabadão totalmente liberado no *Club Casalzaum*! 😈🥂\n\n" +
-      "📸 *Desafio de hoje:* Enviem fotos ou vídeos gostosos da forma que desejarem! 🍆🍑\n\n" +
+      "📸 *Desafio de hoje:* Tudo liberado em 1x — homens, mulheres, casais e trisais mandando fotos ou vídeos do jeito que quiserem! 🍆🍑\n\n" +
       "⚠️ _Conteúdo explícito sempre em **Visualização Única (1x)**!_ 🔒✨\n" +
-      "💎 _Quer sem 1x e sem censura? Prévias no VIP: https://t.me/casalzaumofc_bot_",
+      "💎 _Prévias & VIP sem censura no Telegram:_ https://t.me/casalzaumofc_bot",
   },
   0: {
     key: "domingo-hot",
+    time: "21:00",
     title: "🥵 *DINÂMICA DA SEMANA — DOMINGO DO DESEJO* ❤️‍🔥",
     message:
       "Fechando a semana com tesão lá no alto no *Club Casalzaum*! 🥵❤️‍🔥\n\n" +
-      "📸 *Desafio de hoje:* Enviem a foto de uma parte do corpo de vocês que vocês queriam que fosse usada por algum participante do grupo — *precisa marcar o @participante*! 🔥\n\n" +
+      `📸 *Desafio de hoje:* Envie a foto de uma parte do corpo que você queria que fosse usada por alguém do grupo — *marque o @participante* (ou mande no sigilo com \`${PREFIX}correio\` no PV do bot)! 🔥\n\n` +
       "⚠️ _Fotos íntimas sempre em **Visualização Única (1x)**!_ 🔒",
   },
 };
 
 const WEEKLY_GRID_LINES = [
-  { day: 1, label: "🔥 *SEGUNDA DOS PEITOS:* Enviem uma foto bem gostosa do decote ou dos peitos. 😛" },
-  { day: 2, label: "♂️ *TERÇA DOS HOMENS:* Enviem fotos do pau em 1x. 🍆" },
-  { day: 3, label: "🍑 *QUARTA DOS BUMBUNS:* Enviem a melhor foto do rabão de vocês. 🌝" },
-  { day: 4, label: "🤫 *QUINTA DO MISTÉRIO:* Apresentação com foto provocante sem mostrar o rosto. 🫣" },
-  { day: 5, label: "🫦 *SEXTA DO METE METE:* Vídeos/fotos transando em 1x. 🔞" },
-  { day: 6, label: "🆓 *SÁBADO LIVRE:* Fotos/vídeos gostosos da forma que desejarem. 🍆🍑" },
-  { day: 0, label: "🥵 *DOMINGO DO DESEJO:* Foto de uma parte do corpo que queria que fosse usada por alguém do grupo (precisa marcar o @participante). ❤️‍🔥" },
+  { day: 1, label: "😏 *SEGUNDA DA PROVOCAÇÃO (21:30):* Foto provocante (lingerie, decote, cueca ou detalhe do corpo em 1x)." },
+  { day: 2, label: `🎙️ *TERÇA DOS ÁUDIOS & CORREIO (21:30):* Áudio curto de fantasia ou recado anônimo com ${PREFIX}correio no PV.` },
+  { day: 3, label: "🍑 *QUARTA DOS BUMBUNS (21:30):* Melhor foto do bumbum/rabão em 1x." },
+  { day: 4, label: "🤫 *QUINTA DOS PEITOS & MISTÉRIO (21:30):* Foto de peitos/decote ou pose ousada sem mostrar o rosto em 1x." },
+  { day: 5, label: "🫦 *SEXTA DO METE-METE (22:00):* Fotos ou vídeos transando / no clima do rolê em 1x. 🔞" },
+  { day: 6, label: "🆓 *SÁBADO LIBERADO (22:00):* Tudo liberado em 1x — homens, mulheres, casais e trisais. 🍆🍑" },
+  { day: 0, label: `🥵 *DOMINGO DO DESEJO (21:00):* Foto de uma parte do corpo marcando @alguém (ou via ${PREFIX}correio anônimo). ❤️‍🔥` },
 ];
 
 export function getWeeklyScheduleText(dayOfWeek = getNowBR().dayOfWeek) {
-  const hotTime = process.env.DINAMICA_HOT_TIME || "21:00";
   const todayItem = WEEKLY_GRID_LINES.find((item) => item.day === dayOfWeek);
   const grid = WEEKLY_GRID_LINES.map((item) =>
     item.day === dayOfWeek ? `👉 ${item.label}` : item.label,
@@ -253,10 +263,11 @@ export function getWeeklyScheduleText(dayOfWeek = getNowBR().dayOfWeek) {
 
   return (
     `🔥 *DINÂMICA DA SEMANA — CLUB CASALZAUM* 🔥\n` +
-    `_Todos os dias às ${hotTime} BRT_\n\n` +
+    `_Seg–Qui 21:30 | Sex–Sáb 22:00 | Dom 21:00 (BRT)_\n\n` +
     `${grid}\n\n` +
     (todayItem ? `📌 *Hoje:* ${todayItem.label.replace(/\*/g, "")}\n\n` : "") +
     `⚠️ _Conteúdo explícito sempre em *Visualização Única (1x)* para manter o grupo seguro!_ 🔒\n` +
+    `🌐 _Site: https://clubcasalzaum.vercel.app | VIP Telegram: https://t.me/casalzaumofc_bot_\n` +
     `💡 _Use *${PREFIX}dinamica* sempre que quiser consultar a grade._`
   );
 }
@@ -410,23 +421,79 @@ export function startWeeklyAgenda(socket) {
         }
       }
 
-      // 2. Dinâmica da Semana +18 (pico diário às 21:00 BRT ou DINAMICA_HOT_TIME, COM @todos + enquete nativa)
-      const hotTime = process.env.DINAMICA_HOT_TIME || "21:00";
-      const dinamicaHot = DINAMICA_HOT_BY_DAY[dayOfWeek];
-      if (dinamicaHot && timeStr >= hotTime && state.lastHotSentDate !== dateKey) {
-        const hotTargetJid = process.env.DINAMICA_HOT_JID || getFallbackGroupJid();
-        if (hotTargetJid) {
-          const mentions = await getGroupMentions(liveSocket, hotTargetJid);
-          const hotText = `${dinamicaHot.title}\n\n${dinamicaHot.message}\n\n📢 @todos`;
-          await liveSocket.sendMessage(hotTargetJid, { text: hotText, mentions });
+      // 0.5 Portaria (Seg, Qua e Sáb às 11:30 BRT): Chamada de triagem com @todos + enquete de perfil
+      const portariaTime = process.env.PORTARIA_TRIAGEM_TIME || "11:30";
+      if (
+        (dayOfWeek === 1 || dayOfWeek === 3 || dayOfWeek === 6) &&
+        timeStr >= portariaTime &&
+        state.lastPortariaDate !== dateKey
+      ) {
+        const portariaJid = (process.env.PORTARIA_JID || DEFAULT_GROUP_JIDS.portaria).trim();
+        if (portariaJid && portariaJid.endsWith("@g.us")) {
+          const portariaMentions = await getGroupMentions(liveSocket, portariaJid);
+          const portariaText =
+            `🔑 *PORTARIA — CLUB CASALZAUM* 🔥\n\n` +
+            `Ainda não entrou no *Grupo Principal*? A triagem é rápida e gratuita para *Casais, Trisais e Mulheres Solteiras* (e com acesso VIP para Homens Solteiros)!\n\n` +
+            `👉 *Como liberar seu acesso agora:*\n` +
+            `1️⃣ Vote na enquete abaixo informando seu perfil\n` +
+            `2️⃣ Chame este bot no *PV* para concluir sua verificação rápida e receber o link do Grupo Principal!\n\n` +
+            `🌐 *Conheça a Comunidade:* https://clubcasalzaum.vercel.app\n` +
+            `💎 *Prévias & VIP Telegram:* https://t.me/casalzaumofc_bot\n\n` +
+            `📢 @todos`;
+
+          await liveSocket.sendMessage(portariaJid, {
+            text: portariaText,
+            mentions: portariaMentions,
+          });
           await sendGroupPoll(
             liveSocket,
-            hotTargetJid,
-            "🔥 Vai participar da dinâmica de hoje?",
-            ["🔥 Tô dentro (vou mandar 1x)", "😈 Mando mais tarde", "👀 Hoje tô só admirando"],
+            portariaJid,
+            "🏷️ Qual é o seu perfil? (Vote para agilizar sua entrada no Grupo Principal)",
+            [
+              "👫 Casal HM",
+              "👩‍❤️‍👩 Casal MM",
+              "👨‍❤️‍👨 Casal HH",
+              "🔺 Trisal",
+              "🙋‍♀️ Mulher Solteira",
+              "🙋‍♂️ Homem Solteiro",
+            ],
             true,
           );
-          infoLog(`WeeklyAgenda: dinâmica hot (${dinamicaHot.key}) enviada para ${hotTargetJid} (${mentions.length} marcados)`);
+          infoLog(`WeeklyAgenda: chamada + enquete de triagem enviada na Portaria (${portariaJid})`);
+
+          state.lastPortariaDate = dateKey;
+          saveState(state);
+        }
+      }
+
+      // 2. Dinâmica da Semana +18 (Seg–Qui 21:30 | Sex–Sáb 22:00 | Dom 21:00, Geral + Casais & Solteiras, SEM @todos para não saturar)
+      const dinamicaHot = DINAMICA_HOT_BY_DAY[dayOfWeek];
+      const hotTime = process.env.DINAMICA_HOT_TIME || dinamicaHot?.time || "21:30";
+      if (dinamicaHot && timeStr >= hotTime && state.lastHotSentDate !== dateKey) {
+        const hotTargetsRaw = (process.env.DINAMICA_HOT_JID || "").trim();
+        const hotTargetJids = hotTargetsRaw
+          ? hotTargetsRaw.split(",").map((j) => j.trim()).filter((j) => j.endsWith("@g.us"))
+          : Array.from(
+              new Set([getFallbackGroupJid(), DEFAULT_GROUP_JIDS.casaisSolteiras].filter(Boolean)),
+            );
+
+        if (hotTargetJids.length > 0) {
+          const hotText = `${dinamicaHot.title}\n\n${dinamicaHot.message}`;
+          for (const hotTargetJid of hotTargetJids) {
+            try {
+              await liveSocket.sendMessage(hotTargetJid, { text: hotText });
+              await sendGroupPoll(
+                liveSocket,
+                hotTargetJid,
+                "🔥 Vai participar da dinâmica de hoje?",
+                ["🔥 Tô dentro (vou mandar 1x)", "😈 Mando mais tarde", "👀 Hoje tô só admirando"],
+                true,
+              );
+              infoLog(`WeeklyAgenda: dinâmica hot (${dinamicaHot.key}) enviada para ${hotTargetJid} (sem @todos)`);
+            } catch (hotErr) {
+              warningLog(`WeeklyAgenda: falha ao enviar dinâmica hot para ${hotTargetJid}: ${hotErr.message}`);
+            }
+          }
 
           state.lastHotSentDate = dateKey;
           state.lastHotKey = dinamicaHot.key;
@@ -499,8 +566,8 @@ export function startWeeklyAgenda(socket) {
         }
       }
 
-      // 4. Sexta e Sábado às 22:00 BRT: Vitrine Relâmpago + Jogos da Madrugada (SEM @todos para não colidir com 21h nem com o Jornal manual)
-      const nightTime = process.env.WEEKEND_NIGHT_TIME || "22:00";
+      // 4. Sexta e Sábado às 23:00 BRT: Vitrine Relâmpago + Jogos da Madrugada (sem colidir com Dinâmica das 22:00)
+      const nightTime = process.env.WEEKEND_NIGHT_TIME || "23:00";
       if ((dayOfWeek === 5 || dayOfWeek === 6) && timeStr >= nightTime && state.lastWeekendNightDate !== dateKey) {
         const nightTargetJid = process.env.WEEKEND_NIGHT_JID || getFallbackGroupJid();
         if (nightTargetJid) {
@@ -509,10 +576,10 @@ export function startWeeklyAgenda(socket) {
             `✨ *Criadores:* A *Vitrine Relâmpago* está aberta! Mandem seu teaser com:\n` +
             `👉 *${PREFIX}vitrine [sua frase provocante / @]*\n\n` +
             `🎲 *Bora movimentar o chat agora?*\n` +
-            `• *${PREFIX}quemtem hot* (Enquete no grupo)\n` +
-            `• *${PREFIX}batebola @membro* (5 perguntas X ou Y)\n` +
-            `• *${PREFIX}termo hot* ou *${PREFIX}stop hot*\n` +
-            `• *${PREFIX}matchcollab* (Sorteia dupla + enquete de parceria)`;
+            `• *${PREFIX}correio* (no PV do bot — Correio Elegante Anônimo 💌)\n` +
+            `• *${PREFIX}queridometro* (ADMs — Termômetro +18 🌡️)\n` +
+            `• *${PREFIX}quemtem hot* | *${PREFIX}batebola @membro*\n` +
+            `• *${PREFIX}eununca* | *${PREFIX}vod* | *${PREFIX}roleta*`;
           await liveSocket.sendMessage(nightTargetJid, { text: nightText });
           infoLog(`WeeklyAgenda: chamada de madrugada (vitrine/jogos) enviada para ${nightTargetJid} (sem @todos)`);
 
@@ -552,22 +619,27 @@ export function startWeeklyAgenda(socket) {
         saveState(state);
       }
 
-      // 6. Quarta 12:00 (prioriza Shopee API) e Sábado 14:00 (prioriza Mercado Livre / catálogo) com fallback mútuo
-      const offersWedTime = process.env.OFFERS_WED_TIME || "12:00";
-      const offersSatTime = process.env.OFFERS_DROP_TIME || "14:00";
-      const isWedDrop = dayOfWeek === 3 && timeStr >= offersWedTime;
-      const isSatDrop = dayOfWeek === 6 && timeStr >= offersSatTime;
-      if ((isWedDrop || isSatDrop) && state.lastOffersDropDate !== dateKey) {
+      // 6. Drops de Ofertas & Achadinhos em horários de pico (Seg 12:30, Qua 12:30, Sex 18:30, Sáb 14:00 — 2 itens com foto)
+      const OFFERS_SCHEDULE = [
+        { day: 1, time: process.env.OFFERS_MON_TIME || "12:30", preferShopee: true },
+        { day: 3, time: process.env.OFFERS_WED_TIME || "12:30", preferShopee: true },
+        { day: 5, time: process.env.OFFERS_FRI_TIME || "18:30", preferShopee: false },
+        { day: 6, time: process.env.OFFERS_DROP_TIME || "14:00", preferShopee: false },
+      ];
+      const dueOfferSlot = OFFERS_SCHEDULE.find(
+        (s) => s.day === dayOfWeek && timeStr >= s.time,
+      );
+      if (dueOfferSlot && state.lastOffersDropDate !== dateKey) {
         const offersTargetJid = (process.env.PROMOCOES_JID || DEFAULT_GROUP_JIDS.ofertas).trim();
         if (offersTargetJid && offersTargetJid.endsWith("@g.us")) {
           const shopeeReady = isShopeeAffiliateConfigured();
           const hasCatalogOffers = loadWeeklyOffers().length > 0;
-          const preferShopee = shopeeReady && (isWedDrop || !hasCatalogOffers);
+          const useShopee = shopeeReady && (dueOfferSlot.preferShopee || !hasCatalogOffers);
           let sent = 0;
 
-          if (preferShopee) {
+          if (useShopee) {
             try {
-              const res = await sendShopeeOffersToGroup(liveSocket, offersTargetJid, { count: 3 });
+              const res = await sendShopeeOffersToGroup(liveSocket, offersTargetJid, { count: 2 });
               sent = res.sent;
             } catch (shopeeErr) {
               warningLog(`WeeklyAgenda: falha Shopee Afiliados (fallback ML): ${shopeeErr.message}`);
