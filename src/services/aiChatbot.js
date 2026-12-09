@@ -402,7 +402,7 @@ async function callGroq(userId, userMessage, knownLead) {
   ];
 
   // Modelos ativos e válidos na conta Groq
-  const models = ["llama-3.3-70b-versatile", "qwen/qwen3-32b", "openai/gpt-oss-120b"];
+  const models = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"];
   let lastError;
 
   for (const model of models) {
@@ -535,12 +535,25 @@ export async function getAiResponse(userId, userMessage) {
     } else {
       fallbackReply = "Os links da nossa Portaria de Espera já foram enviados logo acima aqui na conversa! 😉 Agora é só aguardar um instante: vocês entram na Portaria e lá dentro o Davi e a moderação colocam vocês manualmente no grupo principal!";
     }
-  } else if (lowerMsg.includes("ficha") || lowerMsg.includes("entrar") || lowerMsg.includes("triagem") || lowerMsg.includes("formulario")) {
+  } else if (/\b(ficha|triagem|formul[aá]rio)\b/i.test(lowerMsg)) {
     fallbackReply = `Com certeza! Podem preencher a nossa ficha de triagem oficial para avaliarmos o perfil de vocês:\n\n${FICHA_TRIAGEM_TEMPLATE}`;
-  } else if (lowerMsg.includes("trabalho") || lowerMsg.includes("casa") || lowerMsg.includes("certo") || lowerMsg.includes("ok")) {
+  } else if (
+    knownLead?.perfil?.toLowerCase().includes("casal") ||
+    /\b(casal|casais)\b/i.test(lowerMsg)
+  ) {
+    fallbackReply =
+      "Temos sim! O Club Casalzaum é a nossa comunidade liberal e para casais a entrada é 100% gratuita! 🥂\n\n" +
+      `Para liberarmos o acesso de vocês, é só preencher nossa ficha rápida de triagem:\n\n${FICHA_TRIAGEM_TEMPLATE}`;
+  } else if (/\b(grupo|liberal|entrar|participar)\b/i.test(lowerMsg)) {
+    fallbackReply =
+      `${saudacao}! Temos sim o Club Casalzaum 🥂\n\n` +
+      "Para te passar certinho como funciona o acesso, me conte: vocês são casal, mulher solteira ou homem solteiro?";
+  } else if (
+    /\b(trabalhando|no trabalho|chegar em casa|em casa mais tarde|mais tarde|depois eu|depois a gente|agora n[aã]o posso|ocupad[oa])\b/i.test(
+      lowerMsg
+    )
+  ) {
     fallbackReply = "Combinado! Ficamos no aguardo de vocês quando tiverem um tempinho livre. Bom descanso ou bom trabalho por aí! Davi & Mari.";
-  } else if (knownLead?.perfil?.toLowerCase().includes("casal") || lowerMsg.includes("casal")) {
-    fallbackReply = "Perfeito, casal! Entendido perfeitamente! 😊 Lembrando que para casais a entrada no Club Casalzaum é 100% gratuita! Qualquer dúvida nos avisem por aqui. Davi & Mari.";
   } else if (history.length > 2) {
     fallbackReply = "Opa, deu uma travadinha aqui na minha tela 😅 Pode repetir ou me dizer certinho o que você precisa?";
   } else {
