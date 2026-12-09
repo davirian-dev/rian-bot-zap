@@ -757,18 +757,20 @@ export async function onMessage({ socket, event, startProcess }) {
     // 2. Fiscaliza regra de nudes/mídias em grupos: obrigatoriedade de visualização única no Zap e incentivo ao Telegram
     await verificarRegraVisualizacaoUnica(socket, webMessage);
 
-    // 2.5 Filtro de palavras proibidas por grupo (apaga automaticamente)
+    // 2.5 Captura resposta de motivo de remoção no grupo de ADMs (inclusive quando fromMe=true)
     const groupJid = webMessage?.key?.remoteJid;
+    const groupText =
+      webMessage?.message?.conversation ||
+      webMessage?.message?.extendedTextMessage?.text ||
+      webMessage?.message?.imageMessage?.caption ||
+      webMessage?.message?.videoMessage?.caption ||
+      "";
+    if (groupJid && groupText && !(msgId && botSentMessageIds.has(msgId))) {
+      await handleRemovalReasonReply(socket, webMessage, groupText);
+    }
+
+    // 2.6 Filtro de palavras proibidas por grupo (apaga automaticamente)
     if (groupJid && !webMessage?.key?.fromMe && webMessage?.message) {
-      const groupText =
-        webMessage.message?.conversation ||
-        webMessage.message?.extendedTextMessage?.text ||
-        webMessage.message?.imageMessage?.caption ||
-        webMessage.message?.videoMessage?.caption ||
-        "";
-      if (groupText) {
-        await handleRemovalReasonReply(socket, webMessage, groupText);
-      }
       if (groupText && !/^[!/=]filtro\b/i.test(groupText.trim())) {
         const blocked = findBlockedWord(groupJid, groupText);
         if (blocked) {

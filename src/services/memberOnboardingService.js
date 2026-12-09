@@ -442,18 +442,21 @@ export async function notificarRemocaoMembro({
       return;
     }
 
-    const authorDigits = onlyNumbers(author);
-    const foiRemovidoPorAdm = Boolean(authorDigits && authorDigits !== memberDigits);
+    const adm = author ? await resolveJidAndPhone(socket, author) : null;
+    const admDigits = onlyNumbers(adm?.fone || author);
+    const sameAsMember = Boolean(
+      (admDigits && memberDigits && admDigits === memberDigits) ||
+      (adm?.rawLid && member.rawLid && adm.rawLid === member.rawLid)
+    );
+    const foiRemovidoPorAdm = Boolean(admDigits && !sameAsMember);
 
     const lead = findLead(member.jid, member.rawLid, member.fone);
     const nome = lead?.nome && !isGenericName(lead.nome) ? lead.nome : "Não cadastrado";
     const perfil = lead?.perfil && hasValidPerfil(lead.perfil) ? lead.perfil : "Não identificado";
 
     let motivoLinha = "🚪 *Motivo:* Saiu voluntariamente";
-    let adm = null;
     let admLabel = "";
-    if (foiRemovidoPorAdm) {
-      adm = await resolveJidAndPhone(socket, author);
+    if (foiRemovidoPorAdm && adm) {
       const admLead = findLead(adm.jid, adm.rawLid, adm.fone);
       admLabel =
         admLead?.nome && !isGenericName(admLead.nome)
@@ -546,7 +549,8 @@ export async function handleRemovalReasonReply(socket, webMessage, texto) {
     delete store.pendingRemovalReasons[quotedId];
     saveStore(store);
 
-    const responderJid = webMessage?.key?.participant || "";
+    const responderJid =
+      webMessage?.key?.participant || (webMessage?.key?.fromMe ? OWNER_LID : "");
     const responder = responderJid
       ? await resolveJidAndPhone(socket, responderJid)
       : null;
