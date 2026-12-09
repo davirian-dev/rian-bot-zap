@@ -152,7 +152,7 @@ export default {
   name: "oferta",
   description: "Gerencia e dispara ofertas/achadinhos com link de afiliado (Mercado Livre / Shopee) no grupo Promoções & Ofertas",
   commands: ["oferta", "ofertas", "cupom"],
-  usage: `${PREFIX}oferta <add Link-ML | buscar termo | ver | del N | limpar | enviar | auto>`,
+  usage: `${PREFIX}oferta <add Link-ML | addlote | buscar termo | ver | del N | limpar | enviar | auto>`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -202,6 +202,63 @@ export default {
       } catch (err) {
         return sendReply(`❌ Erro ao consultar Shopee Afiliados: ${err.message}`);
       }
+    }
+
+    if (sub === "addlote" || sub === "lote") {
+      const urls = rest
+        .split(/\s+/)
+        .map((s) => s.trim())
+        .filter((s) => /^https?:\/\//i.test(s));
+
+      if (urls.length === 0) {
+        return sendReply(
+          `⚠️ Cole vários links (1 por linha) após o comando:\n*${PREFIX}oferta addlote*\nhttps://mercadolivre.com/sec/...\nhttps://mercadolivre.com/sec/...`,
+        );
+      }
+
+      const uniqueUrls = Array.from(new Set(urls)).slice(0, 20);
+      await sendReply(`🔎 Importando *${uniqueUrls.length} link(s)* para o catálogo rotativo...`);
+
+      const store = loadStore();
+      const existingUrls = new Set(store.offers.map((o) => o.url).filter(Boolean));
+      let added = 0;
+      let skipped = 0;
+      let withPhotos = 0;
+
+      for (const link of uniqueUrls) {
+        if (existingUrls.has(link)) {
+          skipped += 1;
+          continue;
+        }
+        let entry;
+        if (isMercadoLivreUrl(link)) {
+          const resolved = await resolverProdutoMercadoLivre(link);
+          entry = {
+            title: resolved.title || "Achadinho Mercado Livre",
+            price: resolved.price || "",
+            discount: resolved.discount || 0,
+            imageUrl: resolved.imageUrl || "",
+            url: resolved.url,
+            source: "mercadolivre",
+            createdAt: new Date().toISOString(),
+          };
+          if (entry.imageUrl) withPhotos += 1;
+        } else {
+          entry = { title: "Oferta Parceira", price: "", url: link, createdAt: new Date().toISOString() };
+        }
+        store.offers.push(entry);
+        existingUrls.add(link);
+        added += 1;
+      }
+
+      saveStore(store);
+      return sendReply(
+        `✅ Importação concluída!\n` +
+          `• *${added}* oferta(s) adicionada(s) (${withPhotos} com foto automática 📸)\n` +
+          (skipped > 0 ? `• *${skipped}* já existia(m) no catálogo\n` : "") +
+          `• Total no catálogo: *${store.offers.length}* oferta(s)\n\n` +
+          `Use *${PREFIX}oferta ver* para conferir ou *${PREFIX}oferta enviar* para testar agora.`,
+      );
     }
 
     if (sub === "add" || sub === "adicionar") {
