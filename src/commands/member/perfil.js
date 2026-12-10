@@ -120,10 +120,12 @@ export default {
       const blocoFicha = ficha
         ? `\n✨ *FICHA NO CLUB:*\n` +
           `• Nome: *${ficha.nomeArtistico}*\n` +
+          `• Pronomes: *${ficha.pronomes || "Não informado"}*\n` +
+          `• Cidade/UF: *${ficha.cidade || "Não informada"}*\n` +
           (ficha.categoria ? `• Tipo: *${ficha.categoria}*\n` : "") +
           (situacaoCasalLabel ? `• Casal no grupo: *${situacaoCasalLabel}*\n` : "") +
-          (ficha.papelClub ? `• Atuação: *${ficha.papelClub}*\n` : `• Perfil/Nicho: *${ficha.nicho}*\n`) +
-          (ficha.extras ? `• Sobre / Extras: *${ficha.extras}*\n` : `• Interesses/Plataformas: *${ficha.plataformas}*\n`) +
+          `• Perfil/Nicho: *${ficha.papelClub || ficha.nicho}*\n` +
+          `• Interesses/Plataformas: *${ficha.extras || ficha.plataformas}*\n` +
           `• PV: *${ficha.pv || "Com permissão 🔒"}*\n` +
           `• Encontros/Collabs: *${ficha.collab ? "Aberto ✅" : "Fechado ❌"}*\n`
         : `\n_Sem ficha cadastrada. Use *${PREFIX}setperfil* para criar a sua!_\n`;
