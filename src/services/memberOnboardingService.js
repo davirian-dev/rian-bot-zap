@@ -393,6 +393,87 @@ export async function handleOnboardingReply(socket, webMessage, texto) {
     }
 
     const item = store.pending[matchedKey];
+
+    // Etapa 2 (Solteiro na Portaria): trata resposta 1 / 2 / 3 do menu de conversão
+    if (item.stage === "solteiro_offer") {
+      const norm = String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+
+      const isOpcao1 =
+        /^1\b/.test(norm) ||
+        /\b(plano|planos|valor|valores|preco|passe|pagar|checkout|link|pix)\b/.test(norm);
+      const isOpcao2 =
+        /^2\b/.test(norm) ||
+        /\b(criador|criadora|amiga|isento|isencao|gratuito|gratis)\b/.test(norm);
+      const isOpcao3 =
+        /^3\b/.test(norm) ||
+        /\b(duvida|duvidas|pergunta)\b/.test(norm);
+
+      delete store.pending[matchedKey];
+      saveStore(store);
+
+      if (isOpcao1) {
+        const msgPlanos =
+          `Perfeito, *${item.nome}*! 🔥 Aqui estão os planos do *Passe de Acesso* (liberação imediata após o comprovante):\n\n` +
+          `💎 *Plano Semestral (6 meses):* de ~${CLUB_CATALOG.precos.semestralDe}~ por *${CLUB_CATALOG.precos.semestralPor}* (~R$ 11/mês)\n` +
+          `🔗 Cartão ou Pix (Mercado Pago): ${CLUB_CATALOG.links.mercadoPagoSemestral}\n\n` +
+          `👑 *Plano Anual (12 meses):* de ~${CLUB_CATALOG.precos.anualDe}~ por *${CLUB_CATALOG.precos.anualPor}* (menos de R$ 10/mês)\n` +
+          `🔗 Cartão ou Pix (Mercado Pago): ${CLUB_CATALOG.links.mercadoPagoAnual}\n\n` +
+          `📲 *Prefere Pix direto?*\n` +
+          `Chave (${CLUB_CATALOG.pix.casalzaum.tipo}): \`${CLUB_CATALOG.pix.casalzaum.chave}\` (${CLUB_CATALOG.pix.casalzaum.titular})\n\n` +
+          `Assim que finalizar, manda o comprovante aqui mesmo que eu já libero seu acesso aos grupos! ✅`;
+
+        await socket.sendMessage(remoteJid, { text: msgPlanos });
+
+        if (OWNER_LID) {
+          await socket.sendMessage(OWNER_LID, {
+            text:
+              `💳 *Lead pediu checkout (Solteiro)!*\n` +
+              `👤 *Nome:* ${item.nome}\n` +
+              `📱 *Contato:* ${formatContato(item.fone, item.isLid)}`,
+          });
+        }
+
+        infoLog(`[Onboarding] Planos enviados para ${item.nome} (${item.fone})`);
+        return true;
+      }
+
+      if (isOpcao2) {
+        const msgIsencao =
+          `Show, *${item.nome}*! 🎉 Para validar sua *isenção* e liberar os grupos internos:\n\n` +
+          `• *Se for Criador +18:* manda aqui o link do seu perfil (Privacy, OnlyFans, X ou Instagram +18)\n` +
+          `• *Se for entrar com amiga solteira:* pede pra ela mandar um oi aqui na Portaria ou envia uma foto simples de vocês juntos com 👍\n\n` +
+          `Assim que confirmar, a gente já libera o acesso gratuito! ✅`;
+
+        await socket.sendMessage(remoteJid, { text: msgIsencao });
+
+        if (OWNER_LID) {
+          await socket.sendMessage(OWNER_LID, {
+            text:
+              `🆓 *Lead solicitou isenção (Solteiro)!*\n` +
+              `👤 *Nome:* ${item.nome}\n` +
+              `📱 *Contato:* ${formatContato(item.fone, item.isLid)}`,
+          });
+        }
+
+        infoLog(`[Onboarding] Isenção solicitada por ${item.nome} (${item.fone})`);
+        return true;
+      }
+
+      if (isOpcao3) {
+        await socket.sendMessage(remoteJid, {
+          text: `Claro, *${item.nome}*! 😊 Pode mandar sua dúvida aqui que eu já te respondo.`,
+        });
+        return true;
+      }
+
+      // Texto livre (ex.: mandou a dúvida direto): libera para o fluxo normal responder
+      return false;
+    }
+
     if (isGenericName(item.nome)) {
       item.nome = "";
       dirty = true;
@@ -441,20 +522,34 @@ export async function handleOnboardingReply(socket, webMessage, texto) {
       followUpEnviado: true,
     });
 
-    delete store.pending[matchedKey];
+    const isPortaria = Boolean(item.isPortaria || isPortariaGroup(item.grupoNome));
+
+    if (isPortaria && item.perfil === "Solteiro") {
+      store.pending[matchedKey] = {
+        ...item,
+        jid: finalJid,
+        fone: finalFone,
+        isLid: finalIsLid,
+        stage: "solteiro_offer",
+        createdAt: now,
+      };
+    } else {
+      delete store.pending[matchedKey];
+    }
     saveStore(store);
 
-    const isPortaria = Boolean(item.isPortaria || isPortariaGroup(item.grupoNome));
     let confirmacaoPv = `Show, *${item.nome}*! ✅ Já salvei seu contato como *${item.perfil}*. Seja muito bem-vindo(a)! 🎉`;
 
     if (isPortaria) {
       if (item.perfil === "Solteiro") {
         confirmacaoPv =
           `Show, *${item.nome}*! ✅ Já salvei seu contato como *Solteiro*.\n\n` +
-          `Para liberar seu acesso aos grupos internos:\n` +
-          `• *Homem solteiro comum:* entrada via passe de acesso (semestral ou anual)\n` +
-          `• *Criador +18* ou *entrando com amiga solteira:* isento de taxa\n\n` +
-          `Me conta aqui qual é o seu caso ou já monte seu perfil/triagem pelo site:\n${CLUB_CATALOG.links.portal}`;
+          `Lá dentro você tem acesso aos nossos *12 subgrupos* (Salvador & Região, Festas, Prévias, 40+, Encontros e resenha diária com casais e solteiras reais — tudo filtrado e sem fake).\n\n` +
+          `Para manter o ambiente seguro e sem curiosos, homens solteiros entram com um *passe de acesso simbólico (cerca de R$ 11/mês no plano semestral)*.\n\n` +
+          `Como você quer seguir? Responde só o número:\n` +
+          `*1* - Quero ver os planos e liberar meu acesso\n` +
+          `*2* - Sou Criador +18 ou vou entrar com amiga solteira _(isento)_\n` +
+          `*3* - Tenho uma dúvida antes`;
       } else {
         const detalheVerificacao =
           item.perfil === "Casal"
