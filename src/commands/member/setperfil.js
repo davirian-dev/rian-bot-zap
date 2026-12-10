@@ -95,34 +95,71 @@ function parsePvStatus(raw) {
   return "Com permissão 🔒";
 }
 
-function detectQuickProfile(parts, rawFull, webMessage) {
-  const firstNorm = normalizeStr(parts[0] || "");
-  const isQuick =
-    /^(casal|trisal|solteira|solteiro|mulher solteira|homem solteiro|esposa|marido|criador|criadora)/.test(
-      firstNorm,
-    );
-  if (!isQuick) return null;
+const TIPO_SEGMENT_REGEX =
+  /^(casal(\s+hm|\s+mm|\s+hh|\s+liberal|\s+sem\s+(a\s+)?esposa|\s+sem\s+(o\s+)?marido|\s+sem\s+(o\s+)?esposo)?|trisal|solteira|solteiro|mulher\s+solteira|homem\s+solteiro|so\s+(o\s+)?marido|so\s+(a\s+)?esposa)$/;
 
+const PRONOME_REGEX = /^(ele\/ela|ela\/ele|ela\/dela|ele\/dele|elu\/delu|todos)$/;
+const CIDADE_UF_REGEX = /^[a-z\s]{3,30}\/[a-z]{2}$/;
+const PURE_PAPEL_REGEX =
+  /^(criador|criadora|criador de conteudo|criadora de conteudo|criador \+18|criadora \+18|vende conteudo|meio liberal|liberal|liberal e criador|criador e liberal|liberal e criadora|criadora e liberal|criadora de conteudo e liberal|criador de conteudo e liberal|liberal e criador de conteudo|liberal e criadora de conteudo|ambos)$/;
+
+function detectFreeOrderProfile(parts, rawFull, webMessage) {
   const fullNorm = normalizeStr(rawFull);
-  let categoria = "Casal";
-  let situacaoCasal = "individual";
 
-  if (/trisal/.test(firstNorm)) {
-    categoria = "Trisal";
-    situacaoCasal = "ambos_no_grupo";
-  } else if (/casal|esposa|marido/.test(firstNorm)) {
-    categoria = "Casal";
-    if (/sem esposa|esposa fora|so marido|so o marido|sem a esposa/.test(fullNorm)) {
-      situacaoCasal = "sem_esposa";
-    } else if (/sem marido|sem esposo|marido fora|esposo fora|so esposa|so a esposa|sem o marido|sem o esposo/.test(fullNorm)) {
-      situacaoCasal = "sem_marido";
-    } else {
-      situacaoCasal = "ambos_no_grupo";
+  // Encontra qual segmento indica o Tipo (em qualquer posição)
+  let categoria = "";
+  let situacaoCasal = "individual";
+  let tipoIndex = -1;
+
+  for (let i = 0; i < parts.length; i++) {
+    const segNorm = normalizeStr(parts[i]);
+    if (
+      TIPO_SEGMENT_REGEX.test(segNorm) ||
+      /\b(casal sem esposa|casal sem marido|casal sem esposo|esposa fora|marido fora|so marido|so esposa)\b/.test(segNorm)
+    ) {
+      tipoIndex = i;
+      if (/trisal/.test(segNorm)) {
+        categoria = "Trisal";
+        situacaoCasal = "ambos_no_grupo";
+      } else if (/casal|esposa|marido/.test(segNorm)) {
+        categoria = "Casal";
+        if (/sem (a )?esposa|esposa fora|so (o )?marido/.test(segNorm)) {
+          situacaoCasal = "sem_esposa";
+        } else if (/sem (o )?(marido|esposo)|(marido|esposo) fora|so (a )?esposa/.test(segNorm)) {
+          situacaoCasal = "sem_marido";
+        } else {
+          situacaoCasal = "ambos_no_grupo";
+        }
+      } else if (/solteira|mulher/.test(segNorm)) {
+        categoria = "Mulher Solteira";
+      } else if (/solteiro|homem/.test(segNorm)) {
+        categoria = "Homem Solteiro";
+      }
+      break;
     }
-  } else if (/solteira|mulher|criadora/.test(firstNorm)) {
-    categoria = "Mulher Solteira";
-  } else if (/solteiro|homem|criador/.test(firstNorm)) {
-    categoria = "Homem Solteiro";
+  }
+
+  // Fallback: tenta inferir tipo do texto completo se o usuário escreveu junto (ex: "Casal HM liberal")
+  if (!categoria) {
+    if (/\btrisal\b/.test(fullNorm)) {
+      categoria = "Trisal";
+      situacaoCasal = "ambos_no_grupo";
+    } else if (/\bcasal\b/.test(fullNorm)) {
+      categoria = "Casal";
+      if (/sem (a )?esposa|esposa fora|so (o )?marido/.test(fullNorm)) {
+        situacaoCasal = "sem_esposa";
+      } else if (/sem (o )?(marido|esposo)|(marido|esposo) fora|so (a )?esposa/.test(fullNorm)) {
+        situacaoCasal = "sem_marido";
+      } else {
+        situacaoCasal = "ambos_no_grupo";
+      }
+    } else if (/\bsolteira\b|\bcriadora\b/.test(fullNorm)) {
+      categoria = "Mulher Solteira";
+    } else if (/\bsolteiro\b|\bcriador\b/.test(fullNorm)) {
+      categoria = "Homem Solteiro";
+    } else {
+      return null;
+    }
   }
 
   const isCriador = /(criador|criadora|vende|vendendo|conteudo|privacy|onlyfans|pack|vip)/.test(fullNorm);
@@ -135,28 +172,35 @@ function detectQuickProfile(parts, rawFull, webMessage) {
     papelClub = "Criador(a) de Conteúdo +18";
   }
 
-  // Extrai menção de cônjuge se houver
   const mentioned = webMessage?.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
   const conjugeJid = mentioned[0] || "";
 
-  // Encontra o nome e coleta quaisquer extras livres (cidade, fetiches, plataformas, bio curta)
-  const resto = parts.slice(1);
   let nome = "";
+  let pronomes = "";
+  let cidade = "";
   let pvRaw = "";
   const extrasList = [];
-  for (const seg of resto) {
+
+  for (let i = 0; i < parts.length; i++) {
+    if (i === tipoIndex) continue;
+    const seg = parts[i];
     const segNorm = normalizeStr(seg);
     if (!segNorm) continue;
     if (seg.includes("@") && onlyNumbers(seg).length >= 8) continue;
-    if (/(^pv\b|liberado|fechado|permiss)/.test(segNorm)) {
+
+    if (PRONOME_REGEX.test(segNorm)) {
+      pronomes = seg;
+      continue;
+    }
+    if (!cidade && CIDADE_UF_REGEX.test(segNorm)) {
+      cidade = seg;
+      continue;
+    }
+    if (/(^pv\b|\bpv\s+(liberado|fechado|permiss|aberto|sim|nao)|^(liberado|fechado|permissao|com permissao)$)/.test(segNorm)) {
       pvRaw = seg;
       continue;
     }
-    if (
-      /^(criador|criadora|vende conteudo|meio liberal|liberal|liberal e criador|criador e liberal|liberal e criadora|criadora e liberal|ambos)$/.test(
-        segNorm,
-      )
-    ) {
+    if (PURE_PAPEL_REGEX.test(segNorm)) {
       continue;
     }
     if (!nome) {
@@ -166,13 +210,24 @@ function detectQuickProfile(parts, rawFull, webMessage) {
     }
   }
 
-  const pvValue = pvRaw ? parsePvStatus(pvRaw) : parsePvStatus(
-    fullNorm.includes("pv liberado")
-      ? "liberado"
-      : fullNorm.includes("pv fechado")
-        ? "fechado"
-        : "permissao",
-  );
+  const pvValue = pvRaw
+    ? parsePvStatus(pvRaw)
+    : parsePvStatus(
+        fullNorm.includes("pv liberado")
+          ? "liberado"
+          : fullNorm.includes("pv fechado")
+            ? "fechado"
+            : "permissao",
+      );
+
+  const defaultPronomes =
+    categoria === "Casal"
+      ? "ele/ela"
+      : categoria === "Mulher Solteira"
+        ? "ela/dela"
+        : categoria === "Homem Solteiro"
+          ? "ele/dele"
+          : "Não informado";
 
   return {
     categoria,
@@ -182,6 +237,8 @@ function detectQuickProfile(parts, rawFull, webMessage) {
     isCriador,
     isLiberal,
     nome,
+    pronomes: pronomes || defaultPronomes,
+    cidade: cidade || "Salvador/BA",
     extras: extrasList.join(" • "),
     pv: pvValue,
   };
@@ -220,18 +277,14 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Permi
     const raw = (fullArgs || "").trim();
     if (!raw) {
       return await sendErrorReply(
-        `📝 *Como cadastrar seu perfil rápido no Club:*\n\n` +
-        `Envie separado por vírgula:\n` +
-        `*${PREFIX}setperfil Tipo, Nome, Extras (idade, cidade, criador, PV, @cônjuge)*\n\n` +
-        `*Exemplos:*\n` +
-        `• ${PREFIX}setperfil Casal, João e Maria, 28 e 26 anos, Ela bi, PV liberado\n` +
-        `• ${PREFIX}setperfil Casal sem esposa, Carlos, 32 anos, PV permissão\n` +
-        `• ${PREFIX}setperfil Casal sem marido, Ana, 29 anos, PV fechado\n` +
-        `• ${PREFIX}setperfil Solteira, Luna, 25 anos, Criadora de conteúdo e liberal, Privacy, PV liberado\n` +
-        `• ${PREFIX}setperfil Solteiro, Pedro, 30 anos, Criador de conteúdo, PV permissão\n` +
-        `• ${PREFIX}setperfil Trisal, Lucas Bia e Ju, 27 anos, PV liberado\n\n` +
-        `_Nos extras você pode colocar o que quiser (idade, cidade, interesses, plataformas)._\n` +
-        `_Veja os perfis do grupo com *${PREFIX}perfis*!_`
+        `📝 *Como cadastrar seu perfil no Club (em qualquer ordem!):*\n\n` +
+        `Basta colocar seu *Nome* e o seu *Tipo* (Casal, Casal sem esposa, Casal sem marido, Trisal, Solteira ou Solteiro) separados por vírgula. O resto é opcional!\n\n` +
+        `⚡ *Exemplo curto (mínimo):*\n` +
+        `${PREFIX}setperfil João e Maria, Casal\n\n` +
+        `✨ *Exemplo completo (com extras):*\n` +
+        `${PREFIX}setperfil Luna, Solteira, 25 anos, Salvador/BA, Criadora de conteúdo e liberal, Privacy e encontros, PV liberado\n\n` +
+        `💡 _Se for casal com cônjuge fora do grupo, use *Casal sem esposa* ou *Casal sem marido*._\n` +
+        `📋 _Veja quem é quem no grupo com *${PREFIX}perfis*!_`
       );
     }
 
@@ -246,7 +299,7 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Permi
       .filter(Boolean);
 
     const userDigits = onlyNumbers(userLid);
-    const quick = detectQuickProfile(parts, raw, webMessage);
+    const quick = detectFreeOrderProfile(parts, raw, webMessage);
 
     let saved;
     if (quick) {
@@ -261,8 +314,8 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Permi
         isCriador: quick.isCriador,
         isLiberal: quick.isLiberal,
         nicho: `${quick.categoria} • ${quick.papelClub}`,
-        pronomes: quick.categoria === "Casal" ? "ele/ela" : quick.categoria === "Mulher Solteira" ? "ela/dela" : quick.categoria === "Homem Solteiro" ? "ele/dele" : "Não informado",
-        cidade: "Salvador/BA",
+        pronomes: quick.pronomes,
+        cidade: quick.cidade,
         extras: quick.extras || "",
         plataformas: quick.extras || quick.papelClub,
         pv: quick.pv,
