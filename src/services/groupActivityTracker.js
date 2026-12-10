@@ -12,6 +12,7 @@ import axios from "axios";
 import { downloadMediaMessage } from "baileys";
 import { infoLog, warningLog } from "../utils/logger.js";
 import { lerContatosGrupos, salvarContatosGrupos } from "./groupMembersSaver.js";
+import { getGeminiApiKey } from "./gemini.js";
 import { addWarn, getWarnLimit } from "../utils/warnSystem.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -225,8 +226,6 @@ async function getMediaBufferForModeration(webMessage) {
   return null;
 }
 
-let openRouterCreditBlockedUntil = 0;
-
 function parseNsfwVisionReply(raw) {
   const match = String(raw || "").match(/\{[\s\S]*\}/);
   if (match) {
@@ -240,8 +239,8 @@ function parseNsfwVisionReply(raw) {
 
 async function isNsfwVisualContent(webMessage) {
   const groqKey = process.env.GROQ_API_KEY;
-  const openrouterKey = process.env.OPENROUTER_API_KEY;
-  if (!groqKey && !openrouterKey) return false;
+  const geminiKey = getGeminiApiKey();
+  if (!groqKey && !geminiKey) return false;
 
   const buffer = await getMediaBufferForModeration(webMessage);
   if (!buffer) return false;
@@ -291,37 +290,49 @@ async function isNsfwVisualContent(webMessage) {
     }
   }
 
-  // 2. Fallback OpenRouter (com cooldown se estiver sem créditos 402)
-  if (!openrouterKey || Date.now() < openRouterCreditBlockedUntil) {
+  // 2. Fallback Gemini Vision (gratuito com a chave já configurada)
+  if (!geminiKey) {
     return false;
   }
 
   try {
+    const geminiModel = encodeURIComponent(process.env.NSFW_GEMINI_VISION_MODEL || "gemini-2.5-flash-lite");
     const res = await axios.post(
-      "https://openrouter.ai/api/v1/chat/completions",
+      `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`,
       {
-        model: process.env.NSFW_VISION_MODEL || "openai/gpt-4o-mini",
-        temperature: 0,
-        max_tokens: 40,
-        messages: visionMessages,
+        contents: [
+          {
+            parts: [
+              { text: visionPrompt },
+              {
+                inlineData: {
+                  mimeType: "image/jpeg",
+                  data: base64Img,
+                },
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0,
+          maxOutputTokens: 40,
+        },
       },
       {
         headers: {
-          Authorization: `Bearer ${openrouterKey}`,
           "Content-Type": "application/json",
+          "x-goog-api-key": geminiKey,
         },
         timeout: 12000,
       },
     );
 
-    return parseNsfwVisionReply(res.data?.choices?.[0]?.message?.content);
+    const rawText = (res.data?.candidates?.[0]?.content?.parts || [])
+      .map((p) => p?.text || "")
+      .join("\n");
+    return parseNsfwVisionReply(rawText);
   } catch (err) {
-    if (err?.response?.status === 402) {
-      openRouterCreditBlockedUntil = Date.now() + 60 * 60 * 1000;
-      infoLog(`[ViewOnceCheck] OpenRouter sem saldo (402). Fallback pausado por 1h.`);
-    } else {
-      infoLog(`[ViewOnceCheck] Falha na verificação visual +18 (ignorando para evitar falso positivo): ${err.message}`);
-    }
+    infoLog(`[ViewOnceCheck] Falha na verificação visual +18 (ignorando para evitar falso positivo): ${err.message}`);
     return false;
   }
 }

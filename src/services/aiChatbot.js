@@ -457,7 +457,7 @@ async function callOpenRouter(userId, userMessage, knownLead) {
     const response = await axios.post(
       url,
       {
-        model: "openrouter/auto",
+        model: "openrouter/free",
         messages,
         temperature: 0.75,
         max_tokens: 300
