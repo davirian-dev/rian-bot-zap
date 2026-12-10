@@ -343,15 +343,16 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Permi
       try {
         const { buffer: imageBuffer } = await getProfileImageData(socket, userLid);
         if (imageBuffer && imageBuffer.length > 0) {
+          const mimetype = await detectImageMimetype(imageBuffer, "image/jpeg");
           await socket.sendMessage(
             remoteJid,
             {
               image: imageBuffer,
-              mimetype: detectImageMimetype(imageBuffer),
+              mimetype,
               caption: cardText,
               mentions: [userLid],
             },
-            { quoted: webMessage },
+            webMessage ? { quoted: webMessage } : undefined,
           );
           sentWithPhoto = true;
         }
