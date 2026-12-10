@@ -47,7 +47,42 @@ export function salvarContatosGrupos(lista, { syncRemote = true } = {}) {
 }
 
 /**
- * Sincroniza todos os membros de todos os grupos onde o bot está participando
+ * Verifica se o grupo pertence oficialmente ao Club Casalzaum (11 grupos da Comunidade + Portaria)
+ */
+function ehGrupoOficialClub(grupoNome) {
+  const g = String(grupoNome || "").toLowerCase();
+  if (!g) return false;
+  if (
+    g.includes("teste") ||
+    g.includes("test do bot") ||
+    g.includes("não-mono") ||
+    g.includes("nao-mono") ||
+    g.includes("prévia vip") ||
+    g.includes("previa vip")
+  ) {
+    return false;
+  }
+  return (
+    g.includes("club casalzaum") ||
+    g.includes("portaria") ||
+    g.includes("triagem") ||
+    g.includes("casais & solteiras") ||
+    g.includes("casadas e solteiras") ||
+    g.includes("40+ liberal") ||
+    g.includes("criadores & network") ||
+    g.includes("contos eróticos") ||
+    g.includes("contos eroticos") ||
+    g.includes("salvador & região") ||
+    g.includes("salvador & regiao") ||
+    g.includes("festas & eventos") ||
+    g.includes("promoções & ofertas") ||
+    g.includes("promocoes & ofertas") ||
+    g.includes("geral |")
+  );
+}
+
+/**
+ * Sincroniza todos os membros de todos os grupos oficiais onde o bot está participando
  */
 export async function sincronizarTodosGrupos(socket) {
   try {
@@ -55,15 +90,22 @@ export async function sincronizarTodosGrupos(socket) {
       return { totalContatos: 0, totalGrupos: 0 };
     }
 
-    infoLog("[GroupTracker] 🔄 Iniciando varredura e mapeamento de todos os membros nos grupos...");
+    infoLog("[GroupTracker] 🔄 Iniciando varredura limpa dos grupos oficiais do Club Casalzaum...");
     const grupos = await socket.groupFetchAllParticipating();
-    const gruposEntries = Object.entries(grupos || {});
+    const gruposEntries = Object.entries(grupos || {}).filter(([, meta]) =>
+      ehGrupoOficialClub(meta?.subject)
+    );
 
-    let contatosExistentes = lerContatosGrupos();
+    const contatosAnteriores = lerContatosGrupos();
+    const mapaAnterior = new Map();
+    contatosAnteriores.forEach((c) => {
+      if (c?.fone && c?.grupoId) mapaAnterior.set(`${c.fone}|${c.grupoId}`, c);
+    });
+
+    const contatosAtuais = [];
     let novosCount = 0;
-    let atualizadosCount = 0;
 
-    // Carrega triagens existentes para enriquecer com nomes reais conhecidos (ex: Camila Solteira)
+    // Carrega triagens existentes para enriquecer com nomes reais conhecidos
     let triagens = [];
     try {
       if (fs.existsSync(TRIAGENS_DB)) {
@@ -71,8 +113,10 @@ export async function sincronizarTodosGrupos(socket) {
       }
     } catch (_) {}
 
+    const dataAgora = new Date().toLocaleDateString("pt-BR") + " " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
     for (const [groupId, meta] of gruposEntries) {
-      const grupoNome = meta.subject || "Grupo WhatsApp";
+      const grupoNome = meta.subject || "Club Casalzaum";
       const participants = meta.participants || [];
 
       for (const p of participants) {
@@ -80,48 +124,36 @@ export async function sincronizarTodosGrupos(socket) {
         const fone = jid.split("@")[0].replace(/[^0-9]/g, "");
         if (!fone) continue;
 
-        // Procura se tem nome cadastrado na triagem
-        const lead = triagens.find(t => t.fone === fone);
-        let nomeContato = lead ? lead.nome : `Membro (${fone.slice(-4)})`;
+        const lead = triagens.find((t) => t.fone === fone);
+        const anterior = mapaAnterior.get(`${fone}|${groupId}`);
+        let nomeContato = lead?.nome || anterior?.nome || `Membro (${fone.slice(-4)})`;
 
-        // Se for identificado como Camila ou mulher solteira
         if (nomeContato.toLowerCase().includes("camila") || lead?.perfil?.includes("Mulher")) {
-          nomeContato = lead?.nome || "Camila Solteira";
+          nomeContato = lead?.nome || anterior?.nome || "Camila Solteira";
         }
 
-        const indexExistente = contatosExistentes.findIndex(c => c.fone === fone && c.grupoId === groupId);
+        if (!anterior) novosCount++;
 
-        if (indexExistente === -1) {
-          contatosExistentes.push({
-            id: `grp-${fone}-${Date.now()}`,
-            fone: fone,
-            jid: jid,
-            nome: nomeContato,
-            grupoId: groupId,
-            grupoNome: grupoNome,
-            isAdmin: p.admin === "admin" || p.admin === "superadmin",
-            dataRegistro: new Date().toLocaleDateString("pt-BR") + " " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-            status: "No Grupo",
-            perfil: lead ? lead.perfil : "Membro do Grupo"
-          });
-          novosCount++;
-        } else {
-          // Atualiza dados
-          contatosExistentes[indexExistente].grupoNome = grupoNome;
-          contatosExistentes[indexExistente].isAdmin = p.admin === "admin" || p.admin === "superadmin";
-          if (lead && lead.nome && !contatosExistentes[indexExistente].nome.includes(lead.nome)) {
-            contatosExistentes[indexExistente].nome = lead.nome;
-          }
-          atualizadosCount++;
-        }
+        contatosAtuais.push({
+          id: anterior?.id || `grp-${fone}-${Date.now()}`,
+          fone: fone,
+          jid: jid,
+          nome: nomeContato,
+          grupoId: groupId,
+          grupoNome: grupoNome,
+          isAdmin: p.admin === "admin" || p.admin === "superadmin",
+          dataRegistro: anterior?.dataRegistro || dataAgora,
+          status: "No Grupo",
+          perfil: (lead?.perfil && lead.perfil !== "Em Identificação") ? lead.perfil : (anterior?.perfil || "Membro do Grupo")
+        });
       }
     }
 
-    salvarContatosGrupos(contatosExistentes);
-    successLog(`[GroupTracker] ✅ Varredura concluída! ${gruposEntries.length} grupos verificados, ${contatosExistentes.length} membros mapeados (${novosCount} novos adicionados).`);
+    salvarContatosGrupos(contatosAtuais);
+    successLog(`[GroupTracker] ✅ Varredura limpa concluída! ${gruposEntries.length} grupos oficiais, ${contatosAtuais.length} vínculos ativos (${novosCount} novos).`);
     return {
       totalGrupos: gruposEntries.length,
-      totalContatos: contatosExistentes.length,
+      totalContatos: contatosAtuais.length,
       novos: novosCount
     };
   } catch (err) {
@@ -138,8 +170,8 @@ export async function registrarEventoParticipante(socket, data) {
     const { id: remoteJid, participants, action } = data;
     if (!remoteJid || !participants || !participants.length) return;
 
-    // Nos interessa principalmente a entrada de membros
-    if (action !== "add") return;
+    // Trata entrada e saída de membros
+    if (action !== "add" && action !== "remove") return;
 
     let grupoNome = "Grupo WhatsApp";
     try {
@@ -149,7 +181,20 @@ export async function registrarEventoParticipante(socket, data) {
       }
     } catch (_) {}
 
+    if (!ehGrupoOficialClub(grupoNome)) return;
+
     const contatos = lerContatosGrupos();
+    if (action === "remove") {
+      const removidosFones = new Set(
+        participants.map((p) => (typeof p === "string" ? p : p?.id || "").split("@")[0].replace(/[^0-9]/g, "")).filter(Boolean)
+      );
+      const filtrados = contatos.filter((c) => !(c.grupoId === remoteJid && removidosFones.has(c.fone)));
+      if (filtrados.length !== contatos.length) {
+        salvarContatosGrupos(filtrados);
+        infoLog(`[GroupTracker] 📤 Removido(s) ${contatos.length - filtrados.length} contato(s) que saíram de "${grupoNome}".`);
+      }
+      return;
+    }
     let triagens = [];
     try {
       if (fs.existsSync(TRIAGENS_DB)) {
