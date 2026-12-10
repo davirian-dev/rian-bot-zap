@@ -225,14 +225,77 @@ async function getMediaBufferForModeration(webMessage) {
   return null;
 }
 
+let openRouterCreditBlockedUntil = 0;
+
+function parseNsfwVisionReply(raw) {
+  const match = String(raw || "").match(/\{[\s\S]*\}/);
+  if (match) {
+    try {
+      const parsed = JSON.parse(match[0]);
+      return parsed?.nsfw === true;
+    } catch (_) {}
+  }
+  return /"nsfw"\s*:\s*true/i.test(String(raw || ""));
+}
+
 async function isNsfwVisualContent(webMessage) {
+  const groqKey = process.env.GROQ_API_KEY;
   const openrouterKey = process.env.OPENROUTER_API_KEY;
-  if (!openrouterKey) return false;
+  if (!groqKey && !openrouterKey) return false;
 
   const buffer = await getMediaBufferForModeration(webMessage);
   if (!buffer) return false;
 
   const base64Img = buffer.toString("base64");
+  const visionPrompt =
+    'Analise esta imagem com rigor. Responda APENAS um JSON válido: {"nsfw": true} ou {"nsfw": false}. Marque true SOMENTE se houver nudez explícita real: genitália exposta, seios femininos totalmente expostos ou ato sexual explícito. Homens sem camisa, selfies de rosto ou tronco, fotos de praia, piscina, biquíni, academia, roupas íntimas sem nudez explícita, memes, textos ou paisagens DEVEM retornar {"nsfw": false}. Em caso de dúvida, retorne {"nsfw": false}.';
+
+  const visionMessages = [
+    {
+      role: "user",
+      content: [
+        { type: "text", text: visionPrompt },
+        {
+          type: "image_url",
+          image_url: {
+            url: `data:image/jpeg;base64,${base64Img}`,
+            detail: "low",
+          },
+        },
+      ],
+    },
+  ];
+
+  // 1. Tenta Groq Vision primeiro (rápido e gratuito na cota ativa)
+  if (groqKey) {
+    try {
+      const res = await axios.post(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+          model: process.env.NSFW_GROQ_VISION_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct",
+          temperature: 0,
+          max_tokens: 40,
+          messages: visionMessages,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${groqKey}`,
+            "Content-Type": "application/json",
+          },
+          timeout: 12000,
+        },
+      );
+      return parseNsfwVisionReply(res.data?.choices?.[0]?.message?.content);
+    } catch (err) {
+      infoLog(`[ViewOnceCheck] Groq Vision falhou (${err.message}), tentando fallback...`);
+    }
+  }
+
+  // 2. Fallback OpenRouter (com cooldown se estiver sem créditos 402)
+  if (!openrouterKey || Date.now() < openRouterCreditBlockedUntil) {
+    return false;
+  }
+
   try {
     const res = await axios.post(
       "https://openrouter.ai/api/v1/chat/completions",
@@ -240,24 +303,7 @@ async function isNsfwVisualContent(webMessage) {
         model: process.env.NSFW_VISION_MODEL || "openai/gpt-4o-mini",
         temperature: 0,
         max_tokens: 40,
-        messages: [
-          {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: 'Analise esta imagem com rigor. Responda APENAS um JSON válido: {"nsfw": true} ou {"nsfw": false}. Marque true SOMENTE se houver nudez explícita real: genitália exposta, seios femininos totalmente expostos ou ato sexual explícito. Homens sem camisa, selfies de rosto ou tronco, fotos de praia, piscina, biquíni, academia, roupas íntimas sem nudez explícita, memes, textos ou paisagens DEVEM retornar {"nsfw": false}. Em caso de dúvida, retorne {"nsfw": false}.',
-              },
-              {
-                type: "image_url",
-                image_url: {
-                  url: `data:image/jpeg;base64,${base64Img}`,
-                  detail: "low",
-                },
-              },
-            ],
-          },
-        ],
+        messages: visionMessages,
       },
       {
         headers: {
@@ -268,15 +314,14 @@ async function isNsfwVisualContent(webMessage) {
       },
     );
 
-    const raw = res.data?.choices?.[0]?.message?.content || "";
-    const match = raw.match(/\{[\s\S]*\}/);
-    if (match) {
-      const parsed = JSON.parse(match[0]);
-      return parsed?.nsfw === true;
-    }
-    return /"nsfw"\s*:\s*true/i.test(raw);
+    return parseNsfwVisionReply(res.data?.choices?.[0]?.message?.content);
   } catch (err) {
-    infoLog(`[ViewOnceCheck] Falha na verificação visual +18 (ignorando para evitar falso positivo): ${err.message}`);
+    if (err?.response?.status === 402) {
+      openRouterCreditBlockedUntil = Date.now() + 60 * 60 * 1000;
+      infoLog(`[ViewOnceCheck] OpenRouter sem saldo (402). Fallback pausado por 1h.`);
+    } else {
+      infoLog(`[ViewOnceCheck] Falha na verificação visual +18 (ignorando para evitar falso positivo): ${err.message}`);
+    }
     return false;
   }
 }

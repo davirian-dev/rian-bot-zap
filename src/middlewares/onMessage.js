@@ -352,6 +352,7 @@ export async function onMessage({ socket, event, startProcess }) {
     // ATENDIMENTO NO PRIVADO COM IA (Mari & Davi) + SUPORTE A COMANDOS
     if (
       !webMessage?.key?.remoteJid?.endsWith("@g.us") &&
+      !webMessage?.key?.remoteJid?.endsWith("@newsletter") &&
       webMessage?.key?.remoteJid !== "status@broadcast"
     ) {
       const remoteJid = webMessage.key.remoteJid;
@@ -408,7 +409,7 @@ export async function onMessage({ socket, event, startProcess }) {
             trimmed === "=bot on" ||
             trimmed === "!ativar")
         ) {
-          humanPauseMap.delete(remoteJid);
+          clearHumanPause([remoteJid, webMessage?.key?.remoteJidAlt]);
           infoLog(
             `[Atendimento Humano] Chatbot reativado manualmente para ${remoteJid}.`,
           );
@@ -425,7 +426,7 @@ export async function onMessage({ socket, event, startProcess }) {
             trimmed === "=bot off" ||
             trimmed === "!pausar")
         ) {
-          humanPauseMap.set(remoteJid, Date.now() + PAUSE_DURATION_MS);
+          setHumanPause([remoteJid, webMessage?.key?.remoteJidAlt], Date.now() + PAUSE_DURATION_MS);
           infoLog(
             `[Atendimento Humano] Chatbot pausado manualmente para ${remoteJid} por 20 minutos.`,
           );
@@ -443,7 +444,7 @@ export async function onMessage({ socket, event, startProcess }) {
         if (commonFunctions) {
           await dynamicCommand(commonFunctions, startProcess);
           if (webMessage?.key?.fromMe) {
-            humanPauseMap.set(remoteJid, Date.now() + 10 * 60 * 1000);
+            setHumanPause([remoteJid, webMessage?.key?.remoteJidAlt], Date.now() + 10 * 60 * 1000);
             infoLog(
               `[Atendimento Humano] Comando executado por você no PV. Chatbot pausado para ${remoteJid} por 10 minutos.`,
             );
@@ -751,8 +752,8 @@ export async function onMessage({ socket, event, startProcess }) {
                 const textoParaEnviar = respostaFinal.replace(/^\[HUMANO\]\s*/i, "").trim();
 
                 if (escalateToHuman) {
-                  humanPauseMap.set(remoteJid, Date.now() + 30 * 60 * 1000);
-                  notificarModHumano(socket, remoteJid, combinedText);
+                  setHumanPause([remoteJid, webMessage?.key?.remoteJidAlt], Date.now() + 30 * 60 * 1000);
+                  notificarModHumano(socket, remoteJid, combinedText, webMessage);
                 }
 
                 if (textoParaEnviar) {

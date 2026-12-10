@@ -265,13 +265,13 @@ ${instrucaoAprovado}
 const FICHA_TRIAGEM_TEMPLATE = 
 `📋 *CLUB CASALZAUM - TRIAGEM OFICIAL*
 • *Nome / Identificação:* 
-• *Perfil:* Casal Liberal
+• *Perfil:* (Casal / Mulher Solteira / Homem Solteiro)
 • *Idade(s):* 
 • *Cidade/Estado:* 
 • *Experiência no meio liberal:* 
 • *O que buscam no Clube:* 
 
-É só copiar, preencher com os dados de vocês e nos mandar de volta por aqui! 😉✨`;
+É só copiar, preencher e nos mandar de volta por aqui! 😉✨`;
 
 /**
  * Sanitiza e limpa respostas para evitar alucinações e repetições
@@ -414,7 +414,7 @@ async function callGroq(userId, userMessage, knownLead) {
           model,
           messages,
           temperature: 0.75,
-          max_tokens: 240
+          max_tokens: 420
         },
         {
           headers: { Authorization: `Bearer ${apiKey}` },
@@ -423,7 +423,10 @@ async function callGroq(userId, userMessage, knownLead) {
       );
 
       const reply = response?.data?.choices?.[0]?.message?.content;
-      if (reply && reply.trim()) return sanitizarResposta(reply, isFirstMessage, knownLead);
+      if (reply && reply.trim()) {
+        infoLog(`[Groq] Modelo ativo: ${model}`);
+        return sanitizarResposta(reply, isFirstMessage, knownLead);
+      }
     } catch (err) {
       lastError = err;
       warningLog(`[Groq] Modelo ${model} falhou (${err.message}), tentando próximo...`);
