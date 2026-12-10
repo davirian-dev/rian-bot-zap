@@ -18,6 +18,7 @@ import { isSavedContact, normalizeJid } from "./savedContacts.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_FILE = path.resolve(__dirname, "../../database/onboarding-membros.json");
+const BENEFITS_BANNER_PATH = path.resolve(__dirname, "../../assets/images/club-beneficios.jpg");
 
 const REPLY_WINDOW_MS = 48 * 60 * 60 * 1000; // 48h para responder
 const MOD_LOG_DEDUP_MS = 15_000; // evita duplicar log entre comando !ban/!bannegra e evento remove
@@ -286,7 +287,7 @@ export async function notificarEntradaMembro({
         const isPortaria = isPortariaGroup(grupoNome);
         const msgPv = isPortaria
           ? `Olá! Seja bem-vindo(a) à *${grupoNome || "Portaria | Club Casalzaum"}*! 🔑🥂\n\n` +
-            `Aqui é a nossa *recepção e triagem*. O *Club Casalzaum* é uma comunidade liberal adulta (+18) com subgrupos temáticos (resenha, prévias, festas e encontros reais com total sigilo e respeito) — o movimento rola lá dentro após a liberação.\n\n` +
+            `Aqui é a nossa *recepção e triagem*. O *Club Casalzaum* é uma comunidade exclusiva do *meio liberal adulto (+18)* — swing, ménage e encontros liberais com total sigilo e respeito — com 12 subgrupos temáticos (resenha, prévias, festas e encontros reais). O movimento rola lá dentro após a liberação.\n\n` +
             `Para fazer sua triagem e eu já salvar seu contato, me responde aqui com *seu nome* e o *número do seu perfil*:\n\n` +
             `*1* - Casal 👫\n` +
             `*2* - Solteiro 🙋‍♂️\n` +
@@ -445,8 +446,8 @@ export async function handleOnboardingReply(socket, webMessage, texto) {
         const msgIsencao =
           `Show, *${item.nome}*! 🎉 Para validar sua *isenção* e liberar os grupos internos:\n\n` +
           `• *Se for Criador +18:* manda aqui o link do seu perfil (Privacy, OnlyFans, X ou Instagram +18)\n` +
-          `• *Se for entrar com amiga solteira:* pede pra ela mandar um oi aqui na Portaria ou envia uma foto simples de vocês juntos com 👍\n\n` +
-          `Assim que confirmar, a gente já libera o acesso gratuito! ✅`;
+          `• *Se for entrar com amiga solteira:* manda o contato de WhatsApp *dela* aqui ou pede pra ela mandar um oi na Portaria pra fazer a triagem dela também.\n\n` +
+          `Só pra deixar alinhado: o acesso de vocês é liberado *junto após a triagem dela*, e a sua permanência nos grupos depende da presença dela, beleza? ✅`;
 
         await socket.sendMessage(remoteJid, { text: msgIsencao });
 
@@ -544,28 +545,37 @@ export async function handleOnboardingReply(socket, webMessage, texto) {
       if (item.perfil === "Solteiro") {
         confirmacaoPv =
           `Show, *${item.nome}*! ✅ Já salvei seu contato como *Solteiro*.\n\n` +
-          `Lá dentro você tem acesso aos nossos *12 subgrupos* (Salvador & Região, Festas, Prévias, 40+, Encontros e resenha diária com casais e solteiras reais — tudo filtrado e sem fake).\n\n` +
+          `O *Club Casalzaum* é uma comunidade fechada do *meio liberal (+18)* com *12 subgrupos* (Salvador & Região, Festas, Prévias, 40+, Encontros Reais e resenha diária com casais e solteiras reais — tudo verificado e sem fake).\n\n` +
           `Para manter o ambiente seguro e sem curiosos, homens solteiros entram com um *passe de acesso simbólico (cerca de R$ 11/mês no plano semestral)*.\n\n` +
           `Como você quer seguir? Responde só o número:\n` +
           `*1* - Quero ver os planos e liberar meu acesso\n` +
           `*2* - Sou Criador +18 ou vou entrar com amiga solteira _(isento)_\n` +
-          `*3* - Tenho uma dúvida antes`;
+          `*3* - Tenho uma dúvida antes\n\n` +
+          `🌐 Conheça o Clube: ${CLUB_CATALOG.links.portal}`;
       } else {
         const detalheVerificacao =
           item.perfil === "Casal"
-            ? "foto simples de ambos juntos com 👍 *ou* áudio de 5s falando nome e cidade"
-            : "foto simples com 👍 *ou* áudio de 5s falando nome e cidade";
+            ? "uma foto simples de ambos juntos com 👍 *ou* um áudio de 5s falando nome e cidade (se não estiverem juntos agora, podem mandar mais tarde sem pressa!)"
+            : "uma foto simples com 👍 *ou* um áudio de 5s falando nome e cidade";
         confirmacaoPv =
           `Show, *${item.nome}*! ✅ Já salvei seu contato como *${item.perfil}*.\n\n` +
-          `A entrada para *${item.perfil}* é *100% gratuita*! 🎉\n` +
-          `Para liberar os grupos internos, basta enviar aqui uma ${detalheVerificacao}.\n\n` +
-          `🌐 Você também pode montar seu perfil / ficha completa pelo nosso site:\n${CLUB_CATALOG.links.portal}`;
+          `A entrada para *${item.perfil}* na nossa comunidade do *meio liberal (+18)* é *100% gratuita*! 🎉\n` +
+          `Lá dentro vocês têm acesso aos *12 subgrupos temáticos* (Salvador & Região, Festas, Prévias, 40+, Encontros Reais, espaço exclusivo *Só Elas* e Telegram VIP — tudo verificado e com total sigilo).\n\n` +
+          `Para liberar seu acesso (confirmação anti-fake 100% sigilosa, nunca divulgada), basta enviar aqui ${detalheVerificacao}.\n\n` +
+          `🌐 Quer conhecer melhor ou montar sua ficha pelo site?\n${CLUB_CATALOG.links.portal}`;
       }
     }
 
-    await socket.sendMessage(remoteJid, {
-      text: confirmacaoPv,
-    });
+    if (isPortaria && fs.existsSync(BENEFITS_BANNER_PATH)) {
+      await socket.sendMessage(remoteJid, {
+        image: fs.readFileSync(BENEFITS_BANNER_PATH),
+        caption: confirmacaoPv,
+      });
+    } else {
+      await socket.sendMessage(remoteJid, {
+        text: confirmacaoPv,
+      });
+    }
 
     if (OWNER_LID) {
       const resumo =

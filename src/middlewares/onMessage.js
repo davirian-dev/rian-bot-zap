@@ -210,6 +210,52 @@ async function resolverTelefoneContato(socket, remoteJid, webMessage = null) {
   return { fone: String(remoteJid || "").replace(/@.*/, ""), isLid: false };
 }
 
+export function extractSharedContacts(pvMsg) {
+  if (!pvMsg) return [];
+  const rawList = [];
+  if (pvMsg.contactMessage) {
+    rawList.push(pvMsg.contactMessage);
+  }
+  if (Array.isArray(pvMsg.contactsArrayMessage?.contacts)) {
+    rawList.push(...pvMsg.contactsArrayMessage.contacts);
+  }
+  return rawList
+    .map((c) => {
+      const displayName = String(c?.displayName || "").trim();
+      const vcard = String(c?.vcard || "");
+      const waidMatch = vcard.match(/waid=(\d+)/i);
+      const telMatch = vcard.match(/TEL[^:]*:([^\r\n]+)/i);
+      const phone = waidMatch?.[1] || (telMatch?.[1] || "").trim();
+      return {
+        name: displayName || "Contato sem nome",
+        phone: phone || "Número não identificado",
+      };
+    })
+    .filter((c) => c.name || c.phone);
+}
+
+async function notificarModContatoCompartilhado(socket, remoteJid, webMessage, contacts) {
+  if (!OWNER_LID || !remoteJid || remoteJid === OWNER_LID || !contacts?.length) return;
+  try {
+    const lead = obterLeadPorTelefone(remoteJid);
+    const nome = lead?.nome || webMessage?.pushName || remoteJid.split("@")[0];
+    const { fone, isLid } = await resolverTelefoneContato(socket, remoteJid, webMessage);
+    const contatoLabel = isLid ? `${fone} (LID)` : fone;
+    const lista = contacts.map((c) => `• ${c.name} (${c.phone})`).join("\n");
+    const texto =
+      `📇 *Contato compartilhado no PV*\n` +
+      `👤 *Enviado por:* ${nome}\n` +
+      `📱 *Número:* ${contatoLabel}\n` +
+      `🏷️ *Perfil:* ${lead?.perfil || "Não informado"}\n` +
+      `👥 *Contato(s) recebido(s):*\n${lista}`;
+    const sent = await socket.sendMessage(OWNER_LID, { text: texto });
+    if (sent?.key?.id) botSentMessageIds.add(sent.key.id);
+    infoLog(`[Moderação] Alerta de contato compartilhado enviado para OWNER_LID (${nome}).`);
+  } catch (err) {
+    errorLog(`[Moderação] Erro ao notificar contato compartilhado: ${err.message}`);
+  }
+}
+
 async function notificarModHumano(socket, remoteJid, combinedText, webMessage = null) {
   if (!OWNER_LID || !remoteJid || remoteJid === OWNER_LID) return;
   try {
@@ -598,6 +644,24 @@ export async function onMessage({ socket, event, startProcess }) {
         infoLog(
           `[Atendimento Humano] Mídia detectada (foto/vídeo/áudio/PDF/comprovante) de ${remoteJid}. IA em silêncio para Davi & Mari atenderem.`,
         );
+        return;
+      }
+
+      const sharedContacts = extractSharedContacts(msgContent);
+      if (sharedContacts.length > 0 && !trimmed) {
+        const resumoContatos = sharedContacts.map((c) => `${c.name} (${c.phone})`).join(", ");
+        recordMessage(remoteJid, "user", `[Cliente compartilhou contato(s): ${resumoContatos}]`);
+        notificarModContatoCompartilhado(socket, remoteJid, webMessage, sharedContacts);
+
+        const ackContactText =
+          "Recebi o contato aqui! 😊 Já passei pra moderação dar sequência — assim que a triagem dela for confirmada, a gente já libera o acesso de vocês nos grupos!";
+        try {
+          const sentAck = await socket.sendMessage(remoteJid, { text: ackContactText });
+          if (sentAck?.key?.id) botSentMessageIds.add(sentAck.key.id);
+          recordMessage(remoteJid, "assistant", ackContactText);
+        } catch (err) {
+          errorLog(`[WhatsApp PV] Erro ao confirmar contato compartilhado para ${remoteJid}: ${err.message}`);
+        }
         return;
       }
 
