@@ -47,10 +47,10 @@ Oi @member! Cole aqui sua apresentação da triagem ou mande rapidinho:
 📌 *Regras de ouro:* respeito absoluto, zero invasão de PV sem permissão e conteúdo explícito sempre em *Visualização Única (1x)*.
 
 ⚡ *Atalhos do Club:*
-• *!setperfil* (cria sua ficha no grupo + diretório fechado do site)
-• *!dinamica* (grade da semana 21h) • *!perfil* (sua patente) • *!jogos*
-• *!confissao* no PV do bot (publica 100% anônimo aqui)
-• 🗞️ *Jornal & Hub:* https://clubcasalzaum.vercel.app/comunidade/#afinidades
+• *!setperfil* (cria sua ficha no grupo + site) • *!perfis* (quem é quem no grupo)
+• *!dinamica* (grade da semana) • *!perfil* (sua patente) • *!jogos*
+• *!correio* ou *!confissao* no PV do bot (envia 100% anônimo aqui)
+• 🔓 *Área de Membros no Site:* https://clubcasalzaum.vercel.app/comunidade/#afinidades _(Senha deste mês: *123*)_
 
 Sinta-se em casa e boa resenha! 😈✨`
     );
