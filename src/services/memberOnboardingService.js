@@ -19,7 +19,6 @@ import { isSavedContact, normalizeJid } from "./savedContacts.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_FILE = path.resolve(__dirname, "../../database/onboarding-membros.json");
 
-const COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias por contato
 const REPLY_WINDOW_MS = 48 * 60 * 60 * 1000; // 48h para responder
 const MOD_LOG_DEDUP_MS = 15_000; // evita duplicar log entre comando !ban/!bannegra e evento remove
 
@@ -268,10 +267,21 @@ export async function notificarEntradaMembro({
       const store = loadStore();
       const now = Date.now();
       const dedupKey = onlyNumbers(member.fone) || member.jid;
-      const lastSent = Number(store.sentAtByKey[dedupKey] || 0);
+      const allMemberKeys = [
+        ...new Set(
+          [
+            dedupKey,
+            onlyNumbers(member.fone),
+            onlyNumbers(member.rawLid),
+            member.jid,
+            member.rawLid,
+          ].filter(Boolean),
+        ),
+      ];
+      const alreadyAsked = allMemberKeys.some((k) => Number(store.sentAtByKey[k] || 0) > 0);
 
-      if (now - lastSent < COOLDOWN_MS) {
-        statusTriagem = "⏳ Triagem no PV já enviada recentemente";
+      if (alreadyAsked) {
+        statusTriagem = "✅ Triagem no PV já enviada anteriormente (não repetir)";
       } else {
         const isPortaria = isPortariaGroup(grupoNome);
         const msgPv = isPortaria
@@ -292,7 +302,9 @@ export async function notificarEntradaMembro({
 
         try {
           await socket.sendMessage(member.jid, { text: msgPv });
-          store.sentAtByKey[dedupKey] = now;
+          for (const k of allMemberKeys) {
+            store.sentAtByKey[k] = now;
+          }
           store.pending[dedupKey] = {
             jid: member.jid,
             rawLid: member.rawLid || "",
