@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { OWNER_LID, PREFIX } from "../../config.js";
 import { saveCreatorProfile } from "../../services/creatorProfiles.js";
+import { detectImageMimetype } from "../../services/imageOptimizer.js";
+import { getProfileImageData } from "../../services/profile.js";
 import { onlyNumbers } from "../../utils/index.js";
 
 function inferTipoPerfil(nichoRaw, pronomesRaw) {
@@ -219,16 +221,17 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Permi
     if (!raw) {
       return await sendErrorReply(
         `📝 *Como cadastrar seu perfil rápido no Club:*\n\n` +
-        `Envie em 1 linha:\n` +
-        `*${PREFIX}setperfil Tipo | Nome | Extras (PV / Criador / @cônjuge)*\n\n` +
+        `Envie separado por vírgula:\n` +
+        `*${PREFIX}setperfil Tipo, Nome, Extras (idade, cidade, criador, PV, @cônjuge)*\n\n` +
         `*Exemplos:*\n` +
-        `• ${PREFIX}setperfil Casal | João e Maria | @esposa | PV liberado\n` +
-        `• ${PREFIX}setperfil Casal sem esposa | Carlos | PV permissão\n` +
-        `• ${PREFIX}setperfil Casal sem marido | Ana | PV fechado\n` +
-        `• ${PREFIX}setperfil Solteira | Luna | Liberal e criadora | PV liberado\n` +
-        `• ${PREFIX}setperfil Solteiro | Pedro | PV permissão\n` +
-        `• ${PREFIX}setperfil Trisal | Lucas, Bia e Ju | PV liberado\n\n` +
-        `_Dica: use *${PREFIX}perfis* para ver quem é quem no grupo!_`
+        `• ${PREFIX}setperfil Casal, João e Maria, 28 e 26 anos, Ela bi, PV liberado\n` +
+        `• ${PREFIX}setperfil Casal sem esposa, Carlos, 32 anos, PV permissão\n` +
+        `• ${PREFIX}setperfil Casal sem marido, Ana, 29 anos, PV fechado\n` +
+        `• ${PREFIX}setperfil Solteira, Luna, 25 anos, Criadora de conteúdo e liberal, Privacy, PV liberado\n` +
+        `• ${PREFIX}setperfil Solteiro, Pedro, 30 anos, Criador de conteúdo, PV permissão\n` +
+        `• ${PREFIX}setperfil Trisal, Lucas Bia e Ju, 27 anos, PV liberado\n\n` +
+        `_Nos extras você pode colocar o que quiser (idade, cidade, interesses, plataformas)._\n` +
+        `_Veja os perfis do grupo com *${PREFIX}perfis*!_`
       );
     }
 
@@ -272,7 +275,7 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Permi
         ? `\n🌐 *Portal:* ficha sincronizada para aprovação da moderação.`
         : `\n🌐 *Portal:* https://clubcasalzaum.vercel.app/comunidade/#afinidades`;
 
-      await sendSuccessReply(
+      const cardText =
         `✅ *Perfil salvo no Club!*\n\n` +
         `👤 *Nome:* ${saved.nomeArtistico}\n` +
         `🏷️ *Tipo:* ${saved.categoria}\n` +
@@ -281,8 +284,29 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Permi
         `💬 *PV:* ${saved.pv}\n` +
         (saved.extras ? `✨ *Sobre / Extras:* ${saved.extras}\n` : "") +
         `${syncNote}\n\n` +
-        `_Veja os perfis do grupo com *${PREFIX}perfis*._`
-      );
+        `_Veja os perfis do grupo com *${PREFIX}perfis* ou *${PREFIX}perfil*._`;
+
+      let sentWithPhoto = false;
+      try {
+        const { buffer: imageBuffer } = await getProfileImageData(socket, userLid);
+        if (imageBuffer && imageBuffer.length > 0) {
+          await socket.sendMessage(
+            remoteJid,
+            {
+              image: imageBuffer,
+              mimetype: detectImageMimetype(imageBuffer),
+              caption: cardText,
+              mentions: [userLid],
+            },
+            { quoted: webMessage },
+          );
+          sentWithPhoto = true;
+        }
+      } catch (_) {}
+
+      if (!sentWithPhoto) {
+        await sendSuccessReply(cardText);
+      }
 
       // Avisa o dono no PV se for casal com cônjuge fora do grupo
       if (OWNER_LID && (quick.situacaoCasal === "sem_esposa" || quick.situacaoCasal === "sem_marido")) {

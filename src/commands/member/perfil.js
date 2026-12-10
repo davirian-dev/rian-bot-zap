@@ -109,13 +109,21 @@ export default {
       const patente = getPatente(total);
 
       const ficha = getCreatorProfile(targetDigits);
+      const situacaoCasalLabel =
+        ficha?.situacaoCasal === "sem_esposa"
+          ? "⚠️ Só o marido no grupo (esposa fora)"
+          : ficha?.situacaoCasal === "sem_marido"
+            ? "⚠️ Só a esposa no grupo (marido fora)"
+            : ficha?.situacaoCasal === "ambos_no_grupo"
+              ? "Os dois no grupo ✅"
+              : "";
       const blocoFicha = ficha
         ? `\n✨ *FICHA NO CLUB:*\n` +
           `• Nome: *${ficha.nomeArtistico}*\n` +
-          `• Pronomes: *${ficha.pronomes}*\n` +
-          `• Cidade/UF: *${ficha.cidade}*\n` +
-          `• Perfil/Nicho: *${ficha.nicho}*\n` +
-          `• Interesses/Plataformas: *${ficha.plataformas}*\n` +
+          (ficha.categoria ? `• Tipo: *${ficha.categoria}*\n` : "") +
+          (situacaoCasalLabel ? `• Casal no grupo: *${situacaoCasalLabel}*\n` : "") +
+          (ficha.papelClub ? `• Atuação: *${ficha.papelClub}*\n` : `• Perfil/Nicho: *${ficha.nicho}*\n`) +
+          (ficha.extras ? `• Sobre / Extras: *${ficha.extras}*\n` : `• Interesses/Plataformas: *${ficha.plataformas}*\n`) +
           `• PV: *${ficha.pv || "Com permissão 🔒"}*\n` +
           `• Encontros/Collabs: *${ficha.collab ? "Aberto ✅" : "Fechado ❌"}*\n`
         : `\n_Sem ficha cadastrada. Use *${PREFIX}setperfil* para criar a sua!_\n`;
