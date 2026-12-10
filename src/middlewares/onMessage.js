@@ -342,7 +342,8 @@ export async function onMessage({ socket, event, startProcess }) {
         if (await handleExitFeedbackReply(socket, webMessage, trimmed)) {
           return;
         }
-        if (await handleOnboardingReply(socket, webMessage, trimmed)) {
+        const savedForOnboarding = await isSavedContactForMessage(socket, webMessage);
+        if (!savedForOnboarding && (await handleOnboardingReply(socket, webMessage, trimmed))) {
           return;
         }
       }

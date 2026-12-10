@@ -60,7 +60,18 @@ export function isElegivelFollowUp(lead, nowMs = Date.now()) {
   if (lead.followUpEnviado || lead.verificacaoRecebida) return false;
 
   const statusLower = String(lead.status || "").toLowerCase();
-  if (statusLower.includes("liberado") || statusLower.includes("aprovad")) {
+  if (
+    statusLower.includes("liberado") ||
+    statusLower.includes("aprovad") ||
+    statusLower.includes("membro") ||
+    statusLower.includes("grupo") ||
+    statusLower.includes("portaria")
+  ) {
+    return false;
+  }
+
+  const origemLower = String(lead.origem || "").toLowerCase();
+  if (origemLower.startsWith("grupo:")) {
     return false;
   }
 

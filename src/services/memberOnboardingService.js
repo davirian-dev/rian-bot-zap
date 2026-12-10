@@ -10,9 +10,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { OWNER_LID } from "../config.js";
+import { CLUB_CATALOG } from "../config/clubCatalog.js";
 import { onlyNumbers } from "../utils/index.js";
 import { errorLog, infoLog, warningLog } from "../utils/logger.js";
 import { atualizarStatusLead, obterLeadPorTelefone } from "./leadCaptor.js";
+import { isSavedContact, normalizeJid } from "./savedContacts.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_FILE = path.resolve(__dirname, "../../database/onboarding-membros.json");
@@ -43,6 +45,14 @@ function isIgnoredGroup(remoteJid, grupoNome = "") {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
   return /administrador|teste|\btest\b/.test(norm);
+}
+
+function isPortariaGroup(grupoNome = "") {
+  const norm = String(grupoNome || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  return norm.includes("portaria");
 }
 
 function isOwnerOrBot(jid, digits) {
@@ -100,24 +110,27 @@ async function resolveJidAndPhone(socket, rawJid, rawData = null) {
 
   const pnCandidate = candidates.find((c) => c.endsWith("@s.whatsapp.net"));
   if (pnCandidate) {
-    const fone = pnCandidate.replace(/@.*/, "");
-    return { jid: pnCandidate, fone, isLid: false, rawLid: candidates.find((c) => c.endsWith("@lid")) || "" };
+    const cleanJid = normalizeJid(pnCandidate);
+    const fone = cleanJid.replace(/:.*|@.*/g, "");
+    const rawLid = normalizeJid(candidates.find((c) => c.endsWith("@lid")) || "");
+    return { jid: cleanJid, fone, isLid: false, rawLid };
   }
 
-  const lidCandidate = candidates.find((c) => c.endsWith("@lid")) || "";
+  const lidCandidate = normalizeJid(candidates.find((c) => c.endsWith("@lid")) || "");
   if (lidCandidate) {
     try {
       const pnJid = await socket?.signalRepository?.lidMapping?.getPNForLID?.(lidCandidate);
       if (typeof pnJid === "string" && pnJid.includes("@")) {
-        const fone = pnJid.replace(/@.*/, "");
-        return { jid: pnJid, fone, isLid: false, rawLid: lidCandidate };
+        const cleanPn = normalizeJid(pnJid);
+        const fone = cleanPn.replace(/:.*|@.*/g, "");
+        return { jid: cleanPn, fone, isLid: false, rawLid: lidCandidate };
       }
     } catch (_) {}
-    return { jid: lidCandidate, fone: lidCandidate.replace(/@.*/, ""), isLid: true, rawLid: lidCandidate };
+    return { jid: lidCandidate, fone: lidCandidate.replace(/:.*|@.*/g, ""), isLid: true, rawLid: lidCandidate };
   }
 
-  const fallback = candidates[0] || "";
-  return { jid: fallback, fone: fallback.replace(/@.*/, ""), isLid: false, rawLid: "" };
+  const fallback = normalizeJid(candidates[0] || "");
+  return { jid: fallback, fone: fallback.replace(/:.*|@.*/g, ""), isLid: false, rawLid: "" };
 }
 
 function isGenericName(nome) {
@@ -125,7 +138,7 @@ function isGenericName(nome) {
   const trimmed = nome.trim();
   if (trimmed.length < 2) return true;
   if (/^\d+$/.test(trimmed)) return true;
-  if (/^(cliente|membro|usu[aá]rio)\s*\(/i.test(trimmed)) return true;
+  if (/^(?:novo\s+)?(?:cliente|membro(?:\s+portaria)?|usu[aá]rio)\s*\(/i.test(trimmed)) return true;
   return false;
 }
 
@@ -198,8 +211,13 @@ function parseOnboardingMessage(texto) {
     .replace(/^(meu nome [eé]|me chamo|somos|sou o|sou a|sou)\s+/i, "")
     .trim();
 
+  const nomeValido =
+    nome.length >= 2 && nome.length <= 60 && !/[?？]/.test(nome) && !isGenericName(nome)
+      ? nome
+      : "";
+
   return {
-    nome: nome.length >= 2 && nome.length <= 60 ? nome : "",
+    nome: nomeValido,
     perfil,
   };
 }
@@ -221,21 +239,30 @@ export async function notificarEntradaMembro({
 
     const adm = author ? await resolveJidAndPhone(socket, author) : null;
     const admLead = adm ? findLead(adm.jid, adm.rawLid, adm.fone) : null;
+    const admSaved = adm ? isSavedContact([adm.jid, adm.rawLid, adm.fone]) : null;
+    const admNome =
+      (admSaved?.name && !isGenericName(admSaved.name) ? admSaved.name.trim() : "") ||
+      (admLead?.nome && !isGenericName(admLead.nome) ? admLead.nome : "");
     const admLabel = adm?.fone
-      ? admLead?.nome && !isGenericName(admLead.nome)
-        ? `${admLead.nome} (${formatContato(adm.fone, adm.isLid)})`
+      ? admNome
+        ? `${admNome} (${formatContato(adm.fone, adm.isLid)})`
         : formatContato(adm.fone, adm.isLid)
       : "Link de convite / Não informado";
 
+    const savedContact = isSavedContact([member.jid, member.rawLid, member.fone]);
     const lead = findLead(member.jid, member.rawLid, member.fone);
-    const temNome = Boolean(lead && !isGenericName(lead.nome));
+    const nomeAgenda = savedContact?.name && !isGenericName(savedContact.name) ? savedContact.name.trim() : "";
+    const nomeLead = lead && !isGenericName(lead.nome) ? lead.nome : "";
+    const temNome = Boolean(nomeAgenda || nomeLead);
     const temPerfil = Boolean(lead && hasValidPerfil(lead.perfil));
 
-    const nomeExibir = temNome ? lead.nome : "Ainda não identificado";
+    const nomeExibir = nomeAgenda || nomeLead || "Ainda não identificado";
     const perfilExibir = temPerfil ? lead.perfil : "Ainda não identificado";
-    const precisaTriagem = !temNome || !temPerfil;
+    const precisaTriagem = !savedContact && (!temNome || !temPerfil);
 
-    let statusTriagem = "✅ Cadastro já identificado";
+    let statusTriagem = savedContact
+      ? "✅ Contato salvo na agenda (sem triagem no PV)"
+      : "✅ Cadastro já identificado";
 
     if (precisaTriagem) {
       const store = loadStore();
@@ -246,13 +273,22 @@ export async function notificarEntradaMembro({
       if (now - lastSent < COOLDOWN_MS) {
         statusTriagem = "⏳ Triagem no PV já enviada recentemente";
       } else {
-        const msgPv =
-          `Seja bem-vindo(a) ao grupo *${grupoNome || "Club Casalzaum"}*! 🎉\n\n` +
-          `Para eu salvar seu contato direitinho, me responde aqui com *seu nome* e o *número do seu perfil*:\n\n` +
-          `*1* - Casal 👫\n` +
-          `*2* - Solteiro 🙋‍♂️\n` +
-          `*3* - Solteira 🙋‍♀️\n\n` +
-          `_Exemplo: João e Maria - 1_`;
+        const isPortaria = isPortariaGroup(grupoNome);
+        const msgPv = isPortaria
+          ? `Olá! Seja bem-vindo(a) à *${grupoNome || "Portaria | Club Casalzaum"}*! 🔑🥂\n\n` +
+            `Aqui é a nossa *recepção e triagem*. O *Club Casalzaum* é uma comunidade liberal adulta (+18) com subgrupos temáticos (resenha, prévias, festas e encontros reais com total sigilo e respeito) — o movimento rola lá dentro após a liberação.\n\n` +
+            `Para fazer sua triagem e eu já salvar seu contato, me responde aqui com *seu nome* e o *número do seu perfil*:\n\n` +
+            `*1* - Casal 👫\n` +
+            `*2* - Solteiro 🙋‍♂️\n` +
+            `*3* - Solteira 🙋‍♀️\n\n` +
+            `_Exemplo: João e Maria - 1_\n\n` +
+            `🌐 Se preferir, você também já pode montar seu perfil / triagem pelo nosso site:\n${CLUB_CATALOG.links.portal}`
+          : `Seja bem-vindo(a) ao grupo *${grupoNome || "Club Casalzaum"}*! 🎉\n\n` +
+            `Para eu salvar seu contato direitinho, me responde aqui com *seu nome* e o *número do seu perfil*:\n\n` +
+            `*1* - Casal 👫\n` +
+            `*2* - Solteiro 🙋‍♂️\n` +
+            `*3* - Solteira 🙋‍♀️\n\n` +
+            `_Exemplo: João e Maria - 1_`;
 
         try {
           await socket.sendMessage(member.jid, { text: msgPv });
@@ -263,6 +299,7 @@ export async function notificarEntradaMembro({
             fone: member.fone,
             isLid: member.isLid,
             grupoNome: grupoNome || remoteJid,
+            isPortaria,
             admLabel,
             nome: temNome ? lead.nome : "",
             perfil: temPerfil ? lead.perfil : "",
@@ -344,16 +381,21 @@ export async function handleOnboardingReply(socket, webMessage, texto) {
     }
 
     const item = store.pending[matchedKey];
+    if (isGenericName(item.nome)) {
+      item.nome = "";
+      dirty = true;
+    }
+
     const parsed = parseOnboardingMessage(texto);
 
-    if (parsed.perfil) item.perfil = parsed.perfil;
-    if (parsed.nome) item.nome = parsed.nome;
-
-    // Se a pessoa ainda não mandou nem nome nem perfil compreensível, não trava o atendimento normal se for mensagem longa
-    if (!item.nome && !item.perfil) {
+    // Se a mensagem atual não trouxe nem nome nem perfil compreensível (ex.: pergunta ou "?"), não trava nem entra em loop
+    if (!parsed.nome && !parsed.perfil) {
       if (dirty) saveStore(store);
       return false;
     }
+
+    if (parsed.perfil) item.perfil = parsed.perfil;
+    if (parsed.nome) item.nome = parsed.nome;
 
     if (item.perfil && !item.nome) {
       saveStore(store);
@@ -384,13 +426,38 @@ export async function handleOnboardingReply(socket, webMessage, texto) {
     atualizarStatusLead(finalJid, "Membro no Grupo", {
       nome: item.nome,
       perfil: item.perfil,
+      followUpEnviado: true,
     });
 
     delete store.pending[matchedKey];
     saveStore(store);
 
+    const isPortaria = Boolean(item.isPortaria || isPortariaGroup(item.grupoNome));
+    let confirmacaoPv = `Show, *${item.nome}*! ✅ Já salvei seu contato como *${item.perfil}*. Seja muito bem-vindo(a)! 🎉`;
+
+    if (isPortaria) {
+      if (item.perfil === "Solteiro") {
+        confirmacaoPv =
+          `Show, *${item.nome}*! ✅ Já salvei seu contato como *Solteiro*.\n\n` +
+          `Para liberar seu acesso aos grupos internos:\n` +
+          `• *Homem solteiro comum:* entrada via passe de acesso (semestral ou anual)\n` +
+          `• *Criador +18* ou *entrando com amiga solteira:* isento de taxa\n\n` +
+          `Me conta aqui qual é o seu caso ou já monte seu perfil/triagem pelo site:\n${CLUB_CATALOG.links.portal}`;
+      } else {
+        const detalheVerificacao =
+          item.perfil === "Casal"
+            ? "foto simples de ambos juntos com 👍 *ou* áudio de 5s falando nome e cidade"
+            : "foto simples com 👍 *ou* áudio de 5s falando nome e cidade";
+        confirmacaoPv =
+          `Show, *${item.nome}*! ✅ Já salvei seu contato como *${item.perfil}*.\n\n` +
+          `A entrada para *${item.perfil}* é *100% gratuita*! 🎉\n` +
+          `Para liberar os grupos internos, basta enviar aqui uma ${detalheVerificacao}.\n\n` +
+          `🌐 Você também pode montar seu perfil / ficha completa pelo nosso site:\n${CLUB_CATALOG.links.portal}`;
+      }
+    }
+
     await socket.sendMessage(remoteJid, {
-      text: `Show, *${item.nome}*! ✅ Já salvei seu contato como *${item.perfil}*. Seja muito bem-vindo(a)! 🎉`,
+      text: confirmacaoPv,
     });
 
     if (OWNER_LID) {

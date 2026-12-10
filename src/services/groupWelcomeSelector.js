@@ -29,6 +29,7 @@ Aqui é apenas a *recepção e triagem*. O *Club Casalzaum* é uma comunidade li
 
 📸 *Para liberar sua entrada, envie no PV da moderação:*
 • Foto simples com 👍 *OU* áudio de 5s falando nome e cidade *(se for casal, foto de ambos juntos ou áudio de ambos)*
+🌐 *Faça seu perfil / triagem pelo site:* https://clubcasalzaum.vercel.app
 
 📌 *Dúvidas?* Digite *!comofunciona* ou *!regras* — já te atendemos! 🥂🔥`
     );
