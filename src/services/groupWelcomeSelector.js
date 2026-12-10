@@ -50,7 +50,7 @@ Oi @member! Cole aqui sua apresentação da triagem ou mande rapidinho:
 • *!setperfil* (cria sua ficha no grupo + site) • *!perfis* (quem é quem no grupo)
 • *!dinamica* (grade da semana) • *!perfil* (sua patente) • *!jogos*
 • *!correio* ou *!confissao* no PV do bot (envia 100% anônimo aqui)
-• 🔓 *Área de Membros no Site:* https://clubcasalzaum.vercel.app/comunidade/#afinidades _(Senha deste mês: *123*)_
+• 🔓 *Área de Membros no Site:* faça seu cadastro na comunidade em https://clubcasalzaum.vercel.app/comunidade/#afinidades _(Senha deste mês: *123*)_
 
 Sinta-se em casa e boa resenha! 😈✨`
     );
