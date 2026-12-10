@@ -28,7 +28,7 @@ function flushRemoteSync(dataset) {
   if (!payload) return;
   pendingPayloads.delete(dataset);
 
-  const token = process.env.ADMIN_API_TOKEN;
+  const token = String(process.env.ADMIN_API_TOKEN || "").trim();
   if (!token) return;
 
   const blockedUntil = backoffUntil.get(dataset) || 0;
@@ -37,7 +37,7 @@ function flushRemoteSync(dataset) {
   const hash = crypto.createHash("sha1").update(payload.compact).digest("hex");
   if (lastHashes.get(dataset) === hash) return;
 
-  const endpoint = process.env.CLUB_CASALZAUM_ADMIN_API_URL || "https://clubcasalzaum.vercel.app/api/admin-data/";
+  const endpoint = String(process.env.CLUB_CASALZAUM_ADMIN_API_URL || "https://clubcasalzaum.vercel.app/api/admin-data/").trim();
   const previous = syncQueues.get(dataset) || Promise.resolve();
   const next = previous
     .catch(() => {})
@@ -71,7 +71,7 @@ function flushRemoteSync(dataset) {
 }
 
 function queueRemoteSync(dataset, compact, count) {
-  if (!process.env.ADMIN_API_TOKEN) return;
+  if (!String(process.env.ADMIN_API_TOKEN || "").trim()) return;
 
   pendingPayloads.set(dataset, { compact, count });
   if (syncTimers.has(dataset)) return;
