@@ -46,9 +46,10 @@ Oi @member! Cole aqui sua apresentação da triagem ou mande rapidinho:
 📌 *Regras de ouro:* respeito absoluto, zero invasão de PV sem permissão e conteúdo explícito sempre em *Visualização Única (1x)*.
 
 ⚡ *Atalhos do Club:*
+• *!setperfil* (cria sua ficha no grupo + diretório fechado do site)
 • *!dinamica* (grade da semana 21h) • *!perfil* (sua patente) • *!jogos*
 • *!confissao* no PV do bot (publica 100% anônimo aqui)
-• 🗞️ *Jornal & Hub:* https://clubcasalzaum.vercel.app/comunidade/
+• 🗞️ *Jornal & Hub:* https://clubcasalzaum.vercel.app/comunidade/#afinidades
 
 Sinta-se em casa e boa resenha! 😈✨`
     );
@@ -62,8 +63,9 @@ Sinta-se em casa e boa resenha! 😈✨`
 Olá @member! Chegando no espaço mais quente e respeitoso da comunidade!
 Aqui casais liberais e mulheres solteiras interagem com cumplicidade, liberdade e afinidade.
 
-📣 *APRESENTE-SE:*
-Se ainda não se apresentou, mande uma mensagem rápida dizendo quem é você (ou o casal), cidade e o que busca na comunidade!
+📣 *APRESENTE-SE E CRIE SUA FICHA:*
+Se ainda não se apresentou, mande uma mensagem rápida dizendo quem é você (ou o casal), cidade e o que busca!
+Dica: use *!setperfil* para salvar sua ficha fixa no grupo e entrar no Diretório Fechado do Club: https://clubcasalzaum.vercel.app/comunidade/#afinidades
 
 📌 *Dica de Ouro:*
 Afinidades acontecem na resenha com consentimento mútuo. Jamais invada o PV de ninguém sem autorização prévia conquistada aqui no grupo! Divirta-se! 🥂✨
@@ -106,6 +108,7 @@ Olá @member! Espaço dedicado a parcerias, troca de experiências, collabs de g
 
 📣 *APRESENTE SEU PROJETO:*
 Conte quem é você, quais plataformas produz (Privacy, OnlyFans, etc.) e que tipo de collab procura!
+Use *!setperfil* para salvar sua ficha e aparecer na Vitrine do Club: https://clubcasalzaum.vercel.app/comunidade/#criadores
 Foque em colaborações profissionais e conexões de valor! 🚀`
     );
   }
