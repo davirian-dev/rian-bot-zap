@@ -11,8 +11,10 @@ const DATASET_FILES = new Map([
   ["dados-triagem", "dados-triagem.json"],
   ["membros-reais", "membros-reais.json"],
   ["perfis-criadores", "perfis-criadores.json"],
+  ["blacklist-club", "blacklist-club.json"],
 ]);
-const REMOTE_SYNC_DEBOUNCE_MS = 10 * 60 * 1000; // no máximo 1 POST a cada 10 min por dataset
+const INITIAL_SYNC_DEBOUNCE_MS = 15 * 1000; // 1º envio após iniciar: 15s
+const REMOTE_SYNC_DEBOUNCE_MS = 10 * 60 * 1000; // envios seguintes: máx 1 POST a cada 10 min por dataset
 const BACKOFF_ON_ERROR_MS = 30 * 60 * 1000; // pausa de 30 min após HTTP 5xx
 const syncQueues = new Map();
 const pendingPayloads = new Map();
@@ -74,7 +76,8 @@ function queueRemoteSync(dataset, compact, count) {
   pendingPayloads.set(dataset, { compact, count });
   if (syncTimers.has(dataset)) return;
 
-  const timer = setTimeout(() => flushRemoteSync(dataset), REMOTE_SYNC_DEBOUNCE_MS);
+  const delayMs = lastHashes.has(dataset) ? REMOTE_SYNC_DEBOUNCE_MS : INITIAL_SYNC_DEBOUNCE_MS;
+  const timer = setTimeout(() => flushRemoteSync(dataset), delayMs);
   if (typeof timer.unref === "function") timer.unref();
   syncTimers.set(dataset, timer);
 }

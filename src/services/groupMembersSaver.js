@@ -16,6 +16,62 @@ const __dirname = path.dirname(__filename);
 
 const BOT_GRUPOS_DB = path.resolve(__dirname, "../../database/contatos-grupos.json");
 const TRIAGENS_DB = path.resolve(__dirname, "../../database/triagens-club.json");
+const BLACKLIST_DB = path.resolve(__dirname, "../../database/blacklist-club.json");
+
+function lerBlacklistLocal() {
+  try {
+    if (fs.existsSync(BLACKLIST_DB)) {
+      return JSON.parse(fs.readFileSync(BLACKLIST_DB, "utf-8") || "[]");
+    }
+  } catch (_) {}
+  return [];
+}
+
+function salvarBlacklistLocal(lista) {
+  try {
+    fs.writeFileSync(BLACKLIST_DB, JSON.stringify(lista, null, 2), "utf-8");
+    salvarDadosPainelPrivados("blacklist-club", lista);
+  } catch (err) {
+    errorLog(`[GroupMembersSaver] Erro ao salvar blacklist: ${err.message}`);
+  }
+}
+
+/**
+ * Resolve @lid para número real (55...) usando phoneNumber, jid e lidMapping do Baileys
+ */
+async function resolverTelefoneParticipante(socket, participante) {
+  const jid = typeof participante === "string" ? participante : (participante?.id || "");
+  const phoneNumber = typeof participante === "object" ? (participante?.phoneNumber || participante?.jid || "") : "";
+
+  if (typeof phoneNumber === "string" && phoneNumber.includes("@s.whatsapp.net")) {
+    const f = phoneNumber.split("@")[0].replace(/[^0-9]/g, "");
+    if (f) return { fone: f, isLid: false, jid };
+  }
+  if (typeof phoneNumber === "string" && !phoneNumber.includes("@")) {
+    const f = phoneNumber.replace(/[^0-9]/g, "");
+    if (f && f.length >= 10 && f.length <= 13) return { fone: f, isLid: false, jid };
+  }
+
+  if (jid.endsWith("@s.whatsapp.net")) {
+    const f = jid.split("@")[0].replace(/[^0-9]/g, "");
+    return { fone: f, isLid: false, jid };
+  }
+
+  if (jid.endsWith("@lid")) {
+    try {
+      const pnJid = await socket?.signalRepository?.lidMapping?.getPNForLID?.(jid);
+      if (typeof pnJid === "string" && pnJid.includes("@")) {
+        const f = pnJid.split("@")[0].replace(/[^0-9]/g, "");
+        if (f) return { fone: f, isLid: false, jid };
+      }
+    } catch (_) {}
+    const lidDigits = jid.split("@")[0].replace(/[^0-9]/g, "");
+    return { fone: lidDigits, isLid: true, jid };
+  }
+
+  const fallback = String(jid || "").split("@")[0].replace(/[^0-9]/g, "");
+  return { fone: fallback, isLid: fallback.length >= 14, jid };
+}
 
 /**
  * Lê os contatos salvos de grupos
@@ -120,13 +176,13 @@ export async function sincronizarTodosGrupos(socket) {
       const participants = meta.participants || [];
 
       for (const p of participants) {
-        const jid = p.id || "";
-        const fone = jid.split("@")[0].replace(/[^0-9]/g, "");
+        const { fone, isLid, jid } = await resolverTelefoneParticipante(socket, p);
         if (!fone) continue;
 
         const lead = triagens.find((t) => t.fone === fone);
-        const anterior = mapaAnterior.get(`${fone}|${groupId}`);
-        let nomeContato = lead?.nome || anterior?.nome || `Membro (${fone.slice(-4)})`;
+        const anterior = mapaAnterior.get(`${fone}|${groupId}`) || mapaAnterior.get(`${(jid || "").split("@")[0].replace(/[^0-9]/g, "")}|${groupId}`);
+        const waName = (typeof p === "object" ? (p.notify || p.name || "") : "").trim();
+        let nomeContato = lead?.nome || waName || anterior?.nome || `Membro (${fone.slice(-4)})`;
 
         if (nomeContato.toLowerCase().includes("camila") || lead?.perfil?.includes("Mulher")) {
           nomeContato = lead?.nome || anterior?.nome || "Camila Solteira";
@@ -137,6 +193,7 @@ export async function sincronizarTodosGrupos(socket) {
         contatosAtuais.push({
           id: anterior?.id || `grp-${fone}-${Date.now()}`,
           fone: fone,
+          isLid: isLid,
           jid: jid,
           nome: nomeContato,
           grupoId: groupId,
@@ -185,13 +242,47 @@ export async function registrarEventoParticipante(socket, data) {
 
     const contatos = lerContatosGrupos();
     if (action === "remove") {
-      const removidosFones = new Set(
-        participants.map((p) => (typeof p === "string" ? p : p?.id || "").split("@")[0].replace(/[^0-9]/g, "")).filter(Boolean)
-      );
+      const autorJid = data.author || "";
+      const autorInfo = autorJid ? await resolverTelefoneParticipante(socket, autorJid) : null;
+      const removidosFones = new Set();
+      const listaBl = lerBlacklistLocal();
+      let blAlterada = false;
+      const dataStr = new Date().toLocaleDateString("pt-BR");
+
+      for (const p of participants) {
+        const info = await resolverTelefoneParticipante(socket, p);
+        const rawDigits = (info.jid || "").split("@")[0].replace(/[^0-9]/g, "");
+        if (info.fone) removidosFones.add(info.fone);
+        if (rawDigits) removidosFones.add(rawDigits);
+
+        const foiExpulsoPorAdmin = Boolean(autorJid && info.jid && autorJid !== info.jid);
+        if (foiExpulsoPorAdmin && info.fone) {
+          const jaNaBl = listaBl.some((b) => String(b.fone || "").replace(/\D/g, "") === info.fone);
+          if (!jaNaBl) {
+            const contatoPrevio = contatos.find((c) => c.fone === info.fone || c.jid === info.jid);
+            listaBl.unshift({
+              id: `bl-${info.fone}-${Date.now()}`,
+              data: dataStr,
+              nome: contatoPrevio?.nome || `Membro (${info.fone.slice(-4)})`,
+              fone: info.fone,
+              isLid: info.isLid,
+              grupo: grupoNome,
+              removidoPor: autorInfo?.fone ? `+${autorInfo.fone}` : "Admin",
+              motivo: `Removido pela moderação no grupo ${grupoNome}`
+            });
+            blAlterada = true;
+          }
+        }
+      }
+
       const filtrados = contatos.filter((c) => !(c.grupoId === remoteJid && removidosFones.has(c.fone)));
       if (filtrados.length !== contatos.length) {
         salvarContatosGrupos(filtrados);
         infoLog(`[GroupTracker] 📤 Removido(s) ${contatos.length - filtrados.length} contato(s) que saíram de "${grupoNome}".`);
+      }
+      if (blAlterada) {
+        salvarBlacklistLocal(listaBl);
+        infoLog(`[GroupTracker] 🚫 Removido(s) por admin registrados automaticamente na Lista Negra (${grupoNome}).`);
       }
       return;
     }
