@@ -9,6 +9,57 @@ import { lerAtividadeMembros } from "../../services/groupActivityTracker.js";
 import { isGroup, onlyNumbers } from "../../utils/index.js";
 import { detectImageMimetype } from "../../services/imageOptimizer.js";
 
+let siteAfinidadesCache = { ts: 0, items: [] };
+const SITE_CACHE_TTL_MS = 2 * 60 * 1000;
+
+async function fetchSiteAfinidades() {
+  if (Date.now() - siteAfinidadesCache.ts < SITE_CACHE_TTL_MS && siteAfinidadesCache.items.length > 0) {
+    return siteAfinidadesCache.items;
+  }
+  const apiUrl = String(
+    process.env.CLUB_COMUNIDADE_API_URL || "https://clubcasalzaum.vercel.app/api/comunidade/"
+  ).trim();
+  const memberCode = String(
+    process.env.CLUB_MEMBER_CODE || process.env.MEMBER_ACCESS_CODE || "123"
+  ).trim();
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const res = await fetch(apiUrl, {
+      headers: { "x-membro-codigo": memberCode },
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return siteAfinidadesCache.items;
+    const data = await res.json();
+    const items = Array.isArray(data?.afinidades) ? data.afinidades : [];
+    siteAfinidadesCache = { ts: Date.now(), items };
+    return items;
+  } catch (_) {
+    return siteAfinidadesCache.items;
+  }
+}
+
+function normSearch(v) {
+  return String(v || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+async function searchSiteProfiles(query) {
+  const term = normSearch(query);
+  if (!term) return [];
+  const items = await fetchSiteAfinidades();
+  return items.filter((a) => {
+    const hay = normSearch(
+      [a.perfil, a.tipo, a.orientacao, a.cidade, a.procura, a.descricao].join(" ")
+    );
+    return hay.includes(term);
+  });
+}
+
 function getPatente(totalMensagens) {
   if (totalMensagens >= 1000) return "👑 Lenda do Club";
   if (totalMensagens >= 500) return "🔥 VIP Ouro";
@@ -60,8 +111,44 @@ export default {
         const query = (fullArgs || args.join(" ")).trim();
         const matches = searchCreatorProfiles(query);
         if (matches.length === 0) {
-          return await sendErrorReply(
-            `Nenhum perfil encontrado para *"${query}"*.\nUse *${PREFIX}perfil @usuario* (marcando) ou *${PREFIX}buscar ${query}*.`
+          const siteMatches = await searchSiteProfiles(query);
+          if (siteMatches.length === 0) {
+            return await sendErrorReply(
+              `Nenhum perfil encontrado para *"${query}"* (nem no bot nem no site).\nUse *${PREFIX}perfil @usuario* (marcando) ou *${PREFIX}perfis*.`
+            );
+          }
+          await sendSuccessReact();
+          if (siteMatches.length === 1) {
+            const s = siteMatches[0];
+            const cardSite =
+              `🌐 *PERFIL NO SITE — CLUB CASALZAUM*\n\n` +
+              `👤 *Perfil:* ${s.perfil}\n` +
+              `🏷️ *Tipo:* ${s.tipo || "Membro"} (${s.orientacao || "Hétero"})\n` +
+              `📍 *Cidade:* ${s.cidade || "Salvador - BA"}\n` +
+              (s.climaHoje ? `✨ *Clima hoje:* ${s.climaHoje}\n` : "") +
+              (s.procura ? `🔎 *Procura:* ${s.procura}\n` : "") +
+              (s.descricao ? `📝 *Sobre:* ${s.descricao}\n` : "") +
+              (s.contato ? `💬 *Contato:* ${s.contato}\n` : "") +
+              `\n🔗 *Diretório oficial:* https://clubcasalzaum.vercel.app/comunidade/#afinidades`;
+
+            if (s.foto && /^https:\/\//i.test(s.foto)) {
+              try {
+                await socket.sendMessage(remoteJid, {
+                  image: { url: s.foto },
+                  caption: cardSite,
+                });
+                return;
+              } catch (_) {}
+            }
+            return await sendText(cardSite);
+          }
+          const shownSite = siteMatches.slice(0, 10);
+          const linesSite = shownSite.map(
+            (s, idx) =>
+              `${idx + 1}. *${s.perfil}* — ${s.tipo || "Membro"} | 📍 ${s.cidade || "Salvador - BA"}`
+          );
+          return await sendText(
+            `🌐 *PERFIS NO SITE PARA "${query.toUpperCase()}" (${siteMatches.length})*\n\n${linesSite.join("\n")}\n\n_Use *${PREFIX}perfil <nome exato>* para ver a ficha completa._`
           );
         }
         if (matches.length === 1 && matches[0].jid) {

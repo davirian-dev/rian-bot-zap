@@ -9,6 +9,36 @@ import { PREFIX } from "../../config.js";
 import { loadCreatorProfiles } from "../../services/creatorProfiles.js";
 import { onlyNumbers } from "../../utils/index.js";
 
+let siteCache = { ts: 0, items: [] };
+
+async function fetchSiteProfilesForList() {
+  if (Date.now() - siteCache.ts < 2 * 60 * 1000 && siteCache.items.length > 0) {
+    return siteCache.items;
+  }
+  const apiUrl = String(
+    process.env.CLUB_COMUNIDADE_API_URL || "https://clubcasalzaum.vercel.app/api/comunidade/"
+  ).trim();
+  const memberCode = String(
+    process.env.CLUB_MEMBER_CODE || process.env.MEMBER_ACCESS_CODE || "123"
+  ).trim();
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const res = await fetch(apiUrl, {
+      headers: { "x-membro-codigo": memberCode },
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return siteCache.items;
+    const data = await res.json();
+    const items = Array.isArray(data?.afinidades) ? data.afinidades : [];
+    siteCache = { ts: Date.now(), items };
+    return items;
+  } catch (_) {
+    return siteCache.items;
+  }
+}
+
 function getPvBadge(pv) {
   const s = String(pv || "").toLowerCase();
   if (s.includes("liberado")) return "🔓 PV";
@@ -35,11 +65,12 @@ function resolveCategoria(p) {
 }
 
 function formatLine(p) {
-  const badges = [getPvBadge(p.pv), getPapelBadge(p)].join(" • ");
+  const badges = [getPvBadge(p.pv), getPapelBadge(p)];
+  if (p.fromSite) badges.push("🌐 Site");
   let extra = "";
   if (p.situacaoCasal === "sem_esposa") extra = " _(sem esposa no grupo)_";
   else if (p.situacaoCasal === "sem_marido") extra = " _(sem marido no grupo)_";
-  return `• *${p.nomeArtistico || "Membro"}*${extra} — ${badges}`;
+  return `• *${p.nomeArtistico || "Membro"}*${extra} — ${badges.join(" • ")}`;
 }
 
 export default {
@@ -73,6 +104,27 @@ export default {
           });
         }
       } catch (_) {}
+    }
+
+    // Inclui perfis cadastrados diretamente no site (sem duplicar por nome)
+    const existingNames = new Set(
+      list.map((p) => String(p.nomeArtistico || "").toLowerCase().trim()).filter(Boolean)
+    );
+    const siteItems = await fetchSiteProfilesForList();
+    for (const s of siteItems) {
+      const nomeSite = String(s.perfil || "").trim();
+      if (!nomeSite || existingNames.has(nomeSite.toLowerCase())) continue;
+      existingNames.add(nomeSite.toLowerCase());
+      list.push({
+        nomeArtistico: nomeSite,
+        categoria: resolveCategoria({ nicho: s.tipo, pronomes: "" }),
+        nicho: s.tipo || "Casal",
+        pv: s.contato ? "Liberado 🔓" : "Com permissão 🔒",
+        papelClub: /criador/i.test(`${s.tipo || ""} ${s.descricao || ""}`)
+          ? "Meio Liberal + Criador(a) +18"
+          : "Meio Liberal",
+        fromSite: true,
+      });
     }
 
     if (list.length === 0) {
