@@ -213,7 +213,8 @@ export default {
         Object.entries(loadCreatorProfiles()).find(
           ([k, p]) =>
             candidatos.has(k) ||
-            (p && candidatos.has(onlyNumbers(p.jid || "")))
+            (p && candidatos.has(onlyNumbers(p.jid || ""))) ||
+            (p && (p.telefonesAlt || []).some((t) => candidatos.has(onlyNumbers(t))))
         )?.[1] || null;
       let imageBuffer = null;
       if (fichaFoto?.fotoCustom) {
@@ -262,6 +263,9 @@ export default {
           `• Cidade/UF: *${ficha.cidade || "Não informada"}*\n` +
           (ficha.categoria ? `• Tipo: *${ficha.categoria}*\n` : "") +
           (situacaoCasalLabel ? `• Casal no grupo: *${situacaoCasalLabel}*\n` : "") +
+          (ficha.conjugeJid
+            ? `• Casal: @${targetLid.split("@")[0]} & @${String(ficha.conjugeJid).split("@")[0]}\n`
+            : "") +
           `• Perfil/Nicho: *${ficha.papelClub || ficha.nicho}*\n` +
           `• Interesses/Plataformas: *${ficha.extras || ficha.plataformas}*\n` +
           `• PV: *${ficha.pv || "Com permissão 🔒"}*\n` +
@@ -350,7 +354,7 @@ export default {
             ? `\n🗞️ *No Jornal do Club:* apareceu *${aparicoes.vezes}* vez(es)${selo}`
             : "") +
           `\n\n🗞️ *Jornal do Club:* ${edicao ? edicao + " — " : ""}` +
-          `acompanhe no canal oficial 👉 https://whatsapp.com/channel/0029VbEHUMvFnSz2CnO59y3L`;
+          `acompanhe no site 👉 https://clubcasalzaum.vercel.app/comunidade/`;
       } catch (_) {}
 
       const mensagem =
@@ -367,7 +371,7 @@ export default {
         image: imageBuffer,
         mimetype,
         caption: mensagem,
-        mentions: [targetLid],
+        mentions: ficha?.conjugeJid ? [targetLid, ficha.conjugeJid] : [targetLid],
       });
     } catch (error) {
       console.error(error);

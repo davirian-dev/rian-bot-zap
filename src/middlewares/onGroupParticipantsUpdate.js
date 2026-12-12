@@ -75,7 +75,7 @@ function isSilentWelcomeGroup(remoteJid, grupoNome = "") {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
-  return norm.includes("contos eroticos");
+  return norm.includes("contos eroticos") || norm.includes("promocoes");
 }
 
 function applyMemberPlaceholder(template, userLid) {

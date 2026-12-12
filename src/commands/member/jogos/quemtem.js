@@ -93,7 +93,7 @@ function embaralhar(arr) {
 export default {
   name: "quemtem",
   description: "Enquete no grupo: Quem tem mais chances de... (modo clássico ou +18)",
-  commands: ["quemtem", "quemtemhot", "maischances", "quem"],
+  commands: ["quemtem", "quemtemhot", "maischances"],
   usage: `${PREFIX}quemtem [hot]`,
   /**
    * @param {CommandHandleProps} props

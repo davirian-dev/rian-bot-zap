@@ -1,0 +1,143 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { OWNER_LID } from "../config.js";
+import { infoLog, warningLog } from "../utils/logger.js";
+import { aniversariantesHoje } from "./aniversarioService.js";
+import { montarRelatorioSemanal } from "./relatorioSemanal.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DB = path.resolve(__dirname, "../../database");
+const STATE = path.join(DB, "melhorias-club-state.json");
+
+function ler(nome, padrao) {
+  try { return JSON.parse(fs.readFileSync(path.join(DB, nome), "utf-8")); } catch (_) { return padrao; }
+}
+function salvarState(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2)); }
+function agoraBR() {
+  return new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+}
+function hojeKey() { return agoraBR().toISOString().slice(0, 10); }
+function geralJid() {
+  const c = ler("contatos-grupos.json", []);
+  const r = c.find((x) => /geral/i.test(x.grupoNome || "") && x.grupoId);
+  return r?.grupoId || process.env.GERAL_JID || "";
+}
+
+async function aniversario(socket, state) {
+  const aniv = aniversariantesHoje();
+  if (!aniv.length || state.aniversario === hojeKey()) return;
+  const jid = geralJid(); if (!jid) return;
+  const nomes = aniv.map((a) => `*${a.nomeArtistico}*`).join(", ");
+  await socket.sendMessage(jid, {
+    text: `🎂 *ANIVERSARIANTE DO DIA!* 🎉\n\nHoje é dia de ${nomes}! Parabéns, muita saúde, amor e rolês bons com a gente 🥂\n\nDeixa seu parabéns aí embaixo 👇`,
+  });
+  state.aniversario = hojeKey(); salvarState(state);
+  infoLog("[Melhorias] aniversariante postado");
+}
+
+async function praiou(socket, state) {
+  const hoje = agoraBR();
+  const alvo = new Date(2026, 11, 20);
+  const dias = Math.ceil((alvo - new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) / 86400000);
+  if (dias < 0 || dias > 10 || state.praiou === hojeKey()) return;
+  const jid = geralJid(); if (!jid) return;
+  const texto = dias === 0
+    ? "🏖️ *É HOJE! PRAIOU DO CLUB* em Itapuã! Quem confirmou, se organiza e bora 🥂"
+    : `🏖️ *PRAIOU DO CLUB* — faltam *${dias} dia(s)*! Domingo 20/12 em Itapuã. Quem vai? Confirma aí 👇`;
+  await socket.sendMessage(jid, { text: texto });
+  state.praiou = hojeKey(); salvarState(state);
+  infoLog("[Melhorias] contagem Praiou postada");
+}
+
+async function rankingERelatorio(socket, state) {
+  const agora = agoraBR();
+  if (agora.getDay() !== 1 || state.ranking === hojeKey()) return;
+  const atividade = ler("atividade-membros.json", {});
+  const semanaAtual = Object.values(atividade).map((r) => r.semanaAtual).filter(Boolean).sort().pop();
+  const top = Object.values(atividade)
+    .filter((r) => r.semanaAtual === semanaAtual && (r.mensagensSemana || 0) > 0 && !/casalzaumofc/i.test(r.nome || ""))
+    .sort((a, b) => b.mensagensSemana - a.mensagensSemana)
+    .slice(0, 3);
+  const jid = geralJid();
+  if (jid && top.length) {
+    const medalhas = ["🥇", "🥈", "🥉"];
+    await socket.sendMessage(jid, {
+      text: `🏆 *TOP 3 DA SEMANA — CLUB CASALZAUM*\n\n${top.map((r, i) => `${medalhas[i]} *${r.nome || "Membro"}* — ${r.mensagensSemana} mensagens`).join("\n")}\n\nParabéns aos mais ativos! Semana que vem tem mais 🥂`,
+    });
+  }
+  await socket.sendMessage(OWNER_LID, { text: montarRelatorioSemanal() });
+  state.ranking = hojeKey(); salvarState(state);
+  infoLog("[Melhorias] ranking + relatorio enviados");
+}
+
+// Fila de PVs: reativacao de inativos + completar ficha "Membro (numero)"
+// Max 5/dia, um a cada 2-3 min, janela 09h-21h.
+async function filaPV(socket, state) {
+  const agora = agoraBR();
+  const hora = agora.getHours();
+  if (hora < 9 || hora >= 21) return;
+  state.pv = state.pv || { enviados: {}, dia: "", contagemDia: 0, proximoEm: 0 };
+  if (state.pv.dia !== hojeKey()) { state.pv.dia = hojeKey(); state.pv.contagemDia = 0; }
+  if (state.pv.contagemDia >= 5 || Date.now() < state.pv.proximoEm) return;
+
+  const perfis = ler("perfis-criadores.json", {});
+  const contatos = ler("contatos-grupos.json", []);
+  const atividade = ler("atividade-membros.json", {});
+
+  // 1) fichas genericas primeiro
+  for (const [k, v] of Object.entries(perfis)) {
+    if (!/^Membro \(/.test(v.nomeArtistico || "")) continue;
+    if (state.pv.enviados[`ficha:${k}`]) continue;
+    await socket.sendMessage(`${k}@lid`, {
+      text: "Oi! Aqui é da moderação do Club Casalzaum 🥂 Sua ficha tá cadastrada sem nome (\"Membro\"). Me manda seu nome de casal/solteiro(a) que eu atualizo rapidinho — ou manda aqui: !setperfil Seu Nome, Casal, Salvador/BA, PV com permissão 😊",
+    });
+    state.pv.enviados[`ficha:${k}`] = hojeKey();
+    state.pv.contagemDia++; state.pv.proximoEm = Date.now() + (120 + Math.random() * 60) * 1000;
+    salvarState(state);
+    infoLog("[Melhorias] PV completar ficha enviado");
+    return;
+  }
+
+  // 2) inativos 15+ dias (nome -> telefone via contatos)
+  const fonePorNome = new Map();
+  for (const r of contatos) {
+    if (r.nome && r.fone && !/portaria|administradores/i.test(r.grupoNome || "")) fonePorNome.set(r.nome, r.fone);
+  }
+  const limite = Date.now() - 15 * 86400000;
+  for (const r of Object.values(atividade)) {
+    if (!r.nome || /casalzaumofc/i.test(r.nome)) continue;
+    if (!r.ultimaMensagem || new Date(r.ultimaMensagem).getTime() > limite) continue;
+    const fone = fonePorNome.get(r.nome);
+    if (!fone || state.pv.enviados[`inativo:${fone}`]) continue;
+    await socket.sendMessage(`${fone}@s.whatsapp.net`, {
+      text: `Oi, ${r.nome}! Aqui é da moderação do Club Casalzaum 🥂 Faz um tempinho que você não aparece nos grupos — tá tudo bem? Domingo 20/12 tem Praiou em Itapuã e o Jornal do Club sai toda noite no site. Aparece lá pra matar a saudade 😊`,
+    });
+    state.pv.enviados[`inativo:${fone}`] = hojeKey();
+    state.pv.contagemDia++; state.pv.proximoEm = Date.now() + (120 + Math.random() * 60) * 1000;
+    salvarState(state);
+    infoLog("[Melhorias] PV reativacao enviado");
+    return;
+  }
+}
+
+let timer = null;
+export function iniciarMelhoriasClub(socket) {
+  if (timer) clearInterval(timer);
+  const checar = async () => {
+    try {
+      const state = ler("melhorias-club-state.json", {});
+      const hora = agoraBR().getHours();
+      if (hora >= 9 && hora < 12) {
+        await aniversario(socket, state);
+        await praiou(socket, state);
+        await rankingERelatorio(socket, state);
+      }
+      await filaPV(socket, state);
+    } catch (err) {
+      warningLog(`[Melhorias] falha: ${err.message}`);
+    }
+  };
+  timer = setInterval(checar, 60 * 1000);
+  checar();
+}

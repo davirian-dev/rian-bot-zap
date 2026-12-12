@@ -17,9 +17,9 @@ async function extractOptionalImageDataUrl(isImage, downloadImage, webMessage) {
 }
 
 export default {
-  name: "glm",
+  name: "",
   description: "Use a inteligência artificial GLM 5.3 Flash (texto + imagem opcional)!",
-  commands: ["glm", "glm53", "glm-5-3"],
+  commands: ["glm-5-3"],
   usage: `${PREFIX}glm <pergunta> (pode marcar ou enviar uma imagem)`,
   /**
    * @param {CommandHandleProps} props

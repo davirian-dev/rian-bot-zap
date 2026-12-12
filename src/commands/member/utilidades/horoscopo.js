@@ -3,9 +3,9 @@ import { InvalidParameterError } from "../../../errors/index.js";
 import { horoscope } from "../../../services/spider-x-api.js";
 
 export default {
-  name: "horoscopo",
+  name: "",
   description: "Consulta o horóscopo diário atualizado com imagem pela Spider X API",
-  commands: ["horoscopo", "horóscopo"],
+  commands: ["horóscopo"],
   usage: `${PREFIX}horoscopo <signo>`,
   /**
    * @param {CommandHandleProps} props

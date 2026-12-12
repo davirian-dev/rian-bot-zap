@@ -15,6 +15,7 @@ import { OWNER_LID } from "../config.js";
 import { getActiveSocket } from "../connection.js";
 import { onlyNumbers } from "../utils/index.js";
 import { errorLog, infoLog, warningLog } from "../utils/logger.js";
+import { pessoaAindaEmGrupoOficial } from "./groupMembersSaver.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONTATOS_FILE = path.resolve(__dirname, "../../database/contatos-grupos.json");
@@ -103,7 +104,7 @@ function nomeUtil(nomeRaw) {
     .replace(/^[\d\s\-_.•·]+/, "")
     .replace(/[^\p{L}\s'-]+$/u, "")
     .trim();
-  if (!nome || /^membro\s*\(/i.test(nome)) return "";
+  if (!nome || /^membro\b/i.test(nome) || /^cliente\b/i.test(nome)) return "";
   // Nome salvo no WhatsApp às vezes é frase de saudação/status, não nome de pessoa
   if (/\d/.test(nome)) return "";
   if (nome.split(/\s+/).length > 4) return "";
@@ -238,6 +239,24 @@ async function processarConvites() {
   }
 
   const alvo = fila[0];
+
+  // Confere ao vivo se a pessoa AINDA esta em algum grupo oficial
+  // (o registro local pode estar desatualizado de quem ja saiu)
+  try {
+    const ainda = await pessoaAindaEmGrupoOficial(liveSocket, [alvo.fone]);
+    if (!ainda) {
+      state.sent[alvo.fone] = { at: br.nowMs, nome: "(saiu da comunidade, pulado)" };
+      saveState(state);
+      infoLog(`[ConvitePerfil] ${alvo.fone} nao esta mais em grupo oficial, convite pulado.`);
+      return;
+    }
+  } catch (err) {
+    warningLog(`[ConvitePerfil] Nao consegui conferir permanencia de ${alvo.fone}: ${err.message}. Adiando.`);
+    state.nextSendAt = br.nowMs + MIN_GAP_MS;
+    saveState(state);
+    return;
+  }
+
   const texto = montarMensagem(alvo, state.templateIdx);
   const destino = `${alvo.fone}@s.whatsapp.net`;
 

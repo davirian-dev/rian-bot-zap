@@ -21,10 +21,10 @@ function getDefaultGroupJid() {
 }
 
 export default {
-  name: "correio",
+  name: "",
   description:
     "Correio Elegante Anônimo: envie um recado/flerte anônimo no grupo ou pelo PV do bot",
-  commands: ["correio", "correioelegante", "flerteanonimo"],
+  commands: ["flerteanonimo"],
   usage: `No grupo: ${PREFIX}correio @usuario sua mensagem
 No PV: ${PREFIX}correio numero_ou_nome | sua mensagem`,
   /**

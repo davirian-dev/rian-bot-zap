@@ -19,7 +19,7 @@ async function extractOptionalImageDataUrl(isImage, downloadImage, webMessage) {
 export default {
   name: "qwen",
   description: "Use a inteligência artificial Qwen3.8 Flash (texto + imagem opcional)!",
-  commands: ["qwen", "qwen38", "qwen-3-8"],
+  commands: ["qwen", "qwen-3-8"],
   usage: `${PREFIX}qwen <pergunta> (pode marcar ou enviar uma imagem)`,
   /**
    * @param {CommandHandleProps} props

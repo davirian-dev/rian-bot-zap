@@ -6,7 +6,7 @@ import { errorLog } from "../../../utils/logger.js";
 export default {
   name: "yt-mp3",
   description: "Faço o download de áudios do YouTube pelo link!",
-  commands: ["ytmp3", "youtubemp3", "ytaudio", "youtubeaudio", "mp3"],
+  commands: ["ytmp3", "youtubemp3", "ytaudio", "youtubeaudio"],
   usage: `${PREFIX}ytmp3 https://www.youtube.com/watch?v=mW8o_WDL91o`,
   /**
    * @param {CommandHandleProps} props
