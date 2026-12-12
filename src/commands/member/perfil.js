@@ -271,7 +271,7 @@ export default {
           (ficha.categoria ? `• Tipo: *${ficha.categoria}*\n` : "") +
           (situacaoCasalLabel ? `• Casal no grupo: *${situacaoCasalLabel}*\n` : "") +
           (ficha.conjugeJid
-            ? `• Casal: @${targetLid.split("@")[0]} & @${String(ficha.conjugeJid).split("@")[0]}\n`
+            ? `• Casal: @${targetLid.split("@")[0]} & @${String(targetLid === ficha.conjugeJid && ficha.titularJid ? ficha.titularJid : ficha.conjugeJid).split("@")[0]}\n`
             : "") +
           `• Perfil/Nicho: *${ficha.papelClub || ficha.nicho || "Meio Liberal"}*\n` +
           `• Interesses/Plataformas: *${ficha.extras || ficha.plataformas || "Não informado"}*\n` +
@@ -390,7 +390,9 @@ export default {
         image: imageBuffer,
         mimetype,
         caption: mensagem,
-        mentions: ficha?.conjugeJid ? [targetLid, ficha.conjugeJid] : [targetLid],
+        mentions: ficha?.conjugeJid
+          ? [targetLid, targetLid === ficha.conjugeJid && ficha.titularJid ? ficha.titularJid : ficha.conjugeJid]
+          : [targetLid],
       });
     } catch (error) {
       console.error(error);
