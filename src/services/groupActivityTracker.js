@@ -54,6 +54,13 @@ export function resumoAtividade(reg) {
     ativo: reg.ultimaMensagem
       ? Date.now() - new Date(reg.ultimaMensagem).getTime() <= 7 * 86400000
       : hoje >= 1 || semana >= 2,
+    nivel: !reg.ultimaMensagem
+      ? (hoje >= 1 || semana >= 2 ? "ativo" : "observador")
+      : Date.now() - new Date(reg.ultimaMensagem).getTime() <= 3 * 86400000
+        ? "ativo"
+        : Date.now() - new Date(reg.ultimaMensagem).getTime() <= 7 * 86400000
+          ? "meio-termo"
+          : "observador",
   };
 }
 

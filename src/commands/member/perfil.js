@@ -249,8 +249,9 @@ export default {
       const atividade = lerAtividadeMembros();
       const reg =
         [...candidatos].map((d) => atividade[d]).find(Boolean) || null;
-      const { hoje, semana, total, ativo } = resumoAtividade(reg);
-      const status = ativo ? "🟢 Ativo" : "👀 Observador";
+      const { hoje, semana, total, ativo, nivel } = resumoAtividade(reg);
+      const status =
+        nivel === "meio-termo" ? "🟡 Meio-termo" : ativo ? "🟢 Ativo" : "👀 Observador";
       const patente = getPatente(total);
 
       const ficha = fichaFoto;
