@@ -86,6 +86,8 @@ function queryNoticiasFromDb(limit = 20, maxAgeDays = 14, { excludeSentIds = [],
         if (r.image_url && r.image_url.startsWith("http")) priority += 3;
         if (/salvador|bahia|lauro de freitas/.test(text)) priority += 4;
         if (/swing|casa de swing|liberal|onlyfans|privacy|creator|famoso|famosa|\+18/.test(text)) priority += 2;
+        if (/casal|trisal|menage|relacionamento aberto|nao monogamia|poliamor|atriz|ator|cantor|cantora/.test(text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))) priority += 3;
+        if (/capta|investimento|rodada|valuation|us\$|milhoes|startup|expansao com ia/.test(text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))) priority -= 4;
         // O coletor do portal corta o título no meio da palavra; reconstrói
         // com o resumo (completo) mantendo o prefixo da categoria.
         let title = r.title || "";
@@ -94,9 +96,15 @@ function queryNoticiasFromDb(limit = 20, maxAgeDays = 14, { excludeSentIds = [],
           const prefix = (title.match(/^[^:]{1,30}:\s*/) || [""])[0];
           const core = title.slice(prefix.length).trim();
           if (core && summary.startsWith(core.slice(0, 40))) {
-            title = prefix + summary;
+            title = summary;
           }
         }
+        // Tira prefixo de categoria (ja e o titulo da secao) e sobras do coletor
+        title = title
+          .replace(/^[^\p{L}\d]{0,4}(Mundo Liberal|Salvador & Região|Comportamento|Radar de Eventos|Creators[^:]*|Meio Liberal[^:]*|Sexualidade[^:]*|Rolês[^:]*):\s*/iu, "")
+          .replace(/\s*[-–—]\s*$/, "")
+          .replace(/;\s*veja\s*[-–—]?\s*$/i, "")
+          .trim();
         return { ...r, title, _pubTs: ts, _priority: priority };
       })
       .filter((r) => r._pubTs >= cutoffMs)
@@ -107,6 +115,14 @@ function queryNoticiasFromDb(limit = 20, maxAgeDays = 14, { excludeSentIds = [],
         if (key && seenTitles.has(key)) return false;
         if (key) seenTitles.add(key);
         return true;
+      })
+      .filter((r, idx, arr) => {
+        // Barra a mesma noticia reescrita (ex.: 3 versoes da Paolla/Bella)
+        const tokens = new Set(normalizeTopicTokens(r.summary || r.title || ""));
+        return !arr.slice(0, idx).some((prev) => {
+          const prevTokens = normalizeTopicTokens(prev.summary || prev.title || "");
+          return prevTokens.filter((t) => tokens.has(t)).length >= 4;
+        });
       });
 
     return recent.slice(0, limit);
@@ -394,6 +410,9 @@ export async function fetchUpcomingSalvadorEvent(excludeIds = []) {
       if (UPCOMING_EVENT_BOOST_PATTERN.test(title)) score += 5;
       if (/salvador|lauro de freitas|praia do forte|bahia/i.test(title)) score += 3;
       if (/festival|arena fonte nova|parque de exposi|concha ac[uú]stica|armaz[eé]m|wet/i.test(title)) score += 4;
+      // Prefere evento com data no titulo (dia/mes ou dia da semana)
+      if (/\d{1,2}\s*(de|\/)\s*(janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|\d{1,2})/i.test(title)) score += 6;
+      if (/(segunda|ter[cç]a|quarta|quinta|sexta|s[aá]bado|domingo)(-feira)?/i.test(title)) score += 3;
       candidates.push({
         id,
         title,
