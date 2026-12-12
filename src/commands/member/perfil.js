@@ -249,7 +249,7 @@ export default {
       const atividade = lerAtividadeMembros();
       const reg =
         [...candidatos].map((d) => atividade[d]).find(Boolean) || null;
-      const { hoje, semana, total, ativo, nivel } = resumoAtividade(reg);
+      const { hoje, semana, total, ativo, nivel, sequencia, ultimaMensagem } = resumoAtividade(reg);
       const status =
         nivel === "meio-termo" ? "🟡 Meio-termo" : ativo ? "🟢 Ativo" : "👀 Observador";
       const patente = getPatente(total);
@@ -365,6 +365,11 @@ export default {
       } catch (_) {}
 
       let linhaTempo = "";
+      if (sequencia >= 2) linhaTempo += `\n🔥 *Sequência:* ${sequencia} dias seguidos falando`;
+      if (ultimaMensagem) {
+        const diasVisto = Math.floor((Date.now() - new Date(ultimaMensagem).getTime()) / 86400000);
+        linhaTempo += `\n👁️ *Visto por último:* ${diasVisto === 0 ? "hoje" : diasVisto === 1 ? "ontem" : `há ${diasVisto} dias`}`;
+      }
       if (dataEntrada) {
         const dias = Math.max(0, Math.floor((Date.now() - dataEntrada.getTime()) / 86400000));
         const selo = dias >= 90 ? "🌳 Veterano(a) de casa" : dias >= 30 ? "🌿 Da casa" : dias <= 7 ? "🌱 Novato(a)" : "";

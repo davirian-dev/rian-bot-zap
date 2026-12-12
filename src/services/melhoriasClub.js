@@ -121,6 +121,45 @@ async function filaPV(socket, state) {
   }
 }
 
+
+async function aniversarioCasa(socket, state) {
+  const hora = agoraBR().getHours();
+  if (hora < 9 || hora >= 12 || state.aniversarioCasa === hojeKey()) return;
+  const contatos = ler("contatos-grupos.json", []);
+  const hoje = agoraBR();
+  const nomes = new Set();
+  for (const r of contatos) {
+    const m = String(r.dataRegistro || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if (!m || !r.nome || /^membro/i.test(r.nome)) continue;
+    const entrada = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    const dias = Math.floor((hoje - entrada) / 86400000);
+    if ([30, 90, 180, 365].includes(dias)) nomes.add(`${r.nome} (${dias >= 365 ? "1 ano" : dias + " dias"})`);
+  }
+  if (!nomes.size) { state.aniversarioCasa = hojeKey(); salvarState(state); return; }
+  const jid = geralJid(); if (!jid) return;
+  await socket.sendMessage(jid, {
+    text: `🎉 *ANIVERSÁRIO DE CASA!*\n\nHoje completa tempo de Club: *${[...nomes].join(", ")}* 🥂\n\nObrigado por fazer parte da família Casalzaum!`,
+  });
+  state.aniversarioCasa = hojeKey(); salvarState(state);
+}
+
+async function enquetePraiou(socket, state) {
+  const hoje = agoraBR();
+  const vespera = hoje.getFullYear() === 2026 && hoje.getMonth() === 11 && hoje.getDate() === 19;
+  if (!vespera || state.enquetePraiou === hojeKey()) return;
+  const hora = hoje.getHours();
+  if (hora < 10 || hora >= 20) return;
+  const jid = geralJid(); if (!jid) return;
+  await socket.sendMessage(jid, {
+    poll: {
+      name: "🏖️ PRAIOU AMANHÃ (20/12) em Itapuã — você vai?",
+      values: ["Vamos! 🏖️", "Não posso 😢", "Talvez 🤔"],
+      selectableCount: 1,
+    },
+  });
+  state.enquetePraiou = hojeKey(); salvarState(state);
+}
+
 let timer = null;
 export function iniciarMelhoriasClub(socket) {
   if (timer) clearInterval(timer);
@@ -133,6 +172,8 @@ export function iniciarMelhoriasClub(socket) {
         await praiou(socket, state);
         await rankingERelatorio(socket, state);
       }
+      await aniversarioCasa(socket, state);
+      await enquetePraiou(socket, state);
       await filaPV(socket, state);
     } catch (err) {
       warningLog(`[Melhorias] falha: ${err.message}`);

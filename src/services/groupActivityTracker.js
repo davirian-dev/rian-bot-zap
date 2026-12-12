@@ -51,6 +51,8 @@ export function resumoAtividade(reg) {
     hoje,
     semana,
     total: reg.totalMensagens || 0,
+    sequencia: reg.sequenciaDias || 0,
+    ultimaMensagem: reg.ultimaMensagem || null,
     ativo: reg.ultimaMensagem
       ? Date.now() - new Date(reg.ultimaMensagem).getTime() <= 7 * 86400000
       : hoje >= 1 || semana >= 2,
@@ -125,9 +127,13 @@ export function registrarAtividadeMensagem(webMessage) {
 
     // Reinicia contadores caso tenha mudado de dia, semana ou mês
     if (reg.diaAtual !== diaKey) {
+      const ontem = new Date(hoje.getTime() - 86400000);
+      const { diaKey: ontemKey } = chavesDataBR(ontem);
+      reg.sequenciaDias = reg.diaAtual === ontemKey ? (reg.sequenciaDias || 1) + 1 : 1;
       reg.diaAtual = diaKey;
       reg.mensagensDia = 0;
     }
+    if (!reg.sequenciaDias) reg.sequenciaDias = 1;
     if (reg.semanaAtual !== semanaKey) {
       reg.semanaAtual = semanaKey;
       reg.mensagensSemana = 0;
@@ -218,9 +224,13 @@ export function registrarBonusEngajamento(
 
     const reg = atividade[fone];
     if (reg.diaAtual !== diaKey) {
+      const ontem = new Date(hoje.getTime() - 86400000);
+      const { diaKey: ontemKey } = chavesDataBR(ontem);
+      reg.sequenciaDias = reg.diaAtual === ontemKey ? (reg.sequenciaDias || 1) + 1 : 1;
       reg.diaAtual = diaKey;
       reg.mensagensDia = 0;
     }
+    if (!reg.sequenciaDias) reg.sequenciaDias = 1;
     if (reg.semanaAtual !== semanaKey) {
       reg.semanaAtual = semanaKey;
       reg.mensagensSemana = 0;
