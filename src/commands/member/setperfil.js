@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { OWNER_LID, PREFIX } from "../../config.js";
 import { saveCreatorProfile } from "../../services/creatorProfiles.js";
+import {
+  parseNascimento,
+  formatarNascimento,
+  marcarPendenteAniversario,
+} from "../../services/aniversarioService.js";
 import { detectImageMimetype } from "../../services/imageOptimizer.js";
 import { getProfileImageData } from "../../services/profile.js";
 import { onlyNumbers } from "../../utils/index.js";
@@ -179,6 +184,7 @@ function detectFreeOrderProfile(parts, rawFull, webMessage) {
   let pronomes = "";
   let cidade = "";
   let pvRaw = "";
+  let nascimento = null;
   const extrasList = [];
 
   for (let i = 0; i < parts.length; i++) {
@@ -202,6 +208,14 @@ function detectFreeOrderProfile(parts, rawFull, webMessage) {
     }
     if (PURE_PAPEL_REGEX.test(segNorm)) {
       continue;
+    }
+    if (!nascimento) {
+      const nasc = parseNascimento(seg);
+      // So aceita se o segmento for basicamente a data (evita pegar idade/numero solto)
+      if (nasc && seg.replace(/[\d\s\/.-]/g, "").length <= 12) {
+        nascimento = nasc;
+        continue;
+      }
     }
     if (!nome) {
       nome = seg;
@@ -241,6 +255,7 @@ function detectFreeOrderProfile(parts, rawFull, webMessage) {
     cidade: cidade || "Salvador/BA",
     extras: extrasList.join(" • "),
     pv: pvValue,
+    nascimento,
   };
 }
 
@@ -320,7 +335,9 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Permi
         plataformas: quick.extras || quick.papelClub,
         pv: quick.pv,
         collab: quick.isCriador || quick.pv === "Liberado 🔓",
+        ...(quick.nascimento ? { nascimento: quick.nascimento } : {}),
       });
+      if (!saved.nascimento) marcarPendenteAniversario(userDigits);
 
       const synced = await syncPerfilParaSite(userDigits, saved);
       const situacaoLinha = formatSituacaoCasal(quick.situacaoCasal);
@@ -336,6 +353,9 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Permi
         `🎭 *Atuação:* ${saved.papelClub}\n` +
         `💬 *PV:* ${saved.pv}\n` +
         (saved.extras ? `✨ *Sobre / Extras:* ${saved.extras}\n` : "") +
+        (saved.nascimento
+          ? `🎂 *Aniversário:* ${formatarNascimento(saved.nascimento)}\n`
+          : `🎂 _Quer aparecer nos aniversariantes do Club? Manda *${PREFIX}aniversario 15/03/1990* (ano opcional)._\n`) +
         `${syncNote}\n\n` +
         `_Veja os perfis do grupo com *${PREFIX}perfis* ou *${PREFIX}perfil*._`;
 

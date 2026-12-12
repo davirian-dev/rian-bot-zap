@@ -265,6 +265,9 @@ export default {
           `• Perfil/Nicho: *${ficha.papelClub || ficha.nicho}*\n` +
           `• Interesses/Plataformas: *${ficha.extras || ficha.plataformas}*\n` +
           `• PV: *${ficha.pv || "Com permissão 🔒"}*\n` +
+          (ficha.nascimento?.dia
+            ? `• Aniversário: *${String(ficha.nascimento.dia).padStart(2, "0")}/${String(ficha.nascimento.mes).padStart(2, "0")}* 🎂\n`
+            : "") +
           `• Encontros/Collabs: *${ficha.collab ? "Aberto ✅" : "Fechado ❌"}*\n`
         : `\n_Sem ficha cadastrada. Use *${PREFIX}setperfil* para criar a sua!_\n`;
 
