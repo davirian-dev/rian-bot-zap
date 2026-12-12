@@ -15,6 +15,12 @@ import { getAiResponse, recordMessage } from "../services/aiChatbot.js";
 import { handleExitFeedbackReply } from "../services/exitFeedbackService.js";
 import { handleFichaMembroPv } from "../services/fichaAutoService.js";
 import {
+  parseNascimento,
+  formatarNascimento,
+  estaPendenteAniversario,
+  salvarAniversario,
+} from "../services/aniversarioService.js";
+import {
   ehPostJornal,
   registrarAparicoesJornal,
 } from "../services/jornalAparicoes.js";
@@ -46,7 +52,7 @@ import { findBlockedWord } from "../services/wordFilter.js";
 import { badMacHandler } from "../utils/badMacHandler.js";
 import { checkIfMemberIsMuted } from "../utils/database.js";
 import { dynamicCommand } from "../utils/dynamicCommand.js";
-import { isAtLeastMinutesInPast } from "../utils/index.js";
+import { isAtLeastMinutesInPast, onlyNumbers } from "../utils/index.js";
 import { loadCommonFunctions } from "../utils/loadCommonFunctions.js";
 import { errorLog, infoLog } from "../utils/logger.js";
 import { recordMessageEnvelope } from "../utils/messageEnvelopeRegistry.js";
@@ -390,6 +396,23 @@ export async function onMessage({ socket, event, startProcess }) {
           : trimmed;
       const mediaType = detectMediaType(pvMsg);
       const hasVerificationMedia = Boolean(mediaType);
+
+      // 0a0. RESPOSTA DO ANIVERSARIO: bot perguntou apos a ficha, pessoa mandou a data
+      if (trimmed && !webMessage.key.fromMe && !trimmed.startsWith("!")) {
+        const senderDigits = onlyNumbers(
+          webMessage.key.participant || webMessage.key.remoteJid || ""
+        );
+        if (senderDigits && estaPendenteAniversario(senderDigits)) {
+          const nascimento = parseNascimento(trimmed);
+          if (nascimento && trimmed.replace(/[\d\s\/.-]/g, "").length <= 20) {
+            salvarAniversario(senderDigits, webMessage.key.remoteJid, nascimento);
+            await socket.sendMessage(remoteJid, {
+              text: `🎂 Aniversário salvo: *${formatarNascimento(nascimento)}* ✅\n\nNo seu dia você aparece nos aniversariantes do Jornal do Club! 🥂`,
+            });
+            return;
+          }
+        }
+      }
 
       // 0a. FICHA NO FORMATO DO SITE/TRIAGEM: salva o perfil automaticamente
       if (trimmed && !webMessage.key.fromMe) {

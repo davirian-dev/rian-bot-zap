@@ -11,6 +11,7 @@ import { WAProto } from "../../node_modules/baileys/lib/Types/index.js";
 import { getActiveSocket } from "../connection.js";
 import { imageAIModel } from "./spider-x-api.js";
 import { buildNewspaperCoverBuffer } from "./nightlyNewspaper.js";
+import { aniversariantesHoje } from "./aniversarioService.js";
 import { errorLog, infoLog, warningLog } from "../utils/logger.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -642,6 +643,14 @@ function formatMultiNewsCaptions(items) {
       const perfis = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../database/perfis-criadores.json"), "utf-8"));
       const total = Object.keys(perfis).length;
       if (total > 0) radar.push(`🪪 Já somos *${total} fichas* no Club — ainda não fez a sua? Manda *!setperfil* no grupo ou no PV do bot`);
+    } catch (_) {}
+    try {
+      const anivs = aniversariantesHoje();
+      if (anivs.length) {
+        radar.unshift(
+          `🎂 *Aniversariante(s) de hoje:* ${anivs.map((p) => `*${p.nomeArtistico || "Membro"}*`).join(", ")} — parabéns! 🥂`
+        );
+      }
     } catch (_) {}
     if (radar.length) {
       if (bodyBlocks.length > 0) bodyBlocks.push("");
