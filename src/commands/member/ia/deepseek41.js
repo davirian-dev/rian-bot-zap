@@ -17,9 +17,9 @@ async function extractOptionalImageDataUrl(isImage, downloadImage, webMessage) {
 }
 
 export default {
-  name: "deepseek41",
+  name: "",
   description: "Use a inteligência artificial DeepSeek V4.1 Flash (texto + imagem opcional)!",
-  commands: ["deepseek41", "deepseek-v4-1", "ds41"],
+  commands: ["deepseek-v4-1", "ds41"],
   usage: `${PREFIX}deepseek41 <pergunta> (pode marcar ou enviar uma imagem)`,
   /**
    * @param {CommandHandleProps} props

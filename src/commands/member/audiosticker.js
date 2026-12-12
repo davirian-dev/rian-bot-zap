@@ -11,9 +11,9 @@ import { getBuffer } from "../../utils/index.js";
 import { infoLog, errorLog } from "../../utils/logger.js";
 
 export default {
-  name: "audiosticker",
+  name: "",
   description: "Cria figurinha com áudio acoplado (AudioSticker com selo sonoro).",
-  commands: ["audiosticker", "as", "stickersom", "stickeraudio"],
+  commands: ["as", "stickersom"],
   usage: `${PREFIX}stickeraudio <música> (respondendo a uma foto/vídeo)
 • ${PREFIX}as <termo de busca> (respondendo a uma imagem ou figurinha)
 • ${PREFIX}as (enviando um vídeo curto com som)

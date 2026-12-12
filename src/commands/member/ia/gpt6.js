@@ -19,7 +19,7 @@ async function extractOptionalImageDataUrl(isImage, downloadImage, webMessage) {
 export default {
   name: "gpt6",
   description: "Use a inteligência artificial GPT-6 Luna (aceita texto e imagem opcional)!",
-  commands: ["gpt6", "gpt-6", "gpt6luna", "gpt-6-luna"],
+  commands: ["gpt6", "gpt-6", "gpt-6-luna"],
   usage: `${PREFIX}gpt6 <pergunta> (pode marcar ou enviar uma imagem)`,
   /**
    * @param {CommandHandleProps} props

@@ -10,10 +10,10 @@ import { downloadAIImageData } from "../../utils/aiImage.js";
 const THEME_LIST = CHAT_THEMES.map((theme) => `▢ • ${theme}`).join("\n");
 
 export default {
-  name: "tema",
+  name: "",
   description:
     "Muda o tema do chat do grupo, com imagem de fundo opcional. (base: Alves io)",
-  commands: ["tema", "temachat", "chattheme"],
+  commands: ["temachat", "chattheme"],
   usage: `${PREFIX}tema Royal-Blue (ou envie/responda uma imagem)
 
 Temas: ${CHAT_THEMES.join(", ")}.

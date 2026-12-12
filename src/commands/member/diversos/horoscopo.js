@@ -5,7 +5,7 @@ import { horoscope } from "../../../services/spider-x-api.js";
 export default {
   name: "horoscopo",
   description: "Envia a imagem do signo com a previsão semanal.",
-  commands: ["horoscopo", "signo"],
+  commands: ["horoscopo"],
   usage: `${PREFIX}horoscopo câncer`,
   /**
    * @param {CommandHandleProps} props

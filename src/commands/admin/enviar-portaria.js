@@ -14,7 +14,7 @@ const ADMIN_IDS = [
 export default {
   name: "enviar-portaria",
   description: "Envia o link da Portaria (Grupo de Espera) para o cliente após receber o comprovante com a instrução de foto anti-fake",
-  commands: ["portaria", "enviar-portaria", "espera", "comprovante-ok"],
+  commands: ["enviar-portaria", "espera", "comprovante-ok"],
   usage: `${PREFIX}portaria (ou respondendo à mensagem do cliente)`,
 
   handle: async ({ args, isReply, replyLid, userLid, remoteJid, socket, webMessage, sendReply, sendReact }) => {
