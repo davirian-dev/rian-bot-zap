@@ -186,6 +186,7 @@ export default {
       let userRole = "Membro";
       // Resolve LID <-> telefone: a ficha pode estar chaveada por um ou outro
       const candidatos = new Set([targetDigits]);
+      let dataEntrada = null;
       try {
         if (targetLid.endsWith("@lid")) {
           const pn =
@@ -206,6 +207,11 @@ export default {
           if (candidatos.has(fone) || candidatos.has(jidD)) {
             if (fone) candidatos.add(fone);
             if (jidD) candidatos.add(jidD);
+            const m = String(c?.dataRegistro || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+            if (m) {
+              const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+              if (!dataEntrada || d < dataEntrada) dataEntrada = d;
+            }
           }
         }
       } catch (_) {}
@@ -357,8 +363,15 @@ export default {
           `acompanhe no site 👉 https://clubcasalzaum.vercel.app/comunidade/`;
       } catch (_) {}
 
+      let linhaTempo = "";
+      if (dataEntrada) {
+        const dias = Math.max(0, Math.floor((Date.now() - dataEntrada.getTime()) / 86400000));
+        const selo = dias >= 90 ? "🌳 Veterano(a) de casa" : dias >= 30 ? "🌿 Da casa" : dias <= 7 ? "🌱 Novato(a)" : "";
+        const tempo = dias >= 30 ? `${Math.floor(dias / 30)} mês(es)` : dias >= 7 ? `${Math.floor(dias / 7)} semana(s)` : `${dias} dia(s)`;
+        linhaTempo = `\n📅 *No Club há:* ${tempo}${selo ? ` — ${selo}` : ""}`;
+      }
       const mensagem =
-        `👤 *PERFIL & ATIVIDADE*\n\n🏷️ *Membro:* @${targetLid.split("@")[0]}\n🎖️ *Cargo:* ${userRole}\n🏆 *Patente:* ${patente}\n📡 *Nível:* ${status}\n${blocoFicha}\n📊 *Estatísticas no Grupo:*\n• Hoje: *${hoje}* msg(s)${posicaoHoje ? ` — *#${posicaoHoje}* no ranking de hoje` : ""}\n• Semana: *${semana}* msg(s)${posicaoSemana ? ` — *#${posicaoSemana}* no ranking da semana` : ""}\n• Total registrado: *${total}* msg(s)${posicaoTotal ? ` — *#${posicaoTotal}* no ranking geral` : ""}` +
+        `👤 *PERFIL & ATIVIDADE*\n\n🏷️ *Membro:* @${targetLid.split("@")[0]}\n🎖️ *Cargo:* ${userRole}\n🏆 *Patente:* ${patente}\n📡 *Nível:* ${status}${linhaTempo}\n${blocoFicha}\n📊 *Estatísticas no Grupo:*\n• Hoje: *${hoje}* msg(s)${posicaoHoje ? ` — *#${posicaoHoje}* no ranking de hoje` : ""}\n• Semana: *${semana}* msg(s)${posicaoSemana ? ` — *#${posicaoSemana}* no ranking da semana` : ""}\n• Total registrado: *${total}* msg(s)${posicaoTotal ? ` — *#${posicaoTotal}* no ranking geral` : ""}` +
         linhaPatente +
         linhaJogos +
         linhaJornal;
