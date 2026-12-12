@@ -13,6 +13,11 @@ import path from "node:path";
 import { DATABASE_DIR, DEVELOPER_MODE, OWNER_LID } from "../config.js";
 import { getAiResponse, recordMessage } from "../services/aiChatbot.js";
 import { handleExitFeedbackReply } from "../services/exitFeedbackService.js";
+import { handleFichaMembroPv } from "../services/fichaAutoService.js";
+import {
+  ehPostJornal,
+  registrarAparicoesJornal,
+} from "../services/jornalAparicoes.js";
 import {
   handleOnboardingReply,
   handleRemovalReasonReply,
@@ -357,7 +362,7 @@ export async function onMessage({ socket, event, startProcess }) {
     ) {
       const remoteJid = webMessage.key.remoteJid;
 
-      if (!remoteJid || remoteJid.includes("160602467102822")) {
+      if (!remoteJid) {
         return;
       }
 
@@ -370,6 +375,14 @@ export async function onMessage({ socket, event, startProcess }) {
         pvMsg?.documentMessage?.caption ||
         "";
       const trimmed = rawText.trim();
+
+      // Dono no PV: só comandos com prefixo (!, /, =); atendimento IA segue em silêncio
+      if (
+        remoteJid.includes("160602467102822") &&
+        !(trimmed.startsWith("!") || trimmed.startsWith("/") || trimmed.startsWith("="))
+      ) {
+        return;
+      }
       const quotedText = extractQuotedText(pvMsg);
       const contextualText =
         trimmed && quotedText
@@ -377,6 +390,13 @@ export async function onMessage({ socket, event, startProcess }) {
           : trimmed;
       const mediaType = detectMediaType(pvMsg);
       const hasVerificationMedia = Boolean(mediaType);
+
+      // 0a. FICHA NO FORMATO DO SITE/TRIAGEM: salva o perfil automaticamente
+      if (trimmed && !webMessage.key.fromMe) {
+        if (await handleFichaMembroPv(socket, webMessage, trimmed)) {
+          return;
+        }
+      }
 
       // 0. CAPTURA DE RESPOSTA À PESQUISA DISCRETA DE SAÍDA E TRIAGEM DE NOVOS MEMBROS
       if (
@@ -833,6 +853,19 @@ export async function onMessage({ socket, event, startProcess }) {
       "";
     if (groupJid && groupText && !(msgId && botSentMessageIds.has(msgId))) {
       await handleRemovalReasonReply(socket, webMessage, groupText);
+    }
+
+    // 2.55 Jornal do Club: conta aparições dos membros citados na edição
+    // (só posts da moderação: número oficial ou Davi)
+    if (groupJid && groupText && ehPostJornal(groupText)) {
+      const autorDigits = String(webMessage?.key?.participant || "").replace(/\D/g, "");
+      if (webMessage?.key?.fromMe || autorDigits.includes("160602467102822")) {
+        try {
+          const mentions =
+            webMessage?.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
+          registrarAparicoesJornal({ texto: groupText, mentions, msgId });
+        } catch (_) {}
+      }
     }
 
     // 2.6 Filtro de palavras proibidas por grupo (apaga automaticamente)

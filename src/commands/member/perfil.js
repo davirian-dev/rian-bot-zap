@@ -1,13 +1,24 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { PREFIX } from "../../config.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 import { InvalidParameterError } from "../../errors/index.js";
 import { getProfileImageData } from "../../services/profile.js";
 import {
   getCreatorProfile,
+  loadCreatorProfiles,
   searchCreatorProfiles,
 } from "../../services/creatorProfiles.js";
-import { lerAtividadeMembros } from "../../services/groupActivityTracker.js";
+import {
+  lerAtividadeMembros,
+  resumoAtividade,
+} from "../../services/groupActivityTracker.js";
 import { isGroup, onlyNumbers } from "../../utils/index.js";
 import { detectImageMimetype } from "../../services/imageOptimizer.js";
+import { getUserQuizStats } from "../../services/quizRanking.js";
+import { getAparicoesJornal } from "../../services/jornalAparicoes.js";
 
 let siteAfinidadesCache = { ts: 0, items: [] };
 const SITE_CACHE_TTL_MS = 2 * 60 * 1000;
@@ -91,14 +102,12 @@ export default {
     sendWaitReply,
     sendSuccessReact,
     sendText,
+    webMessage,
   }) => {
-    if (!isGroup(remoteJid)) {
-      throw new InvalidParameterError(
-        "Este comando só pode ser usado em grupo."
-      );
-    }
-
-    let targetLid = userLid;
+    // No PV: moderação (fromMe) vê a ficha da pessoa da conversa;
+    // o membro vê a própria ficha.
+    let targetLid =
+      !isGroup(remoteJid) && webMessage?.key?.fromMe ? remoteJid : userLid;
     if (incomingMentions?.[0]) {
       targetLid = incomingMentions[0];
     } else if (isReply && replyJid) {
@@ -175,27 +184,69 @@ export default {
 
     try {
       let userRole = "Membro";
-      const { buffer: imageBuffer } = await getProfileImageData(socket, targetLid);
+      // Resolve LID <-> telefone: a ficha pode estar chaveada por um ou outro
+      const candidatos = new Set([targetDigits]);
+      try {
+        if (targetLid.endsWith("@lid")) {
+          const pn =
+            await socket.signalRepository?.lidMapping?.getPNForLID(targetLid);
+          if (pn) candidatos.add(onlyNumbers(String(pn)));
+        }
+      } catch (_) {}
+      try {
+        const contatos = JSON.parse(
+          fs.readFileSync(
+            path.resolve(__dirname, "../../../database/contatos-grupos.json"),
+            "utf-8"
+          )
+        );
+        for (const c of contatos) {
+          const fone = onlyNumbers(c?.fone || "");
+          const jidD = onlyNumbers(c?.jid || "");
+          if (candidatos.has(fone) || candidatos.has(jidD)) {
+            if (fone) candidatos.add(fone);
+            if (jidD) candidatos.add(jidD);
+          }
+        }
+      } catch (_) {}
+      const fichaFoto =
+        Object.entries(loadCreatorProfiles()).find(
+          ([k, p]) =>
+            candidatos.has(k) ||
+            (p && candidatos.has(onlyNumbers(p.jid || "")))
+        )?.[1] || null;
+      let imageBuffer = null;
+      if (fichaFoto?.fotoCustom) {
+        try {
+          imageBuffer = fs.readFileSync(
+            path.resolve(__dirname, "../../../", fichaFoto.fotoCustom)
+          );
+        } catch (_) {}
+      }
+      if (!imageBuffer) {
+        ({ buffer: imageBuffer } = await getProfileImageData(socket, targetLid));
+      }
 
-      const groupMetadata = await socket.groupMetadata(remoteJid);
-      const participant = groupMetadata.participants.find(
-        (p) => p.id === targetLid || onlyNumbers(p.id) === targetDigits
-      );
+      let participant = null;
+      if (isGroup(remoteJid)) {
+        const groupMetadata = await socket.groupMetadata(remoteJid);
+        participant = groupMetadata.participants.find(
+          (p) => p.id === targetLid || onlyNumbers(p.id) === targetDigits
+        );
+      }
 
       if (participant?.admin) {
         userRole = "Administrador";
       }
 
       const atividade = lerAtividadeMembros();
-      const reg = atividade[targetDigits] || null;
-      const total = reg?.totalMensagens || 0;
-      const semana = reg?.mensagensSemana || 0;
-      const hoje = reg?.mensagensDia || 0;
-      const status =
-        reg?.statusClassificado === "ativo" ? "🟢 Ativo" : "👀 Observador";
+      const reg =
+        [...candidatos].map((d) => atividade[d]).find(Boolean) || null;
+      const { hoje, semana, total, ativo } = resumoAtividade(reg);
+      const status = ativo ? "🟢 Ativo" : "👀 Observador";
       const patente = getPatente(total);
 
-      const ficha = getCreatorProfile(targetDigits);
+      const ficha = fichaFoto;
       const situacaoCasalLabel =
         ficha?.situacaoCasal === "sem_esposa"
           ? "⚠️ Só o marido no grupo (esposa fora)"
@@ -217,17 +268,93 @@ export default {
           `• Encontros/Collabs: *${ficha.collab ? "Aberto ✅" : "Fechado ❌"}*\n`
         : `\n_Sem ficha cadastrada. Use *${PREFIX}setperfil* para criar a sua!_\n`;
 
-      const mensagem = `👤 *PERFIL & ATIVIDADE*
+      // Rankings de mensagens (hoje, semana e total) entre todos os membros
+      const resumos = Object.entries(atividade).map(([digits, r]) => ({
+        digits,
+        ...resumoAtividade(r),
+      }));
+      const posicaoEm = (campo, valor) => {
+        if (!valor) return null;
+        const ordenados = resumos
+          .filter((x) => x[campo] > 0)
+          .sort((a, b) => b[campo] - a[campo]);
+        const idx = ordenados.findIndex((x) => candidatos.has(x.digits));
+        return idx === -1 ? null : idx + 1;
+      };
+      const posicaoHoje = posicaoEm("hoje", hoje);
+      const posicaoSemana = posicaoEm("semana", semana);
+      const posicaoTotal = posicaoEm("total", total);
 
-🏷️ *Membro:* @${targetLid.split("@")[0]}
-🎖️ *Cargo:* ${userRole}
-🏆 *Patente:* ${patente}
-📡 *Nível:* ${status}
-${blocoFicha}
-📊 *Estatísticas no Grupo:*
-• Hoje: *${hoje}* msg(s)
-• Semana: *${semana}* msg(s)
-• Total registrado: *${total}* msg(s)`;
+      // Próxima patente
+      const patentes = [
+        [1000, "👑 Lenda do Club"],
+        [500, "🔥 VIP Ouro"],
+        [200, "💎 Veterano(a)"],
+        [80, "⚡ Super Ativo(a)"],
+        [20, "✨ Participativo(a)"],
+      ];
+      const proxima = [...patentes].reverse().find(([min]) => total < min);
+      const linhaPatente = proxima
+        ? `\n⬆️ *Próxima patente:* faltam *${proxima[0] - total}* msg(s) para ${proxima[1]}`
+        : "";
+
+      // Jogos: quiz da semana + bônus de engajamento
+      const quiz = getUserQuizStats([...candidatos]);
+      const bonus = semana > 0 ? reg?.bonusSemana || 0 : 0;
+      const linhaJogos =
+        quiz.points > 0 || bonus > 0
+          ? `\n🎮 *Jogos:* ` +
+            [
+              quiz.points > 0
+                ? `Quiz *${quiz.points}* ponto(s)${quiz.bestPosition ? ` (#${quiz.bestPosition} no ranking)` : ""}`
+                : "",
+              bonus > 0 ? `Bônus de engajamento *${bonus}*` : "",
+            ]
+              .filter(Boolean)
+              .join(" • ")
+          : "";
+
+      // Jornal do Club (digest diário + canal oficial)
+      let linhaJornal = "";
+      try {
+        const digest = JSON.parse(
+          fs.readFileSync(
+            path.resolve(__dirname, "../../../database/daily-digest-state.json"),
+            "utf-8"
+          )
+        );
+        const hojeBR = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "America/Sao_Paulo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(new Date());
+        const edicao =
+          digest?.lastSentDate === hojeBR
+            ? "edição de hoje já saiu"
+            : digest?.lastSentDate
+              ? `última edição em ${digest.lastSentDate.split("-").reverse().join("/")}`
+              : "";
+        const aparicoes = getAparicoesJornal([...candidatos]);
+        const selo =
+          aparicoes.vezes >= 5
+            ? " 🌟 *Estrela do Jornal!*"
+            : aparicoes.vezes >= 3
+              ? " ⭐ *Famoso(a) do Club!*"
+              : "";
+        linhaJornal =
+          (aparicoes.vezes > 0
+            ? `\n🗞️ *No Jornal do Club:* apareceu *${aparicoes.vezes}* vez(es)${selo}`
+            : "") +
+          `\n\n🗞️ *Jornal do Club:* ${edicao ? edicao + " — " : ""}` +
+          `acompanhe no canal oficial 👉 https://whatsapp.com/channel/0029VbEHUMvFnSz2CnO59y3L`;
+      } catch (_) {}
+
+      const mensagem =
+        `👤 *PERFIL & ATIVIDADE*\n\n🏷️ *Membro:* @${targetLid.split("@")[0]}\n🎖️ *Cargo:* ${userRole}\n🏆 *Patente:* ${patente}\n📡 *Nível:* ${status}\n${blocoFicha}\n📊 *Estatísticas no Grupo:*\n• Hoje: *${hoje}* msg(s)${posicaoHoje ? ` — *#${posicaoHoje}* no ranking de hoje` : ""}\n• Semana: *${semana}* msg(s)${posicaoSemana ? ` — *#${posicaoSemana}* no ranking da semana` : ""}\n• Total registrado: *${total}* msg(s)${posicaoTotal ? ` — *#${posicaoTotal}* no ranking geral` : ""}` +
+        linhaPatente +
+        linhaJogos +
+        linhaJornal;
 
       await sendSuccessReact();
 

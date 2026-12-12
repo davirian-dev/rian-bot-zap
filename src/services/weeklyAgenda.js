@@ -10,6 +10,7 @@ import { errorLog, infoLog, warningLog } from "../utils/logger.js";
 import { pickNextNichePoll } from "./nichePolls.js";
 import { isOptedOutFromGames } from "./gameOptOut.js";
 import { lerContatosGrupos } from "./groupMembersSaver.js";
+import { loadCreatorProfiles } from "./creatorProfiles.js";
 import { loadWeeklyOffers, sendOffersDropToGroup } from "../commands/admin/oferta.js";
 import { isShopeeAffiliateConfigured, sendShopeeOffersToGroup } from "./shopeeAffiliate.js";
 
@@ -676,18 +677,45 @@ export function startWeeklyAgenda(socket) {
           const botNum = onlyNumbers(liveSocket?.user?.id || "");
           const contatos = lerContatosGrupos();
           const nomesPorNum = new Map();
+          const registrarNome = (num, nome) => {
+            const n = String(nome || "").trim();
+            if (num && n && !/^(membro|cliente)\b.*\(\d+\)$/i.test(n) && !nomesPorNum.has(num)) {
+              nomesPorNum.set(num, n);
+            }
+          };
           for (const c of contatos) {
-            const num = onlyNumbers(c?.fone || c?.jid || "");
-            if (num && c?.nome) nomesPorNum.set(num, c.nome);
+            registrarNome(onlyNumbers(c?.jid || ""), c?.nome);
+            registrarNome(onlyNumbers(c?.fone || ""), c?.nome);
           }
+          try {
+            for (const [k, p] of Object.entries(loadCreatorProfiles())) {
+              registrarNome(onlyNumbers(k), p?.nomeArtistico);
+              registrarNome(onlyNumbers(p?.jid || ""), p?.nomeArtistico);
+            }
+          } catch (_) {}
 
-          const elegiveis = (meta?.participants || [])
-            .map((p) => {
-              const id = p?.id || "";
-              const num = onlyNumbers(id);
-              return { id, num, nome: nomesPorNum.get(num) || `Membro ${num.slice(-4)}` };
-            })
-            .filter((c) => c.id && c.num && c.num !== botNum && !isOptedOutFromGames(c.id));
+          const elegiveis = [];
+          for (const p of meta?.participants || []) {
+            const id = p?.id || "";
+            const num = onlyNumbers(id);
+            if (!id || !num || num === botNum || isOptedOutFromGames(id)) continue;
+            let nome =
+              nomesPorNum.get(num) ||
+              nomesPorNum.get(onlyNumbers(p?.phoneNumber || "")) ||
+              p?.notify ||
+              p?.name ||
+              "";
+            if (!nome && id.endsWith("@lid")) {
+              try {
+                const pn = await liveSocket.signalRepository?.lidMapping?.getPNForLID(id);
+                if (pn) nome = nomesPorNum.get(onlyNumbers(String(pn))) || "";
+              } catch (_) {}
+            }
+            nome = String(nome || "").trim();
+            // Só entra na enquete quem dá pra identificar pelo nome
+            if (!nome || /^(membro|cliente)\b.*\(\d+\)$/i.test(nome)) continue;
+            elegiveis.push({ id, num, nome });
+          }
 
           // Embaralha e pega 4 indicados
           for (let i = elegiveis.length - 1; i > 0; i--) {
@@ -701,7 +729,14 @@ export function startWeeklyAgenda(socket) {
             const nextIdx = (usedIdx + 1) % QUEM_TEM_SEXTA_HOT.length;
             const pergunta = QUEM_TEM_SEXTA_HOT[nextIdx];
             const mencoes = sorteados.map((s) => s.id);
-            const lista = sorteados.map((s, i) => `${i + 1}. @${s.num}`).join("\n");
+            const lista = sorteados.map((s, i) => `${i + 1}. @${s.num} (${s.nome})`).join("\n");
+            const nomesVistos = new Map();
+            const opcoes = sorteados.map((s) => {
+              const base = s.nome.slice(0, 95);
+              const qtd = (nomesVistos.get(base) || 0) + 1;
+              nomesVistos.set(base, qtd);
+              return qtd > 1 ? `${base} (${qtd})`.slice(0, 95) : base;
+            });
 
             await liveSocket.sendMessage(gameTargetJid, {
               text:
@@ -715,7 +750,7 @@ export function startWeeklyAgenda(socket) {
               liveSocket,
               gameTargetJid,
               `🔥 ${pergunta}`.slice(0, 250),
-              sorteados.map((s) => `${s.nome} (final ${s.num.slice(-4)})`.slice(0, 95)),
+              opcoes,
               true,
             );
             infoLog(`WeeklyAgenda: rodada automática de Quem Tem Hot enviada para ${gameTargetJid}`);

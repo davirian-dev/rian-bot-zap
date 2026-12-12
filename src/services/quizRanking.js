@@ -70,3 +70,26 @@ export function getWeeklyQuizRanking(groupJid, limit = 10) {
     .sort((a, b) => b.points - a.points)
     .slice(0, limit);
 }
+
+/** Pontos e melhor posição do usuário no quiz da semana (todos os grupos) */
+export function getUserQuizStats(digitsList = []) {
+  const week = getWeekKey();
+  const db = loadRanking();
+  let points = 0;
+  let bestPosition = null;
+  for (const entry of Object.values(db)) {
+    if (!entry || entry.week !== week || !entry.scores) continue;
+    const ranking = Object.entries(entry.scores)
+      .filter(([, item]) => item && item.points > 0)
+      .sort((a, b) => b[1].points - a[1].points);
+    ranking.forEach(([digits, item], idx) => {
+      if (digitsList.includes(digits)) {
+        points += item.points;
+        if (bestPosition === null || idx + 1 < bestPosition) {
+          bestPosition = idx + 1;
+        }
+      }
+    });
+  }
+  return { points, bestPosition };
+}

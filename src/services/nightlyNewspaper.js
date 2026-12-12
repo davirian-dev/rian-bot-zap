@@ -282,6 +282,9 @@ function wrapTextLines(text, maxChars = 42, maxLines = 3) {
   }
   if (current && lines.length < maxLines) {
     lines.push(current);
+  } else if (current && lines.length >= maxLines) {
+    // Texto estourou o card: marca com reticências em vez de cortar seco
+    lines[maxLines - 1] = lines[maxLines - 1].replace(/[\s,;:]+$/, "") + "…";
   }
   return lines;
 }
@@ -603,9 +606,9 @@ export async function buildNewspaperCoverBuffer(
       </linearGradient>
     </defs>
     <rect width="${W}" height="${H}" fill="url(#shade)"/>
-    <rect x="64" y="48" width="370" height="44" rx="22" fill="#ff3b7f"/>
-    <text x="249" y="77" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#ffffff">${escapeXml(badgePrefix)} • ${escapeXml(dataHoje)}</text>
-    <text x="64" y="170" font-family="Impact, Arial Black, sans-serif" font-size="94" font-weight="900" letter-spacing="2" fill="#ffd447">${escapeXml(title)}</text>
+    <rect x="64" y="48" width="470" height="44" rx="22" fill="#ff3b7f"/>
+    <text x="299" y="77" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="800" fill="#ffffff">${escapeXml(badgePrefix)} • ${escapeXml(dataHoje)}</text>
+    <text x="64" y="170" font-family="Impact, Arial Black, sans-serif" font-size="76" font-weight="900" letter-spacing="1" fill="#ffd447">${escapeXml(title)}</text>
     <text x="66" y="214" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#f5f5f5">${escapeXml(subtitle)}</text>
     <line x1="64" y1="238" x2="1016" y2="238" stroke="#ffd447" stroke-width="4"/>
     ${cards.join("\n")}

@@ -1,6 +1,7 @@
 import { PREFIX } from "../../../config.js";
 import { isOptedOutFromGames } from "../../../services/gameOptOut.js";
 import { lerContatosGrupos } from "../../../services/groupMembersSaver.js";
+import { loadCreatorProfiles } from "../../../services/creatorProfiles.js";
 import { drawFromDeck } from "../../../utils/gameDeck.js";
 import { errorLog } from "../../../utils/logger.js";
 
@@ -130,10 +131,20 @@ export default {
     let candidatos = [];
     const nomesMap = new Map();
 
+    const registrarNome = (num, nome) => {
+      const n = String(nome || "").trim();
+      if (num && n && !/^(membro|cliente)\b.*\(\d+\)$/i.test(n) && !nomesMap.has(num)) {
+        nomesMap.set(num, n);
+      }
+    };
     try {
-      const contatosSalvos = lerContatosGrupos();
-      for (const c of contatosSalvos) {
-        if (c.id && c.nome) nomesMap.set(c.id.split(":")[0].split("@")[0], c.nome);
+      for (const c of lerContatosGrupos()) {
+        registrarNome(String(c?.jid || "").split(":")[0].split("@")[0], c?.nome);
+        registrarNome(String(c?.fone || "").replace(/\D/g, ""), c?.nome);
+      }
+      for (const [k, p] of Object.entries(loadCreatorProfiles())) {
+        registrarNome(String(k).replace(/\D/g, ""), p?.nomeArtistico);
+        registrarNome(String(p?.jid || "").split("@")[0].replace(/\D/g, ""), p?.nomeArtistico);
       }
     } catch (_) {}
 
@@ -146,12 +157,27 @@ export default {
         meta = await socket.groupMetadata(remoteJid);
       }
       if (meta?.participants?.length) {
-        candidatos = meta.participants.map((p) => {
+        candidatos = [];
+        for (const p of meta.participants) {
           const id = p.id || p.jid || p;
           const num = String(id).split(":")[0].split("@")[0];
-          const nome = p.notify || p.name || nomesMap.get(num) || `Membro ${num.slice(-4)}`;
-          return { id, num, nome };
-        });
+          let nome =
+            nomesMap.get(num) ||
+            nomesMap.get(String(p.phoneNumber || "").replace(/\D/g, "")) ||
+            p.notify ||
+            p.name ||
+            "";
+          if (!nome && String(id).endsWith("@lid")) {
+            try {
+              const pn = await socket.signalRepository?.lidMapping?.getPNForLID(id);
+              if (pn) nome = nomesMap.get(String(pn).replace(/\D/g, "")) || "";
+            } catch (_) {}
+          }
+          nome = String(nome || "").trim();
+          // Só entra na enquete quem dá pra identificar pelo nome
+          if (!nome || /^(membro|cliente)\b.*\(\d+\)$/i.test(nome)) continue;
+          candidatos.push({ id, num, nome });
+        }
       }
     } catch (err) {
       errorLog(`[QuemTem] Erro ao buscar groupMetadata: ${err.message}`);
@@ -178,9 +204,13 @@ export default {
         mencoes
       );
 
-      const opcoes = sorteados.map((s) => ({
-        optionName: `${s.nome} (final ${s.num.slice(-4)})`.slice(0, 95)
-      }));
+      const nomesVistos = new Map();
+      const opcoes = sorteados.map((s) => {
+        const base = s.nome.slice(0, 95);
+        const qtd = (nomesVistos.get(base) || 0) + 1;
+        nomesVistos.set(base, qtd);
+        return { optionName: qtd > 1 ? `${base} (${qtd})`.slice(0, 95) : base };
+      });
 
       await sendPoll(
         `${isHot ? "🔥 " : "🗳️ "}${pergunta}`.slice(0, 250),
