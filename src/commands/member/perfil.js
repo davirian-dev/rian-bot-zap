@@ -72,11 +72,11 @@ async function searchSiteProfiles(query) {
 }
 
 function getPatente(totalMensagens) {
-  if (totalMensagens >= 1000) return "👑 Lenda do Club";
-  if (totalMensagens >= 500) return "🔥 VIP Ouro";
-  if (totalMensagens >= 200) return "💎 Veterano(a)";
-  if (totalMensagens >= 80) return "⚡ Super Ativo(a)";
-  if (totalMensagens >= 20) return "✨ Participativo(a)";
+  if (totalMensagens >= 2000) return "👑 Lenda do Club";
+  if (totalMensagens >= 1000) return "🔥 VIP Ouro";
+  if (totalMensagens >= 500) return "💎 Veterano(a)";
+  if (totalMensagens >= 200) return "⚡ Super Ativo(a)";
+  if (totalMensagens >= 50) return "✨ Participativo(a)";
   return "👀 Novato(a) / Observador(a)";
 }
 
@@ -300,11 +300,11 @@ export default {
 
       // Próxima patente
       const patentes = [
-        [1000, "👑 Lenda do Club"],
-        [500, "🔥 VIP Ouro"],
-        [200, "💎 Veterano(a)"],
-        [80, "⚡ Super Ativo(a)"],
-        [20, "✨ Participativo(a)"],
+        [2000, "👑 Lenda do Club"],
+        [1000, "🔥 VIP Ouro"],
+        [500, "💎 Veterano(a)"],
+        [200, "⚡ Super Ativo(a)"],
+        [50, "✨ Participativo(a)"],
       ];
       const proxima = [...patentes].reverse().find(([min]) => total < min);
       const linhaPatente = proxima
