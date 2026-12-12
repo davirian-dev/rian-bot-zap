@@ -350,7 +350,7 @@ export default {
             ? `\n🗞️ *No Jornal do Club:* apareceu *${aparicoes.vezes}* vez(es)${selo}`
             : "") +
           `\n\n🗞️ *Jornal do Club:* ${edicao ? edicao + " — " : ""}` +
-          `acompanhe no canal oficial 👉 https://whatsapp.com/channel/0029VbEHUMvFnSz2CnO59y3L`;
+          `acompanhe no site 👉 https://clubcasalzaum.vercel.app/comunidade/`;
       } catch (_) {}
 
       const mensagem =
