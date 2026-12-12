@@ -273,8 +273,8 @@ export default {
           (ficha.conjugeJid
             ? `• Casal: @${targetLid.split("@")[0]} & @${String(ficha.conjugeJid).split("@")[0]}\n`
             : "") +
-          `• Perfil/Nicho: *${ficha.papelClub || ficha.nicho}*\n` +
-          `• Interesses/Plataformas: *${ficha.extras || ficha.plataformas}*\n` +
+          `• Perfil/Nicho: *${ficha.papelClub || ficha.nicho || "Meio Liberal"}*\n` +
+          `• Interesses/Plataformas: *${ficha.extras || ficha.plataformas || "Não informado"}*\n` +
           `• PV: *${ficha.pv || "Com permissão 🔒"}*\n` +
           (ficha.nascimento?.dia
             ? `• Aniversário: *${String(ficha.nascimento.dia).padStart(2, "0")}/${String(ficha.nascimento.mes).padStart(2, "0")}* 🎂\n`
