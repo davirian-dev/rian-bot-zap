@@ -610,10 +610,9 @@ function formatMultiNewsCaptions(items) {
   };
   const porTopico = { liberal: [], comportamento: [], salvador: [], evento: [] };
   for (const i of items) porTopico[topicoDe(i)].push(i);
-  // Caps por topico; sobra do comportamento volta pro bloco principal
-  const liberalItems = [...porTopico.liberal, ...porTopico.comportamento.slice(1)].slice(0, 3);
-  const comportamentoItems = porTopico.comportamento.slice(0, 1);
-  const salvadorItems = porTopico.salvador.slice(0, 1);
+  // Giro da manha = so noticias externas. Vida da comunidade (radar,
+  // aniversariantes, debate) fica pro Jornal da noite.
+  const liberalItems = [...porTopico.liberal, ...porTopico.comportamento, ...porTopico.salvador].slice(0, 3);
   const eventoItems = porTopico.evento.slice(0, 1);
 
   const bodyBlocks = [];
@@ -625,39 +624,8 @@ function formatMultiNewsCaptions(items) {
     if (extra) bodyBlocks.push(extra);
   };
   bloco("*🔥 MEIO LIBERAL & CREATORS*", liberalItems);
-  bloco("*💬 COMPORTAMENTO & RELACIONAMENTOS*", comportamentoItems,
-    "💬 _E aí, concordam ou é exagero? Comenta aí!_");
-  bloco("*📍 ROLÊS EM SALVADOR & REGIÃO*", salvadorItems);
   bloco("*🎉 PRÓXIMO EVENTO EM SALVADOR & REGIÃO (BORA SE CONHECER?)*", eventoItems,
     "🥂 _Quem anima colar e reunir a galera do Club? Bora marcar no grupo Salvador & Região!_");
-
-  // Radar do Club: avisos da comunidade (sem noticia externa)
-  try {
-    const radar = [];
-    const hojeBR = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
-    const praiou = new Date(2026, 11, 20);
-    const dias = Math.ceil((praiou - new Date(hojeBR.getFullYear(), hojeBR.getMonth(), hojeBR.getDate())) / 86400000);
-    if (dias > 0) radar.push(`🏖️ *Praiou do Club* em Itapuã: faltam *${dias} dia(s)* (domingo, 20/12)`);
-    else if (dias === 0) radar.push("🏖️ *É HOJE o Praiou do Club* em Itapuã! Bora! 🥂");
-    try {
-      const perfis = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../database/perfis-criadores.json"), "utf-8"));
-      const total = Object.keys(perfis).length;
-      if (total > 0) radar.push(`🪪 Já somos *${total} fichas* no Club — ainda não fez a sua? Manda *!setperfil* no grupo ou no PV do bot`);
-    } catch (_) {}
-    try {
-      const anivs = aniversariantesHoje();
-      if (anivs.length) {
-        radar.unshift(
-          `🎂 *Aniversariante(s) de hoje:* ${anivs.map((p) => `*${p.nomeArtistico || "Membro"}*`).join(", ")} — parabéns! 🥂`
-        );
-      }
-    } catch (_) {}
-    if (radar.length) {
-      if (bodyBlocks.length > 0) bodyBlocks.push("");
-      bodyBlocks.push("*🥂 RADAR DO CLUB*");
-      bodyBlocks.push(...radar);
-    }
-  } catch (_) {}
 
   const channelFooter = [
     "📢 *Quer receber essas notícias todo dia em primeira mão?* Siga nosso Canal Oficial:",
@@ -1068,7 +1036,7 @@ export function startDailyNewsDigest(socket) {
       if (!liveSocket?.user) return;
 
       await triggerPortalCollectorIfNeeded(4, state.sentArticleIds || []);
-      const digestData = await buildTopicStyleNewsletter(6, { onlyUnsent: true });
+      const digestData = await buildTopicStyleNewsletter(4, { onlyUnsent: true });
       let anySent = false;
 
       for (let i = 0; i < targetJids.length; i++) {
