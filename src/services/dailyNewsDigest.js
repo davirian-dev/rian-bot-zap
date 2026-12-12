@@ -39,6 +39,32 @@ function isSupportedImageSource(src) {
   return Boolean(src && typeof src === "string" && (src.startsWith("http") || fs.existsSync(src)));
 }
 
+const EN_WORDS = new Set(
+  "the and for with from this that are was were has have had will would can could should into over under after before about their they them then than when what where which who whom why how all any but not you your our out get got new says said make made more most other some such only also back well way even still take see know year years first last long great little own right big high different small large next early young important few public bad same able being alleged denied ranks among states spending projected how much make median what owner facts revenue doctor urge update small business rules season going relationships retreat expansion creators".split(" ")
+);
+const PT_WORDS = new Set(
+  "de da do das dos em no na nos nas por pelo pela pelos pelas para com sem que e ou mas como mais muito ja ao aos a o as os um uma uns umas seu sua seus suas foi foram ser sao esta estao tem tinha sobre apos antes entre tambem quando onde quem qual porque isso esse essa este esta aquele aquela ele ela eles elas nos voces veja confira saiba entenda anuncia recebe volta faz fazem diz dizem novo nova novos novas ano anos dia dias hoje brasil salvador bahia".split(" ")
+);
+
+function pareceIngles(texto) {
+  const tokens = String(texto || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 2);
+  if (tokens.length < 4) return false;
+  let en = 0;
+  let pt = 0;
+  for (const t of tokens) {
+    if (EN_WORDS.has(t)) en++;
+    if (PT_WORDS.has(t)) pt++;
+  }
+  // Inglês claro: várias palavras EN e quase nenhuma PT
+  return (en >= 3 && en > pt * 2) || (en >= 2 && pt === 0);
+}
+
 function queryNoticiasFromDb(limit = 20, maxAgeDays = 14, { excludeSentIds = [], onlyUnsent = true } = {}) {
   try {
     const db = new DatabaseSync(DB_PATH, { readOnly: true });
@@ -74,6 +100,7 @@ function queryNoticiasFromDb(limit = 20, maxAgeDays = 14, { excludeSentIds = [],
         return { ...r, title, _pubTs: ts, _priority: priority };
       })
       .filter((r) => r._pubTs >= cutoffMs)
+      .filter((r) => !pareceIngles(`${r.summary || ""} ${r.original_title || ""}`))
       .sort((a, b) => b._priority - a._priority || b._pubTs - a._pubTs)
       .filter((r) => {
         const key = (r.original_title || r.title || "").trim().toLowerCase();
@@ -359,6 +386,7 @@ export async function fetchUpcomingSalvadorEvent(excludeIds = []) {
       const pubTs = Date.parse(pubDate) || Date.now();
       if (!title || !link || pubTs < cutoffMs) continue;
       if (OFF_TOPIC_NEWS_PATTERN.test(title) || PAST_EVENT_PATTERN.test(title)) continue;
+      if (pareceIngles(title)) continue;
       const id = `rss-event:${link}`;
       if (excluded.has(id) || excluded.has(`rss:${link}`) || excluded.has(link)) continue;
 
@@ -467,6 +495,7 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
           const pubTs = Date.parse(pubDate) || Date.now();
           if (!title || !link || pubTs < cutoffMs) continue;
           if (OFF_TOPIC_NEWS_PATTERN.test(title)) continue;
+          if (pareceIngles(title)) continue;
           const id = `rss:${link}`;
           if (excluded.has(id) || excluded.has(link)) continue;
           items.push({
