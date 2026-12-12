@@ -374,7 +374,7 @@ export default {
         const dias = Math.max(0, Math.floor((Date.now() - dataEntrada.getTime()) / 86400000));
         const selo = dias >= 90 ? "🌳 Veterano(a) de casa" : dias >= 30 ? "🌿 Da casa" : dias <= 7 ? "🌱 Novato(a)" : "";
         const tempo = dias >= 30 ? `${Math.floor(dias / 30)} mês(es)` : dias >= 7 ? `${Math.floor(dias / 7)} semana(s)` : `${dias} dia(s)`;
-        linhaTempo = `\n📅 *No Club há:* ${tempo}${selo ? ` — ${selo}` : ""}`;
+        linhaTempo += `\n📅 *No Club há:* ${tempo}${selo ? ` — ${selo}` : ""}`;
       }
       const mensagem =
         `👤 *PERFIL & ATIVIDADE*\n\n🏷️ *Membro:* @${targetLid.split("@")[0]}\n🎖️ *Cargo:* ${userRole}\n🏆 *Patente:* ${patente}\n📡 *Nível:* ${status}${linhaTempo}\n${blocoFicha}\n📊 *Estatísticas no Grupo:*\n• Hoje: *${hoje}* msg(s)${posicaoHoje ? ` — *#${posicaoHoje}* no ranking de hoje` : ""}\n• Semana: *${semana}* msg(s)${posicaoSemana ? ` — *#${posicaoSemana}* no ranking da semana` : ""}\n• Total registrado: *${total}* msg(s)${posicaoTotal ? ` — *#${posicaoTotal}* no ranking geral` : ""}` +
