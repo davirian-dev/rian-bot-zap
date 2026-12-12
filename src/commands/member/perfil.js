@@ -213,7 +213,8 @@ export default {
         Object.entries(loadCreatorProfiles()).find(
           ([k, p]) =>
             candidatos.has(k) ||
-            (p && candidatos.has(onlyNumbers(p.jid || "")))
+            (p && candidatos.has(onlyNumbers(p.jid || ""))) ||
+            (p && (p.telefonesAlt || []).some((t) => candidatos.has(onlyNumbers(t))))
         )?.[1] || null;
       let imageBuffer = null;
       if (fichaFoto?.fotoCustom) {
