@@ -121,6 +121,103 @@ async function filaPV(socket, state) {
   }
 }
 
+
+async function aniversarioCasa(socket, state) {
+  const hora = agoraBR().getHours();
+  if (hora < 9 || hora >= 12 || state.aniversarioCasa === hojeKey()) return;
+  const contatos = ler("contatos-grupos.json", []);
+  const hoje = agoraBR();
+  const nomes = new Set();
+  for (const r of contatos) {
+    const m = String(r.dataRegistro || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if (!m || !r.nome || /^membro/i.test(r.nome)) continue;
+    const entrada = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    const dias = Math.floor((hoje - entrada) / 86400000);
+    if ([30, 90, 180, 365].includes(dias)) nomes.add(`${r.nome} (${dias >= 365 ? "1 ano" : dias + " dias"})`);
+  }
+  if (!nomes.size) { state.aniversarioCasa = hojeKey(); salvarState(state); return; }
+  const jid = geralJid(); if (!jid) return;
+  await socket.sendMessage(jid, {
+    text: `🎉 *ANIVERSÁRIO DE CASA!*\n\nHoje completa tempo de Club: *${[...nomes].join(", ")}* 🥂\n\nObrigado por fazer parte da família Casalzaum!`,
+  });
+  state.aniversarioCasa = hojeKey(); salvarState(state);
+}
+
+async function enquetePraiou(socket, state) {
+  const hoje = agoraBR();
+  const vespera = hoje.getFullYear() === 2026 && hoje.getMonth() === 11 && hoje.getDate() === 19;
+  if (!vespera || state.enquetePraiou === hojeKey()) return;
+  const hora = hoje.getHours();
+  if (hora < 10 || hora >= 20) return;
+  const jid = geralJid(); if (!jid) return;
+  await socket.sendMessage(jid, {
+    poll: {
+      name: "🏖️ PRAIOU AMANHÃ (20/12) em Itapuã — você vai?",
+      values: ["Vamos! 🏖️", "Não posso 😢", "Talvez 🤔"],
+      selectableCount: 1,
+    },
+  });
+  state.enquetePraiou = hojeKey(); salvarState(state);
+}
+
+
+const DESAFIOS = [
+  "📸 Foto do casal no rolê favorito de vocês",
+  "✍️ Conto curto: a noite mais inesquecível do casal (sem nomes)",
+  "💬 Qual foi o primeiro encontro liberal de vocês? Conta aí",
+  "🏖️ Foto de praia/piscina do casal (clima Praiou!)",
+  "🍷 Indica um lugar em Salvador pra um date a dois",
+  "🎵 Música que é a cara do casal de vocês",
+  "🔥 Qual fantasia vocês ainda querem realizar juntos?",
+  "👗 Look mais sensual que ela já usou pra você",
+];
+
+async function desafioSemanal(socket, state) {
+  const agora = agoraBR();
+  if (agora.getDay() !== 1 || agora.getHours() < 10 || agora.getHours() >= 12) return;
+  if (state.desafio === hojeKey()) return;
+  const jid = geralJid(); if (!jid) return;
+  const semana = Math.floor(Date.now() / (7 * 86400000));
+  const desafio = DESAFIOS[semana % DESAFIOS.length];
+  await socket.sendMessage(jid, {
+    text: `🎯 *DESAFIO DA SEMANA — CLUB CASALZAUM*\n\n${desafio}\n\nQuem participar ganha destaque no Jornal do Club de domingo! Bora? 🥂`,
+  });
+  state.desafio = hojeKey(); salvarState(state);
+}
+
+async function destaqueMes(socket, state) {
+  const agora = agoraBR();
+  if (agora.getDate() !== 1 || agora.getHours() < 10 || agora.getHours() >= 12) return;
+  if (state.destaqueMes === hojeKey()) return;
+  const atividade = ler("atividade-membros.json", {});
+  const top = Object.values(atividade)
+    .filter((r) => !/casalzaumofc/i.test(r.nome || ""))
+    .sort((a, b) => (b.mensagensMes || 0) - (a.mensagensMes || 0))[0];
+  const jid = geralJid(); if (!jid || !top) return;
+  await socket.sendMessage(jid, {
+    text: `🌟 *MEMBRO DESTAQUE DO MÊS* 🌟\n\n*${top.nome}* foi quem mais participou no Club no mês passado, com *${top.mensagensMes} mensagens*!\n\nParabéns e obrigado por manter a casa viva 🥂`,
+  });
+  state.destaqueMes = hojeKey(); salvarState(state);
+}
+
+async function vencedorQuiz(socket, state) {
+  const agora = agoraBR();
+  if (agora.getDay() !== 1 || agora.getHours() < 10 || agora.getHours() >= 12) return;
+  if (state.quiz === hojeKey()) return;
+  const quiz = ler("quiz-ranking.json", {});
+  const jid = geralJid(); if (!jid) return;
+  const grupo = quiz[jid];
+  const scores = Object.values(grupo?.scores || {})
+    .filter((s) => !/casalzaumofc/i.test(s.name || ""))
+    .sort((a, b) => b.points - a.points);
+  if (scores.length) {
+    await socket.sendMessage(jid, {
+      text: `🧠 *VENCEDOR DO QUIZ DA SEMANA*\n\n🏆 *${scores[0].name}* — ${scores[0].points} ponto(s)!\n\nSemana que vem tem mais, quem encara? 🥂`,
+    });
+  }
+  state.quiz = hojeKey(); salvarState(state);
+}
+
 let timer = null;
 export function iniciarMelhoriasClub(socket) {
   if (timer) clearInterval(timer);
@@ -133,6 +230,11 @@ export function iniciarMelhoriasClub(socket) {
         await praiou(socket, state);
         await rankingERelatorio(socket, state);
       }
+      await desafioSemanal(socket, state);
+      await destaqueMes(socket, state);
+      await vencedorQuiz(socket, state);
+      await aniversarioCasa(socket, state);
+      await enquetePraiou(socket, state);
       await filaPV(socket, state);
     } catch (err) {
       warningLog(`[Melhorias] falha: ${err.message}`);

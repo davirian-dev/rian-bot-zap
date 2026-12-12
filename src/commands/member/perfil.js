@@ -72,11 +72,11 @@ async function searchSiteProfiles(query) {
 }
 
 function getPatente(totalMensagens) {
-  if (totalMensagens >= 1000) return "👑 Lenda do Club";
-  if (totalMensagens >= 500) return "🔥 VIP Ouro";
-  if (totalMensagens >= 200) return "💎 Veterano(a)";
-  if (totalMensagens >= 80) return "⚡ Super Ativo(a)";
-  if (totalMensagens >= 20) return "✨ Participativo(a)";
+  if (totalMensagens >= 2000) return "👑 Lenda do Club";
+  if (totalMensagens >= 1000) return "🔥 VIP Ouro";
+  if (totalMensagens >= 500) return "💎 Veterano(a)";
+  if (totalMensagens >= 200) return "⚡ Super Ativo(a)";
+  if (totalMensagens >= 50) return "✨ Participativo(a)";
   return "👀 Novato(a) / Observador(a)";
 }
 
@@ -186,6 +186,7 @@ export default {
       let userRole = "Membro";
       // Resolve LID <-> telefone: a ficha pode estar chaveada por um ou outro
       const candidatos = new Set([targetDigits]);
+      let dataEntrada = null;
       try {
         if (targetLid.endsWith("@lid")) {
           const pn =
@@ -206,6 +207,11 @@ export default {
           if (candidatos.has(fone) || candidatos.has(jidD)) {
             if (fone) candidatos.add(fone);
             if (jidD) candidatos.add(jidD);
+            const m = String(c?.dataRegistro || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+            if (m) {
+              const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+              if (!dataEntrada || d < dataEntrada) dataEntrada = d;
+            }
           }
         }
       } catch (_) {}
@@ -243,8 +249,9 @@ export default {
       const atividade = lerAtividadeMembros();
       const reg =
         [...candidatos].map((d) => atividade[d]).find(Boolean) || null;
-      const { hoje, semana, total, ativo } = resumoAtividade(reg);
-      const status = ativo ? "🟢 Ativo" : "👀 Observador";
+      const { hoje, semana, total, ativo, nivel, sequencia, ultimaMensagem } = resumoAtividade(reg);
+      const status =
+        nivel === "meio-termo" ? "🟡 Meio-termo" : ativo ? "🟢 Ativo" : "👀 Observador";
       const patente = getPatente(total);
 
       const ficha = fichaFoto;
@@ -294,11 +301,11 @@ export default {
 
       // Próxima patente
       const patentes = [
-        [1000, "👑 Lenda do Club"],
-        [500, "🔥 VIP Ouro"],
-        [200, "💎 Veterano(a)"],
-        [80, "⚡ Super Ativo(a)"],
-        [20, "✨ Participativo(a)"],
+        [2000, "👑 Lenda do Club"],
+        [1000, "🔥 VIP Ouro"],
+        [500, "💎 Veterano(a)"],
+        [200, "⚡ Super Ativo(a)"],
+        [50, "✨ Participativo(a)"],
       ];
       const proxima = [...patentes].reverse().find(([min]) => total < min);
       const linhaPatente = proxima
@@ -357,8 +364,20 @@ export default {
           `acompanhe no site 👉 https://clubcasalzaum.vercel.app/comunidade/`;
       } catch (_) {}
 
+      let linhaTempo = "";
+      if (sequencia >= 2) linhaTempo += `\n🔥 *Sequência:* ${sequencia} dias seguidos falando`;
+      if (ultimaMensagem) {
+        const diasVisto = Math.floor((Date.now() - new Date(ultimaMensagem).getTime()) / 86400000);
+        linhaTempo += `\n👁️ *Visto por último:* ${diasVisto === 0 ? "hoje" : diasVisto === 1 ? "ontem" : `há ${diasVisto} dias`}`;
+      }
+      if (dataEntrada) {
+        const dias = Math.max(0, Math.floor((Date.now() - dataEntrada.getTime()) / 86400000));
+        const selo = dias >= 90 ? "🌳 Veterano(a) de casa" : dias >= 30 ? "🌿 Da casa" : dias <= 7 ? "🌱 Novato(a)" : "";
+        const tempo = dias >= 30 ? `${Math.floor(dias / 30)} mês(es)` : dias >= 7 ? `${Math.floor(dias / 7)} semana(s)` : `${dias} dia(s)`;
+        linhaTempo = `\n📅 *No Club há:* ${tempo}${selo ? ` — ${selo}` : ""}`;
+      }
       const mensagem =
-        `👤 *PERFIL & ATIVIDADE*\n\n🏷️ *Membro:* @${targetLid.split("@")[0]}\n🎖️ *Cargo:* ${userRole}\n🏆 *Patente:* ${patente}\n📡 *Nível:* ${status}\n${blocoFicha}\n📊 *Estatísticas no Grupo:*\n• Hoje: *${hoje}* msg(s)${posicaoHoje ? ` — *#${posicaoHoje}* no ranking de hoje` : ""}\n• Semana: *${semana}* msg(s)${posicaoSemana ? ` — *#${posicaoSemana}* no ranking da semana` : ""}\n• Total registrado: *${total}* msg(s)${posicaoTotal ? ` — *#${posicaoTotal}* no ranking geral` : ""}` +
+        `👤 *PERFIL & ATIVIDADE*\n\n🏷️ *Membro:* @${targetLid.split("@")[0]}\n🎖️ *Cargo:* ${userRole}\n🏆 *Patente:* ${patente}\n📡 *Nível:* ${status}${linhaTempo}\n${blocoFicha}\n📊 *Estatísticas no Grupo:*\n• Hoje: *${hoje}* msg(s)${posicaoHoje ? ` — *#${posicaoHoje}* no ranking de hoje` : ""}\n• Semana: *${semana}* msg(s)${posicaoSemana ? ` — *#${posicaoSemana}* no ranking da semana` : ""}\n• Total registrado: *${total}* msg(s)${posicaoTotal ? ` — *#${posicaoTotal}* no ranking geral` : ""}` +
         linhaPatente +
         linhaJogos +
         linhaJornal;
