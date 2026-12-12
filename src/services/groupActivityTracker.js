@@ -51,7 +51,9 @@ export function resumoAtividade(reg) {
     hoje,
     semana,
     total: reg.totalMensagens || 0,
-    ativo: hoje >= 1 || semana >= 2,
+    ativo: reg.ultimaMensagem
+      ? Date.now() - new Date(reg.ultimaMensagem).getTime() <= 7 * 86400000
+      : hoje >= 1 || semana >= 2,
   };
 }
 
