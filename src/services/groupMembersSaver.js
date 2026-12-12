@@ -385,3 +385,65 @@ export function iniciarRastreamentoGrupos(socket) {
   // Reexecuta periodicamente a cada 15 minutos para manter 100% atualizado
   groupSyncInterval = setInterval(runSync, 15 * 60 * 1000);
 }
+
+/**
+ * Verifica se a pessoa ainda participa de algum grupo oficial da comunidade
+ * (exclui grupos internos: Portaria, Administradores e teste).
+ * `identificadores` aceita números de telefone e/ou dígitos de LID.
+ * Retorna { grupoId, grupoNome } se ainda estiver em algum grupo, ou null se
+ * não estiver em nenhum. Lança erro se não conseguir verificar (quem chama
+ * decide o que fazer — na dúvida, não enviar a pesquisa de saída).
+ */
+export async function pessoaAindaEmGrupoOficial(socket, identificadores = [], { ignorarGrupoJids = new Set() } = {}) {
+  if (!socket || typeof socket.groupFetchAllParticipating !== "function") {
+    throw new Error("socket sem groupFetchAllParticipating");
+  }
+  const ids = new Set(
+    (identificadores || [])
+      .map((d) => String(d || "").replace(/[^0-9]/g, ""))
+      .filter(Boolean)
+  );
+  if (!ids.size) throw new Error("sem identificadores para verificar");
+
+  const grupos = await socket.groupFetchAllParticipating();
+  const oficiais = Object.entries(grupos || {}).filter(([groupId, meta]) => {
+    if (ignorarGrupoJids.has(groupId)) return false;
+    if (!ehGrupoOficialClub(meta?.subject)) return false;
+    const nome = String(meta?.subject || "")
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase();
+    return !/portaria|administrador|teste|\btest\b/.test(nome);
+  });
+
+  // 1ª passada: comparação direta de dígitos (id, lid, phoneNumber, jid)
+  for (const [groupId, meta] of oficiais) {
+    for (const p of meta.participants || []) {
+      const candidatos = [
+        typeof p === "string" ? p : p?.id,
+        p?.lid,
+        p?.phoneNumber,
+        p?.jid,
+      ];
+      for (const c of candidatos) {
+        const digitos = String(c || "").replace(/[^0-9]/g, "");
+        if (digitos && ids.has(digitos)) {
+          return { grupoId: groupId, grupoNome: meta.subject || groupId };
+        }
+      }
+    }
+  }
+
+  // 2ª passada: resolve @lid para telefone (caso o identificador seja o número
+  // e o participante apareça só como LID, ou vice-versa)
+  for (const [groupId, meta] of oficiais) {
+    for (const p of meta.participants || []) {
+      const { fone } = await resolverTelefoneParticipante(socket, p);
+      if (fone && ids.has(fone)) {
+        return { grupoId: groupId, grupoNome: meta.subject || groupId };
+      }
+    }
+  }
+
+  return null;
+}

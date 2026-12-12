@@ -60,7 +60,18 @@ function queryNoticiasFromDb(limit = 20, maxAgeDays = 14, { excludeSentIds = [],
         if (r.image_url && r.image_url.startsWith("http")) priority += 3;
         if (/salvador|bahia|lauro de freitas/.test(text)) priority += 4;
         if (/swing|casa de swing|liberal|onlyfans|privacy|creator|famoso|famosa|\+18/.test(text)) priority += 2;
-        return { ...r, _pubTs: ts, _priority: priority };
+        // O coletor do portal corta o título no meio da palavra; reconstrói
+        // com o resumo (completo) mantendo o prefixo da categoria.
+        let title = r.title || "";
+        const summary = String(r.summary || "").trim();
+        if (summary && title && !title.includes(summary)) {
+          const prefix = (title.match(/^[^:]{1,30}:\s*/) || [""])[0];
+          const core = title.slice(prefix.length).trim();
+          if (core && summary.startsWith(core.slice(0, 40))) {
+            title = prefix + summary;
+          }
+        }
+        return { ...r, title, _pubTs: ts, _priority: priority };
       })
       .filter((r) => r._pubTs >= cutoffMs)
       .sort((a, b) => b._priority - a._priority || b._pubTs - a._pubTs)
@@ -529,7 +540,9 @@ function formatMultiNewsCaptions(items) {
 
   const formatItem = (item) => {
     const emoji = item.topic || "🔥";
-    const sourceTag = item.summary ? ` _(${item.summary})_` : "";
+    const summaryDup =
+      item.summary && item.title && item.title.includes(String(item.summary).trim());
+    const sourceTag = item.summary && !summaryDup ? ` _(${item.summary})_` : "";
     return item.original_url
       ? `${emoji} *${item.title}*${sourceTag}\n🔗 ${item.original_url}`
       : `${emoji} *${item.title}*${sourceTag}`;

@@ -1,6 +1,7 @@
 /**
  * Pesquisa Discreta de Saída no PV (Anti-ban)
  * - Dispara apenas em saída voluntária (ignora kick de ADM, blacklist e grupos internos/teste)
+ * - Só envia se a pessoa saiu de TODOS os grupos oficiais da comunidade; se ainda estiver em algum, cancela
  * - Delay humano de 10–15 min + janela 09:00–21:30 BRT
  * - Cooldown global de 30 dias por pessoa + teto de 8 envios/dia
  * - Captura a resposta no PV (até 24h), salva em database/feedback-saidas.json e avisa o dono
@@ -12,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { OWNER_LID } from "../config.js";
 import { getActiveSocket } from "../connection.js";
 import { loadBlacklist } from "../commands/admin/blacklist.js";
+import { pessoaAindaEmGrupoOficial } from "./groupMembersSaver.js";
 import { onlyNumbers } from "../utils/index.js";
 import { errorLog, infoLog, warningLog } from "../utils/logger.js";
 
@@ -156,10 +158,21 @@ export function agendarPesquisaSaida({ remoteJid, userLid, data, author, grupoNo
       return false;
     }
 
+    // Guarda também os dígitos alternativos (LID/telefone) para conferir depois
+    // se a pessoa ainda está em algum outro grupo da comunidade
+    const altDigits = [
+      ...new Set(
+        [userLid, data?.lid, data?.id, data?.jid, data?.pn, data?.phoneNumber]
+          .map((v) => onlyNumbers(typeof v === "string" ? v : ""))
+          .filter((d) => d && d !== digits)
+      ),
+    ];
+
     const delayMs = MIN_DELAY_MS + Math.floor(Math.random() * (MAX_DELAY_MS - MIN_DELAY_MS));
     store.pending.push({
       jid,
       digits,
+      altDigits,
       groupJid: remoteJid,
       groupName: grupoNome || "Club Casalzaum",
       scheduledAt: nowMs + delayMs,
@@ -196,6 +209,35 @@ async function processarFilaSaida() {
   // Revalida cooldown caso tenha sido disparado por outro caminho
   const prev = store.sentByNumber[item.digits];
   if (prev?.lastSentAt && br.nowMs - Number(prev.lastSentAt) < COOLDOWN_MS) {
+    saveData(store);
+    return;
+  }
+
+  // Só envia se a pessoa saiu de TODOS os grupos da comunidade.
+  // Se ainda estiver em algum grupo oficial, cancela sem gastar cooldown/cota:
+  // quando ela sair do último grupo, um novo evento agenda a pesquisa.
+  let aindaNaComunidade = null;
+  try {
+    aindaNaComunidade = await pessoaAindaEmGrupoOficial(
+      liveSocket,
+      [item.digits, onlyNumbers(item.jid), ...(item.altDigits || [])],
+      { ignorarGrupoJids: IGNORED_GROUP_JIDS }
+    );
+  } catch (err) {
+    const tentativas = Number(item.tentativasVerificacao || 0) + 1;
+    if (tentativas <= 8) {
+      item.tentativasVerificacao = tentativas;
+      item.scheduledAt = br.nowMs + 15 * 60 * 1000;
+      store.pending.push(item);
+      warningLog(`[ExitFeedback] Não consegui verificar se ${item.digits} ainda está na comunidade (${err.message}); reagendado (tentativa ${tentativas}/8).`);
+    } else {
+      warningLog(`[ExitFeedback] Pesquisa descartada para ${item.digits}: verificação de comunidade falhou 8 vezes (${err.message}).`);
+    }
+    saveData(store);
+    return;
+  }
+  if (aindaNaComunidade) {
+    infoLog(`[ExitFeedback] Pesquisa cancelada para ${item.digits}: ainda está no grupo "${aindaNaComunidade.grupoNome}". Só envia se sair de todos os grupos da comunidade.`);
     saveData(store);
     return;
   }
@@ -292,5 +334,5 @@ export function iniciarPesquisaSaida(socket) {
   if (typeof intervalHandle.unref === "function") {
     intervalHandle.unref();
   }
-  infoLog("[ExitFeedback] Pesquisa discreta de saída ativada (delay 10-15 min, janela 09h-21h30, cooldown 30d, máx 8/dia).");
+  infoLog("[ExitFeedback] Pesquisa discreta de saída ativada (delay 10-15 min, janela 09h-21h30, cooldown 30d, máx 8/dia, só se sair de todos os grupos da comunidade).");
 }

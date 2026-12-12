@@ -4,6 +4,11 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Carrega variáveis do .env (tokens de sincronização com o site etc.)
+try {
+  process.loadEnvFile(path.resolve(__dirname, "../.env"));
+} catch (_) {}
+
 // Prefixo padrão dos comandos.
 export const PREFIX = "!";
 

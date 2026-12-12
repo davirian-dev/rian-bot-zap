@@ -20,6 +20,41 @@ const __dirname = path.dirname(__filename);
 
 const ATIVIDADE_DB = path.resolve(__dirname, "../../database/atividade-membros.json");
 
+/** Chaves de dia/semana/mês no fuso de Brasília (America/Sao_Paulo) */
+export function chavesDataBR(hoje = new Date()) {
+  const diaKey = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(hoje);
+  const [ano, mes, dia] = diaKey.split("-").map(Number);
+  const dataBR = new Date(Date.UTC(ano, mes - 1, dia));
+  return {
+    diaKey,
+    semanaKey: `${ano}-W${getWeekNumber(dataBR)}`,
+    mesKey: `${ano}-${mes}`,
+  };
+}
+
+/**
+ * Resumo efetivo da atividade: zera contadores de dia/semana vencidos
+ * e recalcula Ativo/Observador na hora da leitura (sem depender do
+ * status gravado, que só muda quando a pessoa manda mensagem).
+ */
+export function resumoAtividade(reg) {
+  if (!reg) return { hoje: 0, semana: 0, total: 0, ativo: false };
+  const { diaKey, semanaKey } = chavesDataBR();
+  const hoje = reg.diaAtual === diaKey ? reg.mensagensDia || 0 : 0;
+  const semana = reg.semanaAtual === semanaKey ? reg.mensagensSemana || 0 : 0;
+  return {
+    hoje,
+    semana,
+    total: reg.totalMensagens || 0,
+    ativo: hoje >= 1 || semana >= 2,
+  };
+}
+
 // Controle de alerta para não floodar o grupo
 const alertaDebounceMap = new Map();
 
@@ -59,9 +94,7 @@ export function registrarAtividadeMensagem(webMessage) {
 
     const atividade = lerAtividadeMembros();
     const hoje = new Date();
-    const diaKey = hoje.toISOString().split("T")[0]; // YYYY-MM-DD
-    const semanaKey = `${hoje.getFullYear()}-W${getWeekNumber(hoje)}`;
-    const mesKey = `${hoje.getFullYear()}-${hoje.getMonth() + 1}`;
+    const { diaKey, semanaKey, mesKey } = chavesDataBR(hoje);
 
     if (!atividade[fone]) {
       atividade[fone] = {
@@ -155,9 +188,7 @@ export function registrarBonusEngajamento(
 
     const atividade = lerAtividadeMembros();
     const hoje = new Date(nowMs);
-    const diaKey = hoje.toISOString().split("T")[0];
-    const semanaKey = `${hoje.getFullYear()}-W${getWeekNumber(hoje)}`;
-    const mesKey = `${hoje.getFullYear()}-${hoje.getMonth() + 1}`;
+    const { diaKey, semanaKey, mesKey } = chavesDataBR(hoje);
 
     if (!atividade[fone]) {
       atividade[fone] = {

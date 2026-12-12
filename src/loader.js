@@ -15,6 +15,7 @@ import { errorLog, infoLog } from "./utils/logger.js";
 import { registrarEventoParticipante, iniciarRastreamentoGrupos } from "./services/groupMembersSaver.js";
 import { iniciarFollowUpLeads } from "./services/followUpService.js";
 import { iniciarPesquisaSaida } from "./services/exitFeedbackService.js";
+import { iniciarConvitePerfil } from "./services/profileInviteService.js";
 import { upsertSavedContacts, getSavedContactsCount } from "./services/savedContacts.js";
 import { rememberAudioSticker } from "./utils/audioSticker.js";
 import { resolveStealthRetry } from "./utils/stealthRetry.js";
@@ -73,6 +74,9 @@ export function load(socket) {
 
   // Inicia pesquisa discreta de saída voluntária no PV (com travas anti-ban)
   iniciarPesquisaSaida(socket);
+
+  // Inicia convite discreto para criar perfil (!setperfil) no PV, 2-3 min entre envios
+  iniciarConvitePerfil(socket);
 
   // Histórico inicial sincronizado (HistorySync): atualiza contatos salvos e apenas loga, NUNCA dispara mensagens automáticas
   socket.ev.on("messaging-history.set", async (data) => {

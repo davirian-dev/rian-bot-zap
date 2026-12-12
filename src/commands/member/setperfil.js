@@ -438,3 +438,5 @@ ${PREFIX}setperfil Luna, ela/dela, Salvador/BA, Criadora +18, Privacy e X, Permi
     );
   },
 };
+
+export { detectFreeOrderProfile, formatSituacaoCasal, syncPerfilParaSite };
