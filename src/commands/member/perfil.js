@@ -263,6 +263,9 @@ export default {
           `• Cidade/UF: *${ficha.cidade || "Não informada"}*\n` +
           (ficha.categoria ? `• Tipo: *${ficha.categoria}*\n` : "") +
           (situacaoCasalLabel ? `• Casal no grupo: *${situacaoCasalLabel}*\n` : "") +
+          (ficha.conjugeJid
+            ? `• Casal: @${targetLid.split("@")[0]} & @${String(ficha.conjugeJid).split("@")[0]}\n`
+            : "") +
           `• Perfil/Nicho: *${ficha.papelClub || ficha.nicho}*\n` +
           `• Interesses/Plataformas: *${ficha.extras || ficha.plataformas}*\n` +
           `• PV: *${ficha.pv || "Com permissão 🔒"}*\n` +
@@ -368,7 +371,7 @@ export default {
         image: imageBuffer,
         mimetype,
         caption: mensagem,
-        mentions: [targetLid],
+        mentions: ficha?.conjugeJid ? [targetLid, ficha.conjugeJid] : [targetLid],
       });
     } catch (error) {
       console.error(error);
