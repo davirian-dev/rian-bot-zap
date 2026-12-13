@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import fs from "node:fs";
 import { OWNER_LID, PREFIX } from "../../config.js";
 import { saveCreatorProfile } from "../../services/creatorProfiles.js";
 import {
@@ -38,6 +39,8 @@ async function syncPerfilParaSite(userDigits, saved) {
   const apiUrl = String(process.env.CLUB_COMUNIDADE_API_URL || "https://clubcasalzaum.vercel.app/api/comunidade").trim();
   const externalId = `wa-${createHash("sha256").update(String(userDigits)).digest("hex").slice(0, 16)}`;
   const pvLiberado = String(saved.pv || "").toLowerCase().includes("liberado");
+  let jornalVezes = 0;
+  try { jornalVezes = JSON.parse(fs.readFileSync("database/jornal-aparicoes.json", "utf-8")).counts[userDigits]?.vezes || 0; } catch (_) {}
   const payload = {
     acao: "sync_bot_perfil",
     externalId,
@@ -52,6 +55,7 @@ async function syncPerfilParaSite(userDigits, saved) {
       `PV: ${saved.pv}`,
       saved.extras ? `Sobre: ${saved.extras}` : "",
       saved.verificado ? "✅ Verificado(a) pela moderação" : "",
+      jornalVezes ? `🗞️ Jornal do Club: ${jornalVezes}x` : "",
     ].filter(Boolean).join(" • "),
     contato: "",
     autorizaPv: pvLiberado,
