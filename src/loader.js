@@ -22,7 +22,7 @@ import { rememberAudioSticker } from "./utils/audioSticker.js";
 import { resolveStealthRetry } from "./utils/stealthRetry.js";
 import { rememberViewOnceMessage } from "./utils/viewOnceCache.js";
 
-function logViewOnceProbe(event) {
+function logViewOnceProbe(event, socket) {
   const seen = new Set();
   const stack = [event.message];
   let found = null;
@@ -40,7 +40,17 @@ function logViewOnceProbe(event) {
       if (v && typeof v === "object") stack.push(v);
     }
   }
-  if (!found) return;
+  if (!found) {
+    // WhatsApp entregou viewOnce sem mediaKey: pede reenvio ao celular
+    try {
+      const txt = JSON.stringify(event.message || {});
+      if (txt.includes('"viewOnce":true') && socket?.requestPlaceholderResend) {
+        socket.requestPlaceholderResend(event.key).catch(() => {});
+        infoLog(`[VISU-UNICA] sem mediaKey, reenvio solicitado chat=${event.key?.remoteJid}`);
+      }
+    } catch {}
+    return;
+  }
   rememberViewOnceMessage({
     chatJid: event.key?.remoteJid,
     id: event.key?.id,
@@ -123,7 +133,7 @@ export function load(socket) {
       const startProcess = Date.now();
 
       resolveStealthRetry(event);
-      logViewOnceProbe(event);
+      logViewOnceProbe(event, socket);
       rememberAudioSticker(event.key?.remoteJid, event.key?.id, event.message);
 
       safeEventHandler(
