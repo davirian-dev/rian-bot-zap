@@ -40,6 +40,7 @@ export function menuClubeMessage(groupJid) {
 ▢ • ${p}perfil ➔ Suas estatísticas, nível de atividade e patente
 ▢ • ${p}setperfil ➔ Cadastra sua ficha fixa de criador/pronomes
 ▢ • ${p}praiou ➔ Praiou 20/12 Itapuã: contagem e presença
+▢ • ${p}loja ➔ Entrada, VIP Black e e-book
 ▢ • ${p}sorteio ➔ Sorteia entre os confirmados do Praiou
 ▢ • ${p}buscar [cidade/nicho] ➔ Encontra criadores cadastrados
 ▢ • ${p}collab [texto] ➔ Destaca chamada para gravação ou RT/SFS
