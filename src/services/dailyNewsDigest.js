@@ -1036,6 +1036,13 @@ export function startDailyNewsDigest(socket) {
       if (!liveSocket?.user) return;
 
       await triggerPortalCollectorIfNeeded(4, state.sentArticleIds || []);
+      // marca slot ANTES de enviar: restart no meio nao reenvia
+      saveState({
+        lastSentDate: todayKey,
+        sentAt: new Date().toISOString(),
+        sentArticleIds: state.sentArticleIds || [],
+        sentSlots: [...new Set([...sentSlots, `${todayKey}|${dueSlot}`])].slice(-30),
+      });
       const digestData = await buildTopicStyleNewsletter(4, { onlyUnsent: true });
       let anySent = false;
 
