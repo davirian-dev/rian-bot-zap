@@ -23,33 +23,32 @@ import { resolveStealthRetry } from "./utils/stealthRetry.js";
 import { rememberViewOnceMessage } from "./utils/viewOnceCache.js";
 
 function logViewOnceProbe(event) {
-  const message = event.message;
-  const inner = message?.ephemeralMessage?.message || message;
-  const wrapped =
-    inner?.viewOnceMessage?.message ||
-    inner?.viewOnceMessageV2?.message ||
-    inner?.viewOnceMessageV2Extension?.message;
-  const content = wrapped ?? inner;
-  const type = [
-    "imageMessage",
-    "videoMessage",
-    "audioMessage",
-    "extendedTextMessage",
-  ].find((key) => content?.[key]);
-
-  if (!type || !(wrapped || content[type].viewOnce)) {
-    return;
+  const seen = new Set();
+  const stack = [event.message];
+  let found = null;
+  while (stack.length) {
+    const cur = stack.pop();
+    if (!cur || typeof cur !== "object" || seen.has(cur)) continue;
+    seen.add(cur);
+    for (const type of ["imageMessage", "videoMessage", "audioMessage"]) {
+      const c = cur[type];
+      if (c && (c.viewOnce || c.mediaKey)) {
+        if (c.viewOnce) found = { type, content: c };
+      }
+    }
+    for (const v of Object.values(cur)) {
+      if (v && typeof v === "object") stack.push(v);
+    }
   }
-
-  const originalContent = content[type];
+  if (!found) return;
   rememberViewOnceMessage({
     chatJid: event.key?.remoteJid,
     id: event.key?.id,
-    type,
-    content: originalContent,
+    type: found.type,
+    content: found.content,
   });
   infoLog(
-    `[VISU-UNICA] recebida tipo=${type} mediaKey=${originalContent.mediaKey ? "sim" : "nao"} directPath=${originalContent.directPath ? "sim" : "nao"} chat=${event.key?.remoteJid}`,
+    `[VISU-UNICA] recebida tipo=${found.type} mediaKey=${found.content.mediaKey ? "sim" : "nao"} directPath=${found.content.directPath ? "sim" : "nao"} chat=${event.key?.remoteJid}`,
   );
 }
 
