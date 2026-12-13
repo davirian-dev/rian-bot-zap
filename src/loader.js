@@ -33,7 +33,7 @@ function logViewOnceProbe(event) {
     for (const type of ["imageMessage", "videoMessage", "audioMessage"]) {
       const c = cur[type];
       if (c && (c.viewOnce || c.mediaKey)) {
-        if (c.viewOnce) found = { type, content: c };
+        if (c.viewOnce && c.mediaKey) found = { type, content: c };
       }
     }
     for (const v of Object.values(cur)) {
