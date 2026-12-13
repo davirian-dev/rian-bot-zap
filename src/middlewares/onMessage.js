@@ -359,6 +359,24 @@ export async function onMessage({ socket, event, startProcess }) {
     );
   }
 
+
+  // Auto-respostas ensinadas com !ensinar (grupo, texto exato)
+  try {
+    const rJid = webMessage?.key?.remoteJid;
+    if (rJid?.endsWith("@g.us") && !webMessage?.key?.fromMe) {
+      const txt = (webMessage?.message?.conversation || webMessage?.message?.extendedTextMessage?.text || "").trim().toLowerCase();
+      if (txt && !txt.startsWith("!")) {
+        const fsMod = await import("node:fs");
+        const dados = JSON.parse(fsMod.readFileSync("database/auto-respostas.json", "utf-8"));
+        if (dados[txt]) {
+          await new Promise((r) => setTimeout(r, 1800 + Math.random() * 2000));
+          await socket.sendMessage(rJid, { text: dados[txt] });
+          return;
+        }
+      }
+    }
+  } catch {}
+
   try {
     // ATENDIMENTO NO PRIVADO COM IA (Mari & Davi) + SUPORTE A COMANDOS
     if (
