@@ -24,11 +24,12 @@ import { rememberViewOnceMessage } from "./utils/viewOnceCache.js";
 
 function logViewOnceProbe(event) {
   const message = event.message;
+  const inner = message?.ephemeralMessage?.message || message;
   const wrapped =
-    message?.viewOnceMessage?.message ||
-    message?.viewOnceMessageV2?.message ||
-    message?.viewOnceMessageV2Extension?.message;
-  const content = wrapped ?? message;
+    inner?.viewOnceMessage?.message ||
+    inner?.viewOnceMessageV2?.message ||
+    inner?.viewOnceMessageV2Extension?.message;
+  const content = wrapped ?? inner;
   const type = [
     "imageMessage",
     "videoMessage",
