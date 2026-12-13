@@ -391,11 +391,18 @@ export default {
         const moedas = eco[uidXP]?.moedas || 0;
         linhaXP = "\n⭐ *Nível XP:* " + nXP + " (" + xp + " XP, faltam " + (accXP + reqXP(nXP) - xp) + " pro " + (nXP + 1) + ")\n🪙 *Moedas:* " + moedas;
       } catch {}
-      const mensagem =
+      const perfilCompleto = /completo|full/i.test(fullArgs || "");
+      let mensagem =
         `👤 *PERFIL & ATIVIDADE*\n\n🏷️ *Membro:* @${targetLid.split("@")[0]}\n🎖️ *Cargo:* ${userRole}\n🏆 *Patente:* ${patente}\n📡 *Nível:* ${status}${linhaTempo}\n${blocoFicha}\n📊 *Estatísticas no Grupo:*\n• Hoje: *${hoje}* msg(s)${posicaoHoje ? ` — *#${posicaoHoje}* no ranking de hoje` : ""}\n• Semana: *${semana}* msg(s)${posicaoSemana ? ` — *#${posicaoSemana}* no ranking da semana` : ""}\n• Total registrado: *${total}* msg(s)${posicaoTotal ? ` — *#${posicaoTotal}* no ranking geral` : ""}` +
         linhaPatente + linhaXP +
         linhaJogos +
         linhaJornal;
+      if (!perfilCompleto) {
+        mensagem = mensagem.split("\n").filter((l) =>
+          !l.includes("Hoje:") && !l.includes("Semana:") &&
+          !l.includes("Visto por último") && !l.includes("Próxima patente")
+        ).join("\n") + "\n\n_Perfil completo: !perfil completo_";
+      }
 
       await sendSuccessReact();
 
