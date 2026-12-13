@@ -112,7 +112,7 @@ export default {
       targetLid = incomingMentions[0];
     } else if (isReply && replyJid) {
       targetLid = replyJid;
-    } else if (args[0]) {
+    } else if (args[0] && !/^(completo|full)$/i.test(args[0])) {
       const argDigits = onlyNumbers(args[0]);
       if (argDigits.length >= 8) {
         targetLid = `${argDigits}@lid`;
