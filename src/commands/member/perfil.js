@@ -376,9 +376,24 @@ export default {
         const tempo = dias >= 30 ? `${Math.floor(dias / 30)} mês(es)` : dias >= 7 ? `${Math.floor(dias / 7)} semana(s)` : `${dias} dia(s)`;
         linhaTempo += `\n📅 *No Club há:* ${tempo}${selo ? ` — ${selo}` : ""}`;
       }
+
+      let linhaXP = "";
+      try {
+        const fsXP = await import("node:fs");
+        const lev = JSON.parse(fsXP.readFileSync("database/leveling.json", "utf-8"));
+        let eco = {};
+        try { eco = JSON.parse(fsXP.readFileSync("database/economia-club.json", "utf-8")); } catch {}
+        const uidXP = targetLid.split("@")[0].replace(/\D/g, "");
+        const xp = lev.users?.[uidXP]?.xp || 0;
+        let nXP = 1, accXP = 0;
+        const reqXP = (x) => Math.round(100 * Math.pow(1.5, x - 1));
+        while (xp >= accXP + reqXP(nXP)) { accXP += reqXP(nXP); nXP++; }
+        const moedas = eco[uidXP]?.moedas || 0;
+        linhaXP = "\n⭐ *Nível XP:* " + nXP + " (" + xp + " XP, faltam " + (accXP + reqXP(nXP) - xp) + " pro " + (nXP + 1) + ")\n🪙 *Moedas:* " + moedas;
+      } catch {}
       const mensagem =
         `👤 *PERFIL & ATIVIDADE*\n\n🏷️ *Membro:* @${targetLid.split("@")[0]}\n🎖️ *Cargo:* ${userRole}\n🏆 *Patente:* ${patente}\n📡 *Nível:* ${status}${linhaTempo}\n${blocoFicha}\n📊 *Estatísticas no Grupo:*\n• Hoje: *${hoje}* msg(s)${posicaoHoje ? ` — *#${posicaoHoje}* no ranking de hoje` : ""}\n• Semana: *${semana}* msg(s)${posicaoSemana ? ` — *#${posicaoSemana}* no ranking da semana` : ""}\n• Total registrado: *${total}* msg(s)${posicaoTotal ? ` — *#${posicaoTotal}* no ranking geral` : ""}` +
-        linhaPatente +
+        linhaPatente + linhaXP +
         linhaJogos +
         linhaJornal;
 
