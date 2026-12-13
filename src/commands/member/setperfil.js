@@ -51,6 +51,7 @@ async function syncPerfilParaSite(userDigits, saved) {
       `Atuação: ${saved.papelClub || saved.nicho}`,
       `PV: ${saved.pv}`,
       saved.extras ? `Sobre: ${saved.extras}` : "",
+      saved.verificado ? "✅ Verificado(a) pela moderação" : "",
     ].filter(Boolean).join(" • "),
     contato: "",
     autorizaPv: pvLiberado,

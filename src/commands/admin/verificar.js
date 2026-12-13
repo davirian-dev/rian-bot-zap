@@ -64,6 +64,14 @@ ${PREFIX}verificar aprovar @membro`,
         verifiedAt: new Date().toISOString(),
       };
       saveVerificacoes(db);
+      try {
+        const perfisPath = path.resolve(__dirname, "../../../database/perfis-criadores.json");
+        const perfis = JSON.parse(fs.readFileSync(perfisPath, "utf-8") || "{}");
+        for (const [k, f] of Object.entries(perfis)) {
+          if (k === digits || onlyNumbers(f?.jid || "") === digits || (f?.telefonesAlt || []).some((t) => onlyNumbers(t) === digits)) f.verificado = true;
+        }
+        fs.writeFileSync(perfisPath, JSON.stringify(perfis, null, 2), "utf-8");
+      } catch (_) {}
 
       return await sendText(
         `✅ *VERIFICAÇÃO CONCLUÍDA!*\n\n@${targetJid.split("@")[0]} agora está *VERIFICADO(A) (+18)* no Club Casalzaum! 🔥🥂`,
@@ -84,7 +92,7 @@ ${PREFIX}verificar aprovar @membro`,
       `1️⃣ Envie uma *foto rápida (pode ser visualização única 1x)* segurando um papel escrito *"Club Casalzaum"* + a data de hoje;\n` +
       `2️⃣ *OU* envie o link do seu perfil verificado (Privacy, OnlyFans, X/Twitter ou Instagram ativo);\n` +
       `3️⃣ Envie diretamente para um dos administradores (Davi ou Mari).\n\n` +
-      `⚠️ _Seus dados são usados apenas para confirmação e nunca são compartilhados._`;
+      `⚠️ _A foto é só para conferência da moderação, é apagada depois e nunca é compartilhada. Não guardamos seu rosto._`;
 
     try {
       await socket.sendMessage(targetJid, { text: instrucoesPv });

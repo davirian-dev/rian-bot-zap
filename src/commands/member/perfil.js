@@ -255,6 +255,12 @@ export default {
       const patente = getPatente(total);
 
       const ficha = fichaFoto;
+      let verificado = !!ficha?.verificado;
+      try {
+        const verifs = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../database/verificacoes.json"), "utf-8") || "{}");
+        const ids = new Set([...candidatos, ...(ficha?.telefonesAlt || []).map((t) => onlyNumbers(t))]);
+        verificado = verificado || [...ids].some((d) => verifs[d]?.status === "verificado");
+      } catch (_) {}
       const situacaoCasalLabel =
         ficha?.situacaoCasal === "sem_esposa"
           ? "⚠️ Só o marido no grupo (esposa fora)"
@@ -265,7 +271,7 @@ export default {
               : "";
       const blocoFicha = ficha
         ? `\n✨ *FICHA NO CLUB:*\n` +
-          `• Nome: *${ficha.nomeArtistico}*\n` +
+          `• Nome: *${ficha.nomeArtistico}*${verificado ? " ✅ Verificado(a)" : ""}\n` +
           `• Pronomes: *${ficha.pronomes || "Não informado"}*\n` +
           `• Cidade/UF: *${ficha.cidade || "Não informada"}*\n` +
           (ficha.categoria ? `• Tipo: *${ficha.categoria}*\n` : "") +
