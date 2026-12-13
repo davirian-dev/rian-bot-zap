@@ -182,7 +182,7 @@ export function getAparicoesJornal(digitsList = []) {
   for (const canonico of canonicos) {
     const c = db.counts[canonico];
     if (c) {
-      vezes += c.vezes || 0;
+      vezes = Math.max(vezes, c.vezes || 0); // mesma pessoa, varios ids: nao somar
       if (c.ultimaData && (!ultimaData || c.ultimaData > ultimaData)) {
         ultimaData = c.ultimaData;
       }
