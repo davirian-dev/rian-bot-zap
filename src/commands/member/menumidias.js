@@ -21,6 +21,7 @@ export function menuMidiasMessage(groupJid) {
 ▢ • ${p}yt-mp4 [link] ➔ Baixa YouTube em MP4
 ▢ • ${p}yt-search [busca] ➔ Pesquisa vídeos no YouTube
 ▢ • ${p}instagram [link] ➔ Baixa fotos e Reels do Instagram
+▢ • ${p}tiktok [link] ➔ Baixa vídeo do TikTok
 ▢ • ${p}tik-tok [link] ➔ Baixa vídeos do TikTok sem marca d'água
 ▢ • ${p}tik-tok-audio [link] ➔ Baixa apenas o áudio do TikTok
 ▢ • ${p}facebook [link] ➔ Baixa vídeos do Facebook

@@ -37,7 +37,9 @@ export function menuClubeMessage(groupJid) {
 
 ╭━━⪩ 🎬 CRIADORES & COMUNIDADE ⪨━━
 ▢
-▢ • ${p}perfil ➔ Suas estatísticas, nível de atividade e patente
+▢ • ${p}perfil ➔ Ficha, patente, XP, moedas e selo ✅ Verificado
+▢ • ${p}perfil completo ➔ Tudo: rankings, sequência e visto por último
+▢ • ${p}aniversario DD/MM/AAAA ➔ Salva seu aniversário na ficha
 ▢ • ${p}setperfil ➔ Cadastra sua ficha fixa de criador/pronomes
 ▢ • ${p}praiou ➔ Praiou 20/12 Itapuã: contagem e presença
 ▢ • ${p}loja ➔ Entrada, VIP Black e e-book
@@ -52,6 +54,19 @@ export function menuClubeMessage(groupJid) {
 ▢ • ${p}rankativos ➔ Top 10 membros mais ativos da semana
 ▢
 ╰━━─「🎬」─━━
+
+╭━━⪩ ⭐ XP, MOEDAS & BRINCADEIRAS ⪨━━
+▢
+▢ • ${p}level ➔ Seu nível XP e quanto falta pro próximo
+▢ • ${p}rank ➔ Top 10 XP do grupo
+▢ • ${p}carteira ➔ Suas moedas do Club
+▢ • ${p}trabalhar ➔ Ganha 10–50 moedas (1x por hora)
+▢ • ${p}roleta [valor] ➔ Aposta moedas: dobra ou perde
+▢ • ${p}trocar destaque ➔ 500 moedas = destaque no Jornal
+▢ • ${p}quemtem ➔ Brincadeira: quem tem...? (sorteio no grupo)
+▢ • ${p}ensinar gatilho = resposta ➔ Ensina o bot a responder
+▢
+╰━━─「⭐」─━━
 
 ╭━━⪩ 🔞 CASALZAUM VIP & CONTEÚDOS ⪨━━
 ▢

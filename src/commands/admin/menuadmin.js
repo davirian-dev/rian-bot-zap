@@ -27,6 +27,10 @@ export function menuAdminMessage(groupJid) {
 ▢ • ${p}aprovar / ${p}aprovar-triagem ➔ Aprova triagem e envia links da Portaria
 ▢ • ${p}portaria ➔ Envia instruções e link da Portaria Oficial (Grupo de Espera)
 ▢ • ${p}verificar @membro ➔ Envia passo a passo de validação +18 no PV
+▢ • ${p}verificar aprovar @membro ➔ Dá o selo ✅ Verificado na ficha
+▢ • ${p}leveling 1/0 ➔ Liga/desliga o XP do grupo
+▢ • ${p}indicacao ➔ Controle de indicações dos admins
+▢ • ${p}oferta add ➔ Cadastra oferta no catálogo de promoções
 ▢ • ${p}pv ➔ Orientações de print, bloqueio e denúncia contra invasão de PV
 ▢ • ${p}anuncio-vip ➔ Dispara comunicado oficial de vendas do Club Casalzaum
 ▢ • ${p}membros ➔ Relatório de membros e controle de vencimentos (6M / 1 Ano)

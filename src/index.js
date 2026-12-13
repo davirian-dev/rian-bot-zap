@@ -79,6 +79,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { connect } from "./connection.js";
 import { startDailyNewsDigest } from "./services/dailyNewsDigest.js";
+import { startRankingXpSync } from "./services/rankingXpSync.js";
 import { iniciarQuebraGeloIaGrupos } from "./services/groupAi.js";
 import { startNightlyNewspaper } from "./services/nightlyNewspaper.js";
 import { startWeeklyAgenda } from "./services/weeklyAgenda.js";
@@ -136,6 +137,7 @@ async function startBot() {
 
     const socket = await connect();
     startDailyNewsDigest(socket);
+    startRankingXpSync();
     // startNightlyNewspaper(socket); // Desativado a pedido do usuário (jornal do grupo feito manualmente)
     startWeeklyAgenda(socket);
     // iniciarQuebraGeloIaGrupos(socket); // Desativado a pedido do usuário

@@ -49,6 +49,8 @@ function norm(s) {
 
 export function ehPostJornal(texto) {
   const t = norm(texto);
+  // Cartao !perfil cita o Jornal, mas nao e edicao
+  if (t.includes("perfil & atividade") || t.includes("no jornal do club: apareceu")) return false;
   return (
     t.includes("club casalzaum news") ||
     t.includes("jornal do club") ||
