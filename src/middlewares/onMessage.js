@@ -559,6 +559,7 @@ export async function onMessage({ socket, event, startProcess }) {
         } catch (_) {}
 
         const respostaTriagem = responderTriagemOficial(remoteJid, trimmed);
+        await new Promise((r) => setTimeout(r, 1800 + Math.floor(Math.random() * 2000))); // delay humano anti-ban
         if (respostaTriagem && respostaTriagem.trim()) {
           recordMessage(remoteJid, "assistant", respostaTriagem);
           const sentMsg = await socket.sendMessage(remoteJid, {
