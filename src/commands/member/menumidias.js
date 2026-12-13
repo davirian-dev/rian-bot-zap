@@ -62,6 +62,10 @@ export function menuMidiasMessage(groupJid) {
 ▢ • ${p}meu-lid ➔ Descobre seu LID interno do WhatsApp
 ▢ • ${p}info [comando] ➔ Explica uso e detalhes de qualquer comando
 ▢ • ${p}ping ➔ Verifica latência e tempo de resposta do bot
+▢ • ${p}linkgp ➔ Link de convite do grupo
+▢ • ${p}react 🔥 ➔ Reage na mensagem respondida
+▢ • ${p}resultado ➔ Resultado da Mega-Sena
+▢ • ${p}toimg ➔ Figurinha virada imagem
 ▢ • ${p}exemplos ➔ Menu técnico de exemplos interativos (botões, listas, etc.)
 ▢
 ╰━━─「🛠️」─━━
