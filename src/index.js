@@ -135,8 +135,7 @@ async function startBot() {
     await runFirstInstallSetup();
 
     const socket = await connect();
-    // Giro Liberal pausado a pedido de Davi em 13/12/2026 (enviou 3x)
-    // startDailyNewsDigest(socket);
+    startDailyNewsDigest(socket);
     // startNightlyNewspaper(socket); // Desativado a pedido do usuário (jornal do grupo feito manualmente)
     startWeeklyAgenda(socket);
     // iniciarQuebraGeloIaGrupos(socket); // Desativado a pedido do usuário
