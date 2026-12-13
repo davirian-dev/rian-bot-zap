@@ -22,33 +22,43 @@ import { rememberAudioSticker } from "./utils/audioSticker.js";
 import { resolveStealthRetry } from "./utils/stealthRetry.js";
 import { rememberViewOnceMessage } from "./utils/viewOnceCache.js";
 
-function logViewOnceProbe(event) {
-  const message = event.message;
-  const wrapped =
-    message?.viewOnceMessage?.message ||
-    message?.viewOnceMessageV2?.message ||
-    message?.viewOnceMessageV2Extension?.message;
-  const content = wrapped ?? message;
-  const type = [
-    "imageMessage",
-    "videoMessage",
-    "audioMessage",
-    "extendedTextMessage",
-  ].find((key) => content?.[key]);
-
-  if (!type || !(wrapped || content[type].viewOnce)) {
+function logViewOnceProbe(event, socket) {
+  const seen = new Set();
+  const stack = [event.message];
+  let found = null;
+  while (stack.length) {
+    const cur = stack.pop();
+    if (!cur || typeof cur !== "object" || seen.has(cur)) continue;
+    seen.add(cur);
+    for (const type of ["imageMessage", "videoMessage", "audioMessage"]) {
+      const c = cur[type];
+      if (c && (c.viewOnce || c.mediaKey)) {
+        if (c.viewOnce && c.mediaKey) found = { type, content: c };
+      }
+    }
+    for (const v of Object.values(cur)) {
+      if (v && typeof v === "object") stack.push(v);
+    }
+  }
+  if (!found) {
+    // WhatsApp entregou viewOnce sem mediaKey: pede reenvio ao celular
+    try {
+      const txt = JSON.stringify(event.message || {});
+      if (txt.includes('"viewOnce":true') && socket?.requestPlaceholderResend) {
+        socket.requestPlaceholderResend(event.key).catch(() => {});
+        infoLog(`[VISU-UNICA] sem mediaKey, reenvio solicitado chat=${event.key?.remoteJid}`);
+      }
+    } catch {}
     return;
   }
-
-  const originalContent = content[type];
   rememberViewOnceMessage({
     chatJid: event.key?.remoteJid,
     id: event.key?.id,
-    type,
-    content: originalContent,
+    type: found.type,
+    content: found.content,
   });
   infoLog(
-    `[VISU-UNICA] recebida tipo=${type} mediaKey=${originalContent.mediaKey ? "sim" : "nao"} directPath=${originalContent.directPath ? "sim" : "nao"} chat=${event.key?.remoteJid}`,
+    `[VISU-UNICA] recebida tipo=${found.type} mediaKey=${found.content.mediaKey ? "sim" : "nao"} directPath=${found.content.directPath ? "sim" : "nao"} chat=${event.key?.remoteJid}`,
   );
 }
 
@@ -123,7 +133,7 @@ export function load(socket) {
       const startProcess = Date.now();
 
       resolveStealthRetry(event);
-      logViewOnceProbe(event);
+      logViewOnceProbe(event, socket);
       rememberAudioSticker(event.key?.remoteJid, event.key?.id, event.message);
 
       safeEventHandler(

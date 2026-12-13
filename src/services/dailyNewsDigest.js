@@ -460,6 +460,15 @@ function isSimilarTitle(title, existingTitles) {
   return false;
 }
 
+
+async function resolverLinkDireto(url) {
+  try {
+    if (!url || !url.includes("news.google.com")) return url;
+    const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(8000) });
+    return res.url && !res.url.includes("news.google.com") ? res.url : url;
+  } catch { return url; }
+}
+
 export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
   const excluded = new Set((excludeIds || []).map(String));
   const feeds = [
@@ -572,6 +581,7 @@ export async function fetchRealNewsFromRss(maxItems = 5, excludeIds = []) {
   // Tenta extrair foto real (og:image) das notícias selecionadas até encontrar
   for (const item of picked) {
     if (!picked.some((p) => p.image_url)) {
+      item.original_url = await resolverLinkDireto(item.original_url);
       const img = await fetchOgImage(item.original_url);
       if (img) item.image_url = img;
     }
@@ -1036,6 +1046,13 @@ export function startDailyNewsDigest(socket) {
       if (!liveSocket?.user) return;
 
       await triggerPortalCollectorIfNeeded(4, state.sentArticleIds || []);
+      // marca slot ANTES de enviar: restart no meio nao reenvia
+      saveState({
+        lastSentDate: todayKey,
+        sentAt: new Date().toISOString(),
+        sentArticleIds: state.sentArticleIds || [],
+        sentSlots: [...new Set([...sentSlots, `${todayKey}|${dueSlot}`])].slice(-30),
+      });
       const digestData = await buildTopicStyleNewsletter(4, { onlyUnsent: true });
       let anySent = false;
 

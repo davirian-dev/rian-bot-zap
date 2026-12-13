@@ -359,6 +359,51 @@ export async function onMessage({ socket, event, startProcess }) {
     );
   }
 
+
+  // Auto-respostas ensinadas com !ensinar (grupo, texto exato)
+  try {
+    const rJid = webMessage?.key?.remoteJid;
+    if (rJid?.endsWith("@g.us") && !webMessage?.key?.fromMe) {
+      const txt = (webMessage?.message?.conversation || webMessage?.message?.extendedTextMessage?.text || "").trim().toLowerCase();
+      if (txt && !txt.startsWith("!")) {
+        const fsMod = await import("node:fs");
+        const dados = JSON.parse(fsMod.readFileSync("database/auto-respostas.json", "utf-8"));
+        if (dados[txt]) {
+          await new Promise((r) => setTimeout(r, 1800 + Math.random() * 2000));
+          await socket.sendMessage(rJid, { text: dados[txt] });
+          return;
+        }
+      }
+    }
+  } catch {}
+
+
+  // XP leveling (1 XP/msg, máx a cada 30s, só grupo com leveling ligado)
+  try {
+    const rJid2 = webMessage?.key?.remoteJid;
+    if (rJid2?.endsWith("@g.us") && !webMessage?.key?.fromMe) {
+      const fsMod2 = await import("node:fs");
+      const d = JSON.parse(fsMod2.readFileSync("database/leveling.json", "utf-8"));
+      if (d.enabled?.[rJid2]) {
+        const uid = String(webMessage?.key?.participant || "").replace(/\D/g, "");
+        if (uid) {
+          const u = d.users[uid] || { xp: 0, ultimo: 0, nome: webMessage?.pushName || "Membro" };
+          if (Date.now() - u.ultimo >= 30000) {
+            const antes = u.xp; u.xp += 1; u.ultimo = Date.now(); u.nome = webMessage?.pushName || u.nome;
+            d.users[uid] = u;
+            fsMod2.writeFileSync("database/leveling.json", JSON.stringify(d, null, 2));
+            let n = 1, acc = 0;
+            const req = (x) => Math.round(100 * Math.pow(1.5, x - 1));
+            while (antes >= acc + req(n)) { acc += req(n); n++; }
+            if (u.xp >= acc + req(n)) {
+              await socket.sendMessage(rJid2, { text: `⭐ ${u.nome} subiu pro nível ${n + 1}!` });
+            }
+          }
+        }
+      }
+    }
+  } catch {}
+
   try {
     // ATENDIMENTO NO PRIVADO COM IA (Mari & Davi) + SUPORTE A COMANDOS
     if (
@@ -559,6 +604,7 @@ export async function onMessage({ socket, event, startProcess }) {
         } catch (_) {}
 
         const respostaTriagem = responderTriagemOficial(remoteJid, trimmed);
+        await new Promise((r) => setTimeout(r, 1800 + Math.floor(Math.random() * 2000))); // delay humano anti-ban
         if (respostaTriagem && respostaTriagem.trim()) {
           recordMessage(remoteJid, "assistant", respostaTriagem);
           const sentMsg = await socket.sendMessage(remoteJid, {
