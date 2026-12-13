@@ -44,7 +44,7 @@ async function praiou(socket, state) {
   const jid = geralJid(); if (!jid) return;
   const texto = dias === 0
     ? "🏖️ *É HOJE! PRAIOU DO CLUB* em Itapuã! Quem confirmou, se organiza e bora 🥂"
-    : `🏖️ *PRAIOU DO CLUB* — faltam *${dias} dia(s)*! Domingo 20/12 em Itapuã. Quem vai? Confirma aí 👇`;
+    : `🏖️ *PRAIOU DO CLUB* — faltam *${dias} dia(s)*! Domingo 20/12, 14h, Farol de Itapuã. Quem vai? Confirma aí 👇`;
   await socket.sendMessage(jid, { text: texto });
   state.praiou = hojeKey(); salvarState(state);
   infoLog("[Melhorias] contagem Praiou postada");
@@ -152,7 +152,7 @@ async function enquetePraiou(socket, state) {
   const jid = geralJid(); if (!jid) return;
   await socket.sendMessage(jid, {
     poll: {
-      name: "🏖️ PRAIOU AMANHÃ (20/12) em Itapuã — você vai?",
+      name: "🏖️ PRAIOU AMANHÃ (20/12) 14h no Farol de Itapuã — você vai?",
       values: ["Vamos! 🏖️", "Não posso 😢", "Talvez 🤔"],
       selectableCount: 1,
     },

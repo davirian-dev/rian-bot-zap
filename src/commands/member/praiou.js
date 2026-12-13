@@ -24,7 +24,8 @@ export default {
     }
     const total = Object.keys(dados).length;
     await sendReply(
-      `🏖️ *PRAIOU DO CLUB*\n\n📅 Domingo, 20/12/2026 em Itapuã\n⏳ Faltam *${dias} dia(s)*\n✅ Confirmados: *${total}*\n\nPra confirmar presença: *${PREFIX}praiou confirmar*`
+      `🏖️ *PRAIOU DO CLUB*\n\n📅 Domingo, 20/12/2026, às 14h
+📍 Farol de Itapuã\n⏳ Faltam *${dias} dia(s)*\n✅ Confirmados: *${total}*\n\nPra confirmar presença: *${PREFIX}praiou confirmar*`
     );
   },
 };
