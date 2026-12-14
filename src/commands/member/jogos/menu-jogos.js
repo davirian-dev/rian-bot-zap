@@ -85,6 +85,18 @@ export function menuJogosMessage(groupJid) {
 ▢
 ╰━━─「🌶️」─━━
 
+╭━━⪩ 🎮 GAMER & PROMOÇÕES ⪨━━
+▢
+▢ • ${p}epicgratis ➔ Jogos grátis da semana na Epic Games
+▢ • ${p}promojogo [jogo] ➔ Top promoções de jogos PC
+▢ • ${p}steam [jogo] ➔ Preço, nota e jogadores online na Steam
+▢ • ${p}aovivo / ${p}jogoshoje / ${p}tabela ➔ Futebol ao vivo, jogos do dia e classificação
+▢ • ${p}minecraft [ip] / ${p}pokemon [nome] / ${p}fortnite ➔ Servidor MC, Pokédex e loja Fortnite
+▢ • ${p}aptoide [app] ➔ Busca APK Android (link direto)
+▢ • ${p}anime [nome] ➔ Ficha de anime e onde assistir
+▢
+╰━━─「🎮」─━━
+
 ╭━━⪩ 📖 COMO USAR OS JOGOS ⪨━━
 ▢
 ▢ • *Votação no grupo:* mande *${p}eununca*, *${p}faria* ou *${p}voceprefere* e reaja com os emojis da mensagem.
