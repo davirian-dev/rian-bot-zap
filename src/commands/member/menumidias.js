@@ -59,6 +59,10 @@ export function menuMidiasMessage(groupJid) {
 ▢ • ${p}horoscopo [signo] ➔ Horóscopo diário com imagem
 ▢ • ${p}dolar ➔ Cotação em tempo real de Dólar, Euro e Bitcoin
 ▢ • ${p}letra [música] ➔ Busca letra completa de qualquer música
+▢ • ${p}anime [nome] ➔ Ficha de anime com capa, nota e sinopse
+▢ • ${p}dorama [nome] ➔ Ficha de dorama com capa e sinopse
+▢ • ${p}gimage [tema] ➔ Busca e manda uma imagem do tema
+▢ • ${p}googlesearch [tema] ➔ Pesquisa com resultados e links
 ▢ • ${p}cep [número] ➔ Consulta endereço por CEP
 ▢ • ${p}meu-lid ➔ Descobre seu LID interno do WhatsApp
 ▢ • ${p}info [comando] ➔ Explica uso e detalhes de qualquer comando

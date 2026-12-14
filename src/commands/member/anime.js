@@ -1,0 +1,131 @@
+import { PREFIX } from "../../config.js";
+
+const STATUS = {
+  FINISHED: "Finalizado",
+  RELEASING: "Em lançamento",
+  NOT_YET_RELEASED: "Ainda não lançado",
+  CANCELLED: "Cancelado",
+  HIATUS: "Em hiato",
+};
+
+const FORMATS = {
+  TV: "TV",
+  TV_SHORT: "TV curta",
+  MOVIE: "Filme",
+  SPECIAL: "Especial",
+  OVA: "OVA",
+  ONA: "ONA",
+  MUSIC: "Música",
+};
+
+const GENRES = {
+  Action: "Ação",
+  Adventure: "Aventura",
+  Comedy: "Comédia",
+  Drama: "Drama",
+  Fantasy: "Fantasia",
+  Horror: "Terror",
+  Mystery: "Mistério",
+  Romance: "Romance",
+  "Sci-Fi": "Ficção científica",
+  "Slice of Life": "Slice of Life",
+  Sports: "Esportes",
+  Supernatural: "Sobrenatural",
+  Thriller: "Suspense",
+  Psychological: "Psicológico",
+  Mecha: "Mecha",
+  Music: "Música",
+};
+
+function cleanText(text, max = 350) {
+  const clean = (text || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean.length > max ? `${clean.slice(0, max).trim()}…` : clean;
+}
+
+async function searchAnime(query) {
+  const graphql = `query ($search: String) {
+    Page(perPage: 5) {
+      media(search: $search, type: ANIME, isAdult: false, sort: SEARCH_MATCH) {
+        title { romaji english }
+        averageScore
+        episodes
+        seasonYear
+        status
+        format
+        genres
+        description(asHtml: false)
+        coverImage { large }
+        siteUrl
+      }
+    }
+  }`;
+  const r = await fetch("https://graphql.anilist.co", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ query: graphql, variables: { search: query } }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!r.ok) throw new Error(`AniList ${r.status}`);
+  const data = await r.json();
+  return data?.data?.Page?.media || [];
+}
+
+export default {
+  name: "anime",
+  description: "Busca anime e mostra ficha com capa, nota e sinopse",
+  commands: ["anime"],
+  usage: `${PREFIX}anime kimetsu no yaiba`,
+  handle: async ({ fullArgs, sendReply, sendImageFromURL }) => {
+    const query = (fullArgs || "").trim();
+    if (!query) {
+      return sendReply(`🎌 Usa: *${PREFIX}anime nome do anime*\nEx.: *${PREFIX}anime kimetsu no yaiba*`);
+    }
+
+    let results;
+    try {
+      results = await searchAnime(query);
+    } catch {
+      return sendReply("🎌 Não consegui buscar anime agora. Tenta de novo em instantes.");
+    }
+    if (!results.length) {
+      return sendReply(`🎌 Nenhum anime encontrado pra *${query}*. Confere o nome e tenta de novo.`);
+    }
+
+    const anime = results[0];
+    const title = anime.title?.romaji || anime.title?.english || query;
+    const english =
+      anime.title?.english && anime.title.english !== title ? `\n🇺🇸 ${anime.title.english}` : "";
+    const score = anime.averageScore ? `⭐ ${(anime.averageScore / 10).toFixed(1)}/10` : "⭐ sem nota";
+    const genres = (anime.genres || []).map((g) => GENRES[g] || g).join(", ");
+    const synopsis = cleanText(anime.description);
+    const others = results
+      .slice(1)
+      .map((a, i) => `${i + 2}. ${a.title?.romaji || a.title?.english}${a.seasonYear ? ` (${a.seasonYear})` : ""}`)
+      .join("\n");
+
+    const text =
+      `🎌 *${title}*${english}\n` +
+      `${score} • 📺 ${anime.episodes ? `${anime.episodes} episódio(s)` : "episódios a confirmar"}` +
+      `${anime.seasonYear ? ` • 📅 ${anime.seasonYear}` : ""}\n` +
+      `🎬 ${FORMATS[anime.format] || anime.format || "Anime"} • ${STATUS[anime.status] || anime.status || ""}` +
+      (genres ? `\n🏷️ ${genres}` : "") +
+      (synopsis ? `\n\n📖 ${synopsis}` : "") +
+      (anime.siteUrl ? `\n\n🔗 ${anime.siteUrl}` : "") +
+      (others ? `\n\n*Outros resultados:*\n${others}` : "");
+
+    if (anime.coverImage?.large && sendImageFromURL) {
+      try {
+        return await sendImageFromURL(anime.coverImage.large, text);
+      } catch {
+        // Se a capa falhar, manda só o texto.
+      }
+    }
+    return sendReply(text);
+  },
+};
