@@ -405,6 +405,7 @@ Sua mensagem foi apagada.
   }
 
   try {
+    try { const fs2 = await import("node:fs"); const db = "database/uso-comandos.json"; let u = {}; try { u = JSON.parse(fs2.readFileSync(db, "utf-8")); } catch {} u[command?.name] = (u[command?.name] || 0) + 1; fs2.writeFileSync(db, JSON.stringify(u, null, 2)); } catch {}
     await command.handle({
       ...paramsHandler,
       type,
