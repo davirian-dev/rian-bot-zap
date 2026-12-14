@@ -12,6 +12,6 @@ export default {
     const { participants } = await socket.groupMetadata(remoteJid);
     const mentions = participants.map(({ id }) => id);
     await sendReact("📢");
-    await sendText(`📢 Marcando todos!\n\n${fullArgs}`, mentions);
+    await sendText(fullArgs, mentions);
   },
 };
