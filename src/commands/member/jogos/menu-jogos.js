@@ -91,6 +91,7 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}promojogo [jogo] ➔ Top promoções de jogos PC
 ▢ • ${p}steam [jogo] ➔ Preço, nota e jogadores online na Steam
 ▢ • ${p}aovivo / ${p}jogoshoje / ${p}tabela ➔ Futebol ao vivo, jogos do dia e classificação
+▢ • ${p}artilharia [liga] / ${p}proximojogo [time] / ${p}ultimosjogos [time] ➔ Artilharia, próximo jogo e últimos resultados
 ▢ • ${p}minecraft [ip] / ${p}pokemon [nome] / ${p}fortnite ➔ Servidor MC, Pokédex e loja Fortnite
 ▢ • ${p}aptoide [app] ➔ Busca APK Android (link direto)
 ▢ • ${p}anime [nome] ➔ Ficha de anime e onde assistir
