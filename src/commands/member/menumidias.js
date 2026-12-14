@@ -50,7 +50,6 @@ export function menuMidiasMessage(groupJid) {
 
 ╭━━⪩ 🛠️ UTILITÁRIOS ⪨━━
 ▢
-▢ • ${p}revelar ➔ Revela mídia ou texto de visualização única (1x)
 ▢ • ${p}gerar-link ➔ Gera link direto para arquivos e fotos
 ▢ • ${p}removebg ➔ Remove o fundo de uma imagem
 ▢ • ${p}topdf [nome] ➔ Converte uma imagem em arquivo PDF
