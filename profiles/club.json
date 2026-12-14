@@ -1,0 +1,20 @@
+{
+  "id": "club",
+  "botName": "Club Casalzaum",
+  "botEmoji": "👑",
+  "prefix": "!",
+  "modules": ["core", "club", "futebol", "gamer", "ia", "midia", "jogos"],
+  "backgroundJobs": {
+    "groupTracking": true,
+    "leadFollowUp": true,
+    "exitFeedback": true,
+    "dailyNewsDigest": true,
+    "weeklyAgenda": true
+  },
+  "menu": {
+    "style": "club",
+    "image": "takeshi-bot.png",
+    "footerTip": "Digite *{prefix}info [comando]* para ver como usar qualquer comando específico."
+  },
+  "disabledCommands": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "padrao",
+  "botName": "Davi Bot",
+  "botEmoji": "🤖",
+  "prefix": "!",
+  "modules": ["core", "ia", "midia", "jogos"],
+  "backgroundJobs": {
+    "groupTracking": true,
+    "leadFollowUp": false,
+    "exitFeedback": false,
+    "dailyNewsDigest": false,
+    "weeklyAgenda": false
+  },
+  "menu": {
+    "style": "generic",
+    "image": "takeshi-bot.png",
+    "footerTip": "Digite *{prefix}info [comando]* para ver como usar qualquer comando específico."
+  },
+  "disabledCommands": []
+}
