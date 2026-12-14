@@ -21,6 +21,7 @@ export const MENU_SELECTABLE_COMMANDS = Object.freeze([
   "bolao",
   "alerta",
   "menugamer",
+  "wishlist",
   "menufutebol",
 ]);
 

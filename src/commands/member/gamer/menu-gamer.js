@@ -18,6 +18,9 @@ export default {
         `• *${p}jogosgratis* ➔ Jogos grátis ativos (Epic, Steam, PC)\n` +
         `• *${p}promojogo* [jogo] / *${p}promogamer* [nome] ➔ Promoções e descontos de jogos\n` +
         `• *${p}steam* [jogo] ➔ Preço, nota e jogadores online na Steam\n` +
+        `• *${p}jogo* [nome] ➔ Ficha do jogo: capa, nota, tempo pra zerar (RAWG)\n` +
+        `• *${p}live* [canal] ➔ Canal da Twitch ao vivo? Jogo e espectadores\n` +
+        `• *${p}wishlist add* [jogo] ➔ Aviso no PV quando baixar de preço ou ficar grátis\n` +
         `• *${p}minecraft* [ip] / *${p}pokemon* [nome] / *${p}fortnite* ➔ Servidor MC, Pokédex e loja Fortnite\n` +
         `• *${p}squad* ➔ Montar lobby/fila para jogar em grupo\n` +
         `• *${p}sorteartimes* ➔ Dividir jogadores em 2 times (x5/x4)\n` +

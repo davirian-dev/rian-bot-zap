@@ -57,6 +57,9 @@ export function menuDonoMessages(groupJid) {
 ▢ • ${p}set-gemini-api-key [chave] ➔ Chave da API do Gemini
 ▢ • ${p}setlinkertoken [token] ➔ Token da API do Linker
 ▢ • ${p}setspiderapitoken [token] ➔ Token da API do Spider X
+▢ • RAWG_API_KEY no .env ➔ Liga o ${p}jogo (chave grátis em rawg.io/apidocs; na versão aluguel, chave própria do cliente)
+▢ • TWITCH_CLIENT_ID/SECRET no .env ➔ Liga o ${p}live (app em dev.twitch.tv/console, exige 2FA; idem aluguel)
+▢ • ${p}wishlist ➔ Aviso de preço só no PV de quem cadastrou (teto 10 jogos, 5 avisos/dia, checagem 11h/19h)
 ▢
 ╰━━─「🔑」─━━
 

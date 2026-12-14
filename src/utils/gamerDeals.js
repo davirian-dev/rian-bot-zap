@@ -141,6 +141,46 @@ export async function getUsdBrl() {
   return null;
 }
 
+// Melhor preço atual de um jogo específico (CheapShark /games + detalhe
+// da oferta). Usado pela wishlist: diferente de getCheapSharkDeals, acha
+// o jogo mesmo fora de promoção. Retorna null se não encontrar.
+export async function getCheapSharkBestPrice(title) {
+  const query = String(title || "").trim();
+  if (!query) return null;
+  const games = await fetchJson(
+    `https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(query)}&limit=10`
+  );
+  if (!Array.isArray(games) || !games.length) return null;
+
+  const q = query.toLowerCase();
+  const score = (g) => {
+    const t = String(g.external || "").toLowerCase();
+    return t === q ? 100 : t.startsWith(q) ? 60 : t.includes(q) ? 40 : 0;
+  };
+  const best = [...games].sort((a, b) => score(b) - score(a))[0];
+  if (!best?.cheapestDealID) return null;
+
+  const [deal, stores] = await Promise.all([
+    fetchJson(
+      `https://www.cheapshark.com/api/1.0/deals?id=${encodeURIComponent(best.cheapestDealID)}`
+    ).catch(() => null),
+    cheapSharkStores(),
+  ]);
+  const info = deal?.gameInfo || {};
+  const salePrice = Number(info.salePrice ?? best.cheapest);
+  if (!Number.isFinite(salePrice)) return null;
+
+  return {
+    title: info.name || best.external || query,
+    gameID: best.gameID,
+    store: stores.get(String(info.storeID)) || (info.storeID ? `Loja ${info.storeID}` : null),
+    salePrice,
+    normalPrice: Number(info.retailPrice) || null,
+    thumb: info.thumb || best.thumb || null,
+    url: `https://www.cheapshark.com/redirect?dealID=${best.cheapestDealID}`,
+  };
+}
+
 export function formatBrl(value) {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }

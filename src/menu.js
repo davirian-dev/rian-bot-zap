@@ -93,6 +93,7 @@ export function menuListPayload(groupJid) {
           row("bolao", "⚽ Bolão", "Bolão manual e automático da rodada"),
           row("alerta", "🔔 Alerta de jogo", "Aviso no PV do jogo do seu time"),
           row("menugamer", "🎮 Menu Gamer", "Promoções, squad, torneio & mangá"),
+          row("wishlist", "🎮 Minha wishlist", "Jogos que você quer em promoção"),
           row("menufutebol", "⚽ Menu Futebol", "Ao vivo, tabela, artilharia & bolão"),
         ],
       },

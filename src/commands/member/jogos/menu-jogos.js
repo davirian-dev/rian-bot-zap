@@ -98,6 +98,8 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}epicgratis ➔ Jogos grátis da semana na Epic Games
 ▢ • ${p}promojogo [jogo] ➔ Top promoções de jogos PC
 ▢ • ${p}steam [jogo] ➔ Preço, nota e jogadores online na Steam
+▢ • ${p}jogo [nome] / ${p}live [canal] ➔ Ficha do jogo (RAWG) e live da Twitch
+▢ • ${p}wishlist add [jogo] ➔ Aviso no PV quando baixar de preço ou ficar grátis
 ▢ • ${p}aovivo / ${p}jogoshoje / ${p}tabela ➔ Futebol ao vivo, jogos do dia e classificação
 ▢ • ${p}brasileirao ➔ Jogos do Brasileirão (hoje ou próxima rodada)
 ▢ • ${p}artilharia [liga] / ${p}proximojogo [time] / ${p}ultimosjogos [time] ➔ Artilharia, próximo jogo e últimos resultados

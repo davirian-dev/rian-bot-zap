@@ -19,6 +19,7 @@ import { iniciarConvitePerfil } from "./services/profileInviteService.js";
 import { iniciarMelhoriasClub } from "./services/melhoriasClub.js";
 import { iniciarPromoGamerFutebol } from "./services/promoGamerFutebol.js";
 import { iniciarFutebolEngajamento } from "./services/futebolEngajamento.js";
+import { iniciarWishlistMonitor } from "./services/wishlistMonitor.js";
 import { upsertSavedContacts, getSavedContactsCount } from "./services/savedContacts.js";
 import { rememberAudioSticker } from "./utils/audioSticker.js";
 import { resolveStealthRetry } from "./utils/stealthRetry.js";
@@ -99,6 +100,9 @@ export function load(socket) {
 
   // Futebol: bolão automático (só grupo com !bolao auto 1) + alerta de jogo opt-in
   iniciarFutebolEngajamento(socket);
+
+  // Wishlist gamer: checa preço 11h/19h e avisa no PV quem cadastrou
+  iniciarWishlistMonitor(socket);
 
   // Histórico inicial sincronizado (HistorySync): atualiza contatos salvos e apenas loga, NUNCA dispara mensagens automáticas
   socket.ev.on("messaging-history.set", async (data) => {
