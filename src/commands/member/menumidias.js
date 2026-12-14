@@ -72,6 +72,7 @@ export function menuMidiasMessage(groupJid) {
 ▢ • ${p}feriados ➔ Feriados nacionais que ainda vêm
 ▢ • ${p}github [usuario/repo] ➔ Ficha de repo/usuário do GitHub
 ▢ • ${p}rota [origem] - [destino] ➔ Distância e tempo de carro
+▢ • ${p}checarlink [link] ➔ Checa se o link é malicioso/suspeito
 ▢ • ${p}meu-lid ➔ Descobre seu LID interno do WhatsApp
 ▢ • ${p}info [comando] ➔ Explica uso e detalhes de qualquer comando
 ▢ • ${p}ping ➔ Verifica latência e tempo de resposta do bot
