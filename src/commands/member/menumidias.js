@@ -22,7 +22,7 @@ export function menuMidiasMessage(groupJid) {
 ▢ • ${p}yt-search [busca] ➔ Pesquisa vídeos no YouTube
 ▢ • ${p}instagram [link] ➔ Baixa fotos e Reels do Instagram
 ▢ • ${p}tiktok [link] ➔ Baixa vídeo do TikTok
-▢ • ${p}tik-tok [link] ➔ Baixa vídeos do TikTok sem marca d'água
+▢ • ${p}tik-tok / ${p}tik [link] ➔ Baixa vídeos do TikTok sem marca d'água
 ▢ • ${p}tik-tok-audio [link] ➔ Baixa apenas o áudio do TikTok
 ▢ • ${p}facebook [link] ➔ Baixa vídeos do Facebook
 ▢ • ${p}pinterest [busca/link] ➔ Baixa fotos e vídeos do Pinterest
@@ -67,7 +67,7 @@ export function menuMidiasMessage(groupJid) {
 ▢ • ${p}dorama [nome] ➔ Ficha de dorama com capa e sinopse
 ▢ • ${p}gimage [tema] ➔ Busca e manda uma imagem do tema
 ▢ • ${p}googlesearch [tema] ➔ Pesquisa com resultados e links
-▢ • ${p}cep [número] ➔ Consulta endereço por CEP
+▢ • ${p}cep / ${p}ddd [número] ➔ Consulta endereço por CEP ou cidades do DDD
 ▢ • ${p}cnpj [número] ➔ Consulta empresa pelo CNPJ
 ▢ • ${p}feriados ➔ Feriados nacionais que ainda vêm
 ▢ • ${p}github [usuario/repo] ➔ Ficha de repo/usuário do GitHub
@@ -80,7 +80,12 @@ export function menuMidiasMessage(groupJid) {
 ▢ • ${p}react 🔥 ➔ Reage na mensagem respondida
 ▢ • ${p}resultado ➔ Resultado da Mega-Sena
 ▢ • ${p}toimg ➔ Figurinha virada imagem
-▢ • ${p}exemplos ➔ Menu técnico de exemplos interativos (botões, listas, etc.)
+▢ • ${p}figuperfil [@membro] ➔ Foto de perfil de quem marcar
+▢ • ${p}guardar [recado] ➔ Guarda um recado pra lembrar depois
+▢ • ${p}nota ➔ Notas fixas do grupo
+▢ • ${p}noticias [tema] ➔ Notícias do tema
+▢ • ${p}ocr ➔ Lê texto de imagem (responda a imagem)
+▢ • ${p}operadora [número] ➔ Descobre a operadora pelo número
 ▢
 ╰━━─「🛠️」─━━
 
@@ -91,6 +96,7 @@ export function menuMidiasMessage(groupJid) {
 ▢ • ${p}lula / ${p}bolsonaro ➔ Montagens políticas com a foto
 ▢ • ${p}blur / ${p}contraste / ${p}inverter / ${p}gray ➔ Filtros visuais
 ▢ • ${p}pixel / ${p}cadeia / ${p}rip / ${p}espelhar ➔ Efeitos divertidos
+▢ • ${p}qc [texto] ➔ Citação estilo conversa
 ▢
 ╰━━─「🎨」─━━
 

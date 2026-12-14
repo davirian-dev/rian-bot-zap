@@ -1,3 +1,0 @@
-import { PREFIX } from "../../config.js";
-const c=["Você não é Wi-Fi, mas tô sentindo uma conexão forte aqui. 📶","Seu nome é Google? Porque você tem tudo que eu procuro. 🔍","Você acredita em amor à primeira vista ou passo de novo? 👀","Não sou fotógrafo, mas consigo nos imaginar juntos. 📸","Você é o motivo do meu sorriso bobo no meio do grupo. 😏","Se beleza fosse tempo, você seria a eternidade. ⏳","Me empresta um beijo? Prometo devolver com juros. 💋","Você não é Praiou, mas já tô contando os dias pra te ver. 🏖️"];
-export default {name:"cantada",description:"Cantada aleatória",commands:["cantada","xaveco"],usage:`${PREFIX}cantada`,handle:async({sendReply})=>sendReply("😏 "+c[Math.floor(Math.random()*c.length)])};

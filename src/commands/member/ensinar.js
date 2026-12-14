@@ -5,7 +5,7 @@ const DB = path.resolve(process.cwd(), "database/auto-respostas.json");
 export default {
   name: "ensinar",
   description: "Ensina o bot a responder uma palavra",
-  commands: ["ensinar", "auto-responder"],
+  commands: ["ensinar"],
   usage: `${PREFIX}ensinar praiou = Domingo 20/12 em Itapuã!`,
   handle: async ({ fullArgs, sendReply, sendErrorReply }) => {
     const [gatilho, ...resto] = (fullArgs || "").split("=");

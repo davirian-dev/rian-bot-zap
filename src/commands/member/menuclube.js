@@ -52,6 +52,10 @@ export function menuClubeMessage(groupJid) {
 ▢ • ${p}contoerotico [texto/anonimo] ➔ Publica ou sorteia contos eróticos +18
 ▢ • ${p}legenda ➔ Gerador de legendas e posts VIP
 ▢ • ${p}rankativos ➔ Top 10 membros mais ativos da semana
+▢ • ${p}apresentar ➔ Se apresente pro grupo
+▢ • ${p}bio ➔ Sua frase no Club
+▢ • ${p}perfis ➔ Quem é quem no grupo (casais, solteiras, solteiros)
+▢ • ${p}atividades ➔ Quem mais fala no grupo
 ▢
 ╰━━─「🎬」─━━
 
@@ -65,6 +69,8 @@ export function menuClubeMessage(groupJid) {
 ▢ • ${p}trocar destaque ➔ 500 moedas = destaque no Jornal
 ▢ • ${p}quemtem ➔ Brincadeira: quem tem...? (sorteio no grupo)
 ▢ • ${p}ensinar gatilho = resposta ➔ Ensina o bot a responder
+▢ • ${p}daily ➔ Recompensa diária de moedas
+▢ • ${p}pescar ➔ Pesque e ganhe moedas (1x por hora)
 ▢
 ╰━━─「⭐」─━━
 

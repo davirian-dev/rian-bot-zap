@@ -1,5 +1,5 @@
 import fs from "node:fs"; import { PREFIX } from "../../config.js";
-export default {name:"banghost",description:"Lista fantasmas do grupo",commands:["banghost","fantasmas"],usage:`${PREFIX}banghost`,
+export default {name:"banghost",description:"Lista fantasmas do grupo",commands:["banghost"],usage:`${PREFIX}banghost`,
 handle:async({socket,remoteJid,sendReply})=>{try{const ativ=JSON.parse(fs.readFileSync("database/atividade-membros.json","utf-8"));
 const ativos=new Set(Object.values(ativ).flatMap(a=>[a?.jid,a?.lid].filter(Boolean)));
 const {participants}=await socket.groupMetadata(remoteJid);

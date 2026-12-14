@@ -33,12 +33,12 @@ export function menuAdminMessage(groupJid) {
 ▢ • ${p}oferta add ➔ Cadastra oferta no catálogo de promoções
 ▢ • ${p}pv ➔ Orientações de print, bloqueio e denúncia contra invasão de PV
 ▢ • ${p}anuncio-vip ➔ Dispara comunicado oficial de vendas do Club Casalzaum
+▢ • ${p}enviar-portaria ➔ Manda link da Portaria após o comprovante
 ▢ • ${p}membros ➔ Relatório de membros e controle de vencimentos (6M / 1 Ano)
 ▢ • ${p}salvar-contatos ➔ Sincroniza e exporta contatos da comunidade
-▢ • ${p}link-grupo ➔ Envia o link de convite do grupo atual
-▢ • ${p}revelar ➔ Revela texto, foto, vídeo ou áudio de visualização única (1x)
+▢ • ${p}link-grupo / ${p}linkadm ➔ Envia o link de convite do grupo atual
 ▢ • ${p}configs ➔ Painel visual com status de todas as travas do grupo
-▢ • ${p}saldo ➔ Consulta saldo/créditos da Spider X API
+▢ • ${p}saldoadm ➔ Consulta saldo/créditos da Spider X API
 ▢
 ╰━━─「📋」─━━
 
@@ -62,12 +62,12 @@ export function menuAdminMessage(groupJid) {
 ▢
 ▢ • ${p}fechar / ${p}abrir ➔ Fecha ou abre o grupo para apenas admins
 ▢ • ${p}ban [@membro] ➔ Remove o membro infrator do grupo
+▢ • ${p}blacklist [@membro] ➔ Bane e bloqueia a reentrada (lista negra)
 ▢ • ${p}warn / ${p}unwarn / ${p}warn-reactivate ➔ Aplica, remove ou reativa advertência
 ▢ • ${p}mute / ${p}unmute ➔ Silencia ou desmuta membro no bot
 ▢ • ${p}promover / ${p}rebaixar ➔ Altera cargo de administrador
 ▢ • ${p}delete ➔ Apaga a mensagem marcada pelo admin
 ▢ • ${p}limpar-chat ➔ Limpa mensagens recentes do chat
-▢ • ${p}hide-tag [texto] ➔ Marca todos os membros do grupo de forma limpa
 ▢ • ${p}set-name [nome] / ${p}set-desc [bio] ➔ Altera nome ou descrição do grupo
 ▢ • ${p}aplicar-tema [tema] ➔ Aplica nome, bio e regras prontas no grupo
 ▢ • ${p}welcome (1/0) / ${p}exit (1/0) ➔ Liga/desliga boas-vindas e despedida
@@ -86,8 +86,14 @@ export function menuAdminMessage(groupJid) {
 ▢ • ${p}add-auto-responder / ${p}list-auto-responder / ${p}delete-auto-responder
 ▢ • ${p}agendar-mensagem ➔ Programa recados e avisos para data/hora
 ▢ • ${p}agendar-enquete ➔ Agenda enquete por tempo/horário ou respondendo uma
-▢ • ${p}sorteio [qtd] [prêmio] ➔ Sorteia membros aleatórios do grupo
+▢ • ${p}sorteioadm [qtd] [prêmio] ➔ Sorteia membros aleatórios do grupo
 ▢ • ${p}inativos [dias] ➔ Lista membros fantasmas sem interagir no grupo
+▢ • ${p}banghost ➔ Lista fantasmas do grupo (conta, não remove)
+▢ • ${p}checkativo ➔ Ativos e inativos do grupo
+▢ • ${p}antifake ➔ Lista números estrangeiros/suspeitos do grupo
+▢ • ${p}enquete-casal ➔ Enquete: casal com os dois no grupo ou só um
+▢ • ${p}enquetenicho ➔ Enquete interativa do nicho liberal
+▢ • ${p}queridometro ➔ Queridômetro +18 com reação em emojis
 ▢
 ╰━━─「🤖」─━━
 

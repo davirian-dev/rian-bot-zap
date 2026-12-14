@@ -4,7 +4,7 @@ import { gemini } from "../../services/spider-x-api.js";
 export default {
   name: "legenda",
   description: "Gerador de legendas e ideias de posts para criadoras e casais liberais",
-  commands: ["legenda", "legendas", "caption", "bio", "post"],
+  commands: ["legenda", "legendas", "caption", "post"],
   usage: `${PREFIX}legenda [tema da foto ou vídeo]`,
   /**
    * @param {CommandHandleProps} props

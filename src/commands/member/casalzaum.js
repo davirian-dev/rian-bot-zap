@@ -8,7 +8,7 @@ const COUPLE_PHOTO_PATH = path.join(ASSETS_DIR, "images", "apresentacao-casal.jp
 export default {
   name: "casalzaum",
   description: "Apresentação oficial de Davi & Mari (Casalzaum), ADMs do Club Casalzaum, com foto e redes sociais",
-  commands: ["casalzaum", "adms", "donos", "anfitrioes", "apresentacao"],
+  commands: ["casalzaum", "adms", "donos", "anfitrioes"],
   usage: `${PREFIX}casalzaum`,
 
   handle: async ({ sendImageFromFile, sendReply, sendReact }) => {

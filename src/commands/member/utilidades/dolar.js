@@ -4,7 +4,7 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "dolar",
   description: "Consulta a cotação oficial em tempo real do Dólar, Euro e Bitcoin",
-  commands: ["dolar", "cotacao", "euro", "btc", "moeda"],
+  commands: ["dolar", "cotacao", "euro", "btc", "moeda", "dolarhoje", "eurohoje"],
   usage: `${PREFIX}dolar`,
   /**
    * @param {CommandHandleProps} props

@@ -49,6 +49,7 @@ export function menuIaMessage(groupJid) {
 ▢ • ${p}vozneymar [texto] ➔ Áudio com voz de IA do Neymar
 ▢ • ${p}vozgoku [texto] ➔ Áudio com voz de IA do Goku
 ▢ • ${p}vozisabela [texto] ➔ Áudio com voz de IA da Isabela
+▢ • ${p}vozcapitao [texto] ➔ Áudio com voz de IA do Capitão Nascimento
 ▢
 ╰━━─「🎙️」─━━
 

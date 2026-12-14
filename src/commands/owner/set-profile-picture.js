@@ -7,7 +7,7 @@ export default {
   name: "set-profile-picture",
   description: "Define a foto de perfil do próprio bot no WhatsApp com a foto do casal ou uma imagem marcada.",
   commands: [
-    "fotoperfil",
+    "fotobot",
     "set-foto",
     "fotocasal",
     "set-foto-casal",

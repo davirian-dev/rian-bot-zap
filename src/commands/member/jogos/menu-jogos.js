@@ -35,6 +35,9 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}roleta ➔ Roleta do Casalzaum com prendas provocativas
 ▢ • ${p}drink ➔ Carta de receitas de drinks e coquetéis afrodisíacos
 ▢ • ${p}ngl ➔ Caixa de confissões anônimas no grupo
+▢ • ${p}dinamica ➔ Dinâmica da Semana (+18): a de hoje e a grade Seg–Dom
+▢ • ${p}flerteanonimo ➔ Flerte anônimo no grupo ou pelo PV do bot
+▢ • ${p}roletahot ➔ Roleta quente: tema/fetiche ou prenda +18
 ▢
 ╰━━─「😈」─━━
 
@@ -60,6 +63,9 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}jogosoff / ${p}jogoson ➔ Desativa ou ativa sua participação em sorteios de jogos
 ▢ • ${p}ppt [pedra/papel/tesoura] ➔ Disputa de Jokenpô contra o bot
 ▢ • ${p}eununca ➔ Perguntas do Eu Nunca (edição Club Casalzaum)
+▢ • ${p}anagrama ➔ Desembaralha a palavra
+▢ • ${p}cacapalavras ➔ Caça-palavras do Club
+▢ • ${p}reacoes ➔ 26 reações de anime em GIF animado
 ▢
 ╰━━─「🎯」─━━
 
@@ -82,6 +88,8 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}abracar / ${p}beijar / ${p}tapa ➔ Ações de interação direta
 ▢ • ${p}beijar-hot / ${p}morder [@membro] ➔ Ações picantes com figurinha
 ▢ • ${p}socar / ${p}lutar / ${p}matar / ${p}jantar ➔ Interações divertidas com figurinha/GIF
+▢ • ${p}casamento [@membro] ➔ Casa com alguém do grupo
+▢ • ${p}metadinha ➔ Ideia de foto de casal pra perfil
 ▢
 ╰━━─「🌶️」─━━
 
@@ -91,6 +99,7 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}promojogo [jogo] ➔ Top promoções de jogos PC
 ▢ • ${p}steam [jogo] ➔ Preço, nota e jogadores online na Steam
 ▢ • ${p}aovivo / ${p}jogoshoje / ${p}tabela ➔ Futebol ao vivo, jogos do dia e classificação
+▢ • ${p}brasileirao ➔ Jogos do Brasileirão (hoje ou próxima rodada)
 ▢ • ${p}artilharia [liga] / ${p}proximojogo [time] / ${p}ultimosjogos [time] ➔ Artilharia, próximo jogo e últimos resultados
 ▢ • ${p}minecraft [ip] / ${p}pokemon [nome] / ${p}fortnite ➔ Servidor MC, Pokédex e loja Fortnite
 ▢ • ${p}aptoide [app] ➔ Busca APK Android (link direto)
