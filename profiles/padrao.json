@@ -3,13 +3,24 @@
   "botName": "Davi Bot",
   "botEmoji": "🤖",
   "prefix": "!",
-  "modules": ["core", "ia", "midia", "jogos"],
+  "modules": [
+    "core",
+    "ia",
+    "midia",
+    "jogos"
+  ],
   "backgroundJobs": {
     "groupTracking": true,
     "leadFollowUp": false,
     "exitFeedback": false,
     "dailyNewsDigest": false,
-    "weeklyAgenda": false
+    "weeklyAgenda": false,
+    "clubJobs": false,
+    "promoGamerFutebol": false,
+    "futebolEngajamento": false,
+    "wishlistMonitor": false,
+    "dinheiro": false,
+    "iaGrupos": false
   },
   "menu": {
     "style": "generic",

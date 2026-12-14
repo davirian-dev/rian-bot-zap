@@ -357,7 +357,11 @@ export async function readCommandImports() {
         readDirectoryRecursive(subdirectoryPath).map(async (filePath) => {
           try {
             const module = await import(pathToFileURL(filePath).href + "?v=" + fs.statSync(filePath).mtimeMs);
-            return module.default ?? module;
+            const command = module.default ?? module;
+            try {
+              if (command && typeof command === "object") command.__filePath = filePath;
+            } catch {}
+            return command;
           } catch (err) {
             console.error(`Erro ao importar ${filePath}:`, err);
             return null;

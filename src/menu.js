@@ -7,6 +7,7 @@ import pkg from "../package.json" with { type: "json" };
 import { BOT_NAME } from "./config.js";
 import { getPrefix } from "./utils/database.js";
 import { readMore } from "./utils/index.js";
+import { isModuleEnabled } from "./config/profile.js";
 
 export function menuMessage(groupJid) {
   const date = new Date();
@@ -63,7 +64,7 @@ export function menuListPayload(groupJid) {
     rowId: `${p}${command}`,
   });
 
-  return {
+  const payload = {
     title: `👑 ${BOT_NAME.toUpperCase()}`,
     text:
       `Escolhe uma aba tocando no botão abaixo.\n\n` +
@@ -102,4 +103,27 @@ export function menuListPayload(groupJid) {
       },
     ],
   };
+
+  // Perfil sem o módulo (ex.: demo/aluguel sem club) não mostra a aba nem o
+  // atalho na lista tocável. No padrão/club todos os módulos estão ligados
+  // e a lista sai idêntica à de sempre.
+  const ROW_MODULES = {
+    menuclube: "club", casalzaum: "club", regras: "club", grupos: "club", vip: "club",
+    jogos: "jogos", menuia: "ia", menumidias: "midia",
+    epicgratis: "gamer", menugamer: "gamer", wishlist: "gamer",
+    bolao: "futebol", alerta: "futebol", menufutebol: "futebol",
+    menuloja: "dinheiro", loja: "dinheiro",
+  };
+  payload.sections = payload.sections
+    .map((section) => ({
+      ...section,
+      rows: section.rows.filter((r) => {
+        const command = r.rowId.slice(p.length);
+        const mod = ROW_MODULES[command];
+        return !mod || isModuleEnabled(mod);
+      }),
+    }))
+    .filter((section) => section.rows.length > 0);
+
+  return payload;
 }

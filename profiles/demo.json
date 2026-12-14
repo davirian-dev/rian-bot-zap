@@ -1,0 +1,48 @@
+{
+  "id": "demo",
+  "botName": "Rian Bot",
+  "botEmoji": "⚡",
+  "prefix": "!",
+  "modules": [
+    "core",
+    "midia",
+    "jogos",
+    "ia",
+    "futebol",
+    "gamer",
+    "dev",
+    "dinheiro"
+  ],
+  "backgroundJobs": {
+    "groupTracking": true,
+    "leadFollowUp": false,
+    "exitFeedback": false,
+    "dailyNewsDigest": false,
+    "weeklyAgenda": false,
+    "clubJobs": false,
+    "promoGamerFutebol": false,
+    "futebolEngajamento": true,
+    "wishlistMonitor": true,
+    "dinheiro": false,
+    "iaGrupos": false
+  },
+  "menu": {
+    "style": "generic",
+    "image": "takeshi-bot.png",
+    "footerTip": "Digite *{prefix}info [comando]* para ver como usar qualquer comando específico."
+  },
+  "disabledCommands": [
+    "revelar",
+    "debug-revelar",
+    "hidetag",
+    "divulgar",
+    "exec",
+    "raw-message",
+    "ficha",
+    "chamar-perfil-pv",
+    "aprovar-comunidade",
+    "responder-pendentes",
+    "test-canal",
+    "pedidos"
+  ]
+}

@@ -10,13 +10,13 @@ try {
 } catch (_) {}
 
 // Prefixo padrão dos comandos.
-export const PREFIX = "!";
+export const PREFIX = process.env.BOT_PREFIX || "!";
 
 // Emoji do bot (mude se preferir).
 export const BOT_EMOJI = "👑";
 
 // Nome do bot (mude se preferir).
-export const BOT_NAME = "Club Casalzaum";
+export const BOT_NAME = process.env.BOT_NAME || "Club Casalzaum";
 
 // LID do bot (no caso, o que você rodará o bot).
 // Para obter o LID do bot, use o comando <prefixo>lid respondendo em cima de uma mensagem do número do bot

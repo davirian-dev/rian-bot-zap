@@ -49,8 +49,8 @@ export default {
 ╭━━⪩ 3️⃣ IA, VOZES & DOWNLOADS ⪨━━
 ▢
 ▢ • *Perguntar pra IA:* *${p}gpt6*, *${p}deepseek41*, *${p}glm*, *${p}qwen* ou *${p}gemini* + sua pergunta.
-▢ • *Criar imagens por IA:* *${p}recraft2* ou *${p}hyimage* + descrição.
-▢ • *Áudio com voz de famoso:* *${p}vozneymar*, *${p}voznascimento*, *${p}vozgoku*, *${p}vozisabela*, *${p}vozlula* ou *${p}vozbolsonaro* + texto.
+▢ • *Criar imagens por IA:* *${p}recraft* ou *${p}hyimage* + descrição.
+▢ • *Áudio com voz de famoso:* *${p}vozneymar*, *${p}vozcapitao*, *${p}vozgoku*, *${p}vozisabela*, *${p}vozlula* ou *${p}vozbolsonaro* + texto.
 ▢ • *Baixar vídeos/músicas:* *${p}play-audio nome*, *${p}tik-tok link*, *${p}instagram link*.
 ▢
 ╰━━─「🚀」─━━

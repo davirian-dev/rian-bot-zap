@@ -5,6 +5,7 @@ import path from "path";
 import { COMMANDS_DIR, PREFIX } from "../../config.js";
 import { InvalidParameterError, WarningError } from "../../errors/index.js";
 import { readDirectoryRecursive } from "../../utils/index.js";
+import { isCommandAllowedForProfile } from "../../config/moduleRegistry.js";
 
 export default {
   name: "info",
@@ -35,6 +36,18 @@ export default {
       }
 
       const cmd = await import(cmdFile);
+
+      const scope = cmdFile.includes(`${path.sep}owner${path.sep}`)
+        ? "owner"
+        : cmdFile.includes(`${path.sep}admin${path.sep}`)
+          ? "admin"
+          : "member";
+      if (
+        scope === "owner" ||
+        !isCommandAllowedForProfile(cmd.default, cmdFile, undefined, scope)
+      ) {
+        throw new WarningError(`Comando "${commandName}" não encontrado.`);
+      }
 
       const info = `*Informações do comando*\n
 - *Nome:* _${cmd.default.name}_

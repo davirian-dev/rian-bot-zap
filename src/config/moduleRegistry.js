@@ -1,10 +1,20 @@
 import { ACTIVE_PROFILE } from "./profile.js";
 
+/**
+ * Módulo de cada comando, pros perfis multi-instância (profiles/*.json).
+ * Comando sem classificação cai em "core" (ligado em todo perfil), então
+ * comando específico de um projeto precisa entrar num conjunto abaixo ou
+ * morar na pasta do módulo (member/liberal, member/futebol, etc.).
+ * Comando de dono (scope "owner") ignora módulo — dono administra qualquer
+ * instância — mas respeita disabledCommands do perfil.
+ */
+
 const CLUB_ONLY_COMMANDS = new Set([
   "menuclube",
   "casalzaum",
   "comofunciona",
   "grupos",
+  "regras",
   "kamaclub",
   "vip",
   "pack3",
@@ -13,6 +23,10 @@ const CLUB_ONLY_COMMANDS = new Set([
   "triagem",
   "perfil",
   "setperfil",
+  "aniversario",
+  "praiou",
+  "festa",
+  "collab",
   "meioliberal",
   "contoerotico",
   "desafiohot",
@@ -39,21 +53,19 @@ const CLUB_ONLY_COMMANDS = new Set([
   "matchcollab",
   "beijar",
   "indicar",
+  "indicacao",
+  "enquete-casal",
   "acervo",
   "carteira",
-  "como-usar",
-  "comousar",
   "denunciar",
   "ebooks",
   "encontro",
   "evento",
   "guia",
   "legenda",
-  "loja",
   "mimo",
   "perfis",
   "planos",
-  "regras",
   "site",
   "trabalhar",
   "trocar",
@@ -62,7 +74,6 @@ const CLUB_ONLY_COMMANDS = new Set([
   "aprovar",
   "enviar-portaria",
   "membros",
-  "oferta",
   "verificar",
 ]);
 
@@ -72,13 +83,38 @@ const FUTEBOL_COMMANDS = new Set([
   "ondepassa",
   "tabela",
   "artilharia",
+  "aovivo",
+  "jogoshoje",
+  "proximojogo",
+  "ultimosjogos",
   "bolao",
   "alerta",
+  "alerta-jogo",
   "alertajogo",
   "menufutebol",
+  "menu-futebol",
 ]);
 
-const GAMER_COMMANDS = new Set(["menugamer"]);
+const GAMER_COMMANDS = new Set([
+  "menugamer",
+  "menu-gamer",
+  "jogo",
+  "live",
+  "wishlist",
+  "epicgratis",
+  "promojogo",
+  "steam",
+  "minecraft",
+  "pokemon",
+  "fortnite",
+  "promogamer",
+  "jogosgratis",
+  "quizgamer",
+  "squad",
+  "torneio",
+  "manga",
+  "sorteartimes",
+]);
 
 const IA_COMMANDS = new Set([
   "ia",
@@ -109,9 +145,50 @@ const MIDIA_COMMANDS = new Set([
   "efeitos-audio",
   "emoji-mix",
   "topdf",
+  "ocr",
+  "checarlink",
+  "anime",
+  "dorama",
+  "gimage",
+  "googlesearch",
+  "tiktok",
+  "aptoide",
+  "uptodown",
+  "apkpure",
+  "fdroid",
+  "apkmirror",
 ]);
 
-const JOGOS_COMMANDS = new Set(["jogos", "menujogos", "menu-jogos"]);
+const JOGOS_COMMANDS = new Set([
+  "jogos",
+  "menujogos",
+  "menu-jogos",
+  "daily",
+  "pescar",
+  "casamento",
+  "metadinha",
+  "anagrama",
+  "cacapalavras",
+  "qc",
+  "fake-chat",
+  "level",
+  "rank",
+]);
+
+const DEV_COMMANDS = new Set(["status", "ssl", "pagespeed", "deploy"]);
+
+const DINHEIRO_COMMANDS = new Set([
+  "loja",
+  "menuloja",
+  "carrinho",
+  "pagamento",
+  "renovar",
+  "achadinhos",
+  "produto",
+  "oferta",
+  "pedidos",
+  "aluguel",
+]);
 
 function normalizeCommandKey(value) {
   return String(value || "").trim().toLowerCase();
@@ -133,6 +210,8 @@ export function resolveCommandModules(commandObj, filePath = "") {
 
   for (const key of keys) {
     if (CLUB_ONLY_COMMANDS.has(key)) return ["club"];
+    if (DINHEIRO_COMMANDS.has(key)) return ["dinheiro"];
+    if (DEV_COMMANDS.has(key)) return ["dev"];
     if (FUTEBOL_COMMANDS.has(key)) return ["futebol"];
     if (GAMER_COMMANDS.has(key)) return ["gamer"];
     if (IA_COMMANDS.has(key)) return ["ia"];
@@ -174,7 +253,7 @@ export function resolveCommandModule(commandObj, filePath = "") {
   return resolveCommandModules(commandObj, filePath)[0];
 }
 
-export function isCommandAllowedForProfile(commandObj, filePath = "", profile = ACTIVE_PROFILE) {
+export function isCommandAllowedForProfile(commandObj, filePath = "", profile = ACTIVE_PROFILE, scope = "") {
   if (!commandObj) return false;
 
   const keys = [
@@ -185,6 +264,9 @@ export function isCommandAllowedForProfile(commandObj, filePath = "", profile = 
   if (profile.disabledCommandsSet && keys.some((key) => profile.disabledCommandsSet.has(key))) {
     return false;
   }
+
+  // Dono administra qualquer instância (menudono, aluguel, on/off...).
+  if (scope === "owner") return true;
 
   const mods = resolveCommandModules(commandObj, filePath);
   return mods.some((mod) => profile.modulesSet.has(mod));

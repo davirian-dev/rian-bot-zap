@@ -3,13 +3,25 @@
   "botName": "Davi Bot Fut",
   "botEmoji": "⚽",
   "prefix": "!",
-  "modules": ["core", "futebol", "ia", "midia", "jogos"],
+  "modules": [
+    "core",
+    "futebol",
+    "ia",
+    "midia",
+    "jogos"
+  ],
   "backgroundJobs": {
     "groupTracking": true,
     "leadFollowUp": false,
     "exitFeedback": false,
     "dailyNewsDigest": false,
-    "weeklyAgenda": false
+    "weeklyAgenda": false,
+    "clubJobs": false,
+    "promoGamerFutebol": false,
+    "futebolEngajamento": true,
+    "wishlistMonitor": false,
+    "dinheiro": false,
+    "iaGrupos": false
   },
   "menu": {
     "style": "generic",

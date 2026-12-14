@@ -25,6 +25,7 @@ import { upsertSavedContacts, getSavedContactsCount } from "./services/savedCont
 import { rememberAudioSticker } from "./utils/audioSticker.js";
 import { resolveStealthRetry } from "./utils/stealthRetry.js";
 import { rememberViewOnceMessage } from "./utils/viewOnceCache.js";
+import { isBackgroundJobEnabled } from "./config/profile.js";
 
 function logViewOnceProbe(event, socket) {
   const seen = new Set();
@@ -82,31 +83,31 @@ export function load(socket) {
   };
 
   // Inicia rastreamento contínuo e mapeamento de todos os membros nos grupos
-  iniciarRastreamentoGrupos(socket);
+  if (isBackgroundJobEnabled("groupTracking")) iniciarRastreamentoGrupos(socket);
 
   // Inicia lembrete único discreto para leads que pararam no meio da triagem
-  iniciarFollowUpLeads(socket);
+  if (isBackgroundJobEnabled("leadFollowUp")) iniciarFollowUpLeads(socket);
 
   // Inicia pesquisa discreta de saída voluntária no PV (com travas anti-ban)
-  iniciarPesquisaSaida(socket);
+  if (isBackgroundJobEnabled("exitFeedback")) iniciarPesquisaSaida(socket);
 
   // Inicia convite discreto para criar perfil (!setperfil) no PV, 2-3 min entre envios
-  iniciarConvitePerfil(socket);
+  if (isBackgroundJobEnabled("clubJobs")) iniciarConvitePerfil(socket);
 
   // Melhorias: aniversario, Praiou, ranking/relatorio semanal, PV inativos/fichas
-  iniciarMelhoriasClub(socket);
+  if (isBackgroundJobEnabled("clubJobs")) iniciarMelhoriasClub(socket);
 
   // Promoções gamer+futebol: só envia se PROMO_GAMER_FUTEBOL_JID estiver configurado
-  iniciarPromoGamerFutebol(socket);
+  if (isBackgroundJobEnabled("promoGamerFutebol")) iniciarPromoGamerFutebol(socket);
 
   // Futebol: bolão automático (só grupo com !bolao auto 1) + alerta de jogo opt-in
-  iniciarFutebolEngajamento(socket);
+  if (isBackgroundJobEnabled("futebolEngajamento")) iniciarFutebolEngajamento(socket);
 
   // Wishlist gamer: checa preço 11h/19h e avisa no PV quem cadastrou
-  iniciarWishlistMonitor(socket);
+  if (isBackgroundJobEnabled("wishlistMonitor")) iniciarWishlistMonitor(socket);
 
   // Dinheiro: polling Pix (60s) + webhook MP local (proxy HTTPS depois)
-  iniciarDinheiro(socket);
+  if (isBackgroundJobEnabled("dinheiro")) iniciarDinheiro(socket);
 
   // Histórico inicial sincronizado (HistorySync): atualiza contatos salvos e apenas loga, NUNCA dispara mensagens automáticas
   socket.ev.on("messaging-history.set", async (data) => {

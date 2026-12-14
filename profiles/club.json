@@ -3,13 +3,29 @@
   "botName": "Club Casalzaum",
   "botEmoji": "👑",
   "prefix": "!",
-  "modules": ["core", "club", "futebol", "gamer", "ia", "midia", "jogos"],
+  "modules": [
+    "core",
+    "club",
+    "futebol",
+    "gamer",
+    "ia",
+    "midia",
+    "jogos",
+    "dev",
+    "dinheiro"
+  ],
   "backgroundJobs": {
     "groupTracking": true,
     "leadFollowUp": true,
     "exitFeedback": true,
     "dailyNewsDigest": true,
-    "weeklyAgenda": true
+    "weeklyAgenda": true,
+    "clubJobs": true,
+    "promoGamerFutebol": true,
+    "futebolEngajamento": true,
+    "wishlistMonitor": true,
+    "dinheiro": true,
+    "iaGrupos": true
   },
   "menu": {
     "style": "club",

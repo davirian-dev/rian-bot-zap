@@ -92,6 +92,7 @@ import {
   warningLog,
 } from "./utils/logger.js";
 import { runFirstInstallSetup } from "./utils/setup.js";
+import { ACTIVE_PROFILE, isBackgroundJobEnabled } from "./config/profile.js";
 
 installConsoleNoiseFilter();
 
@@ -136,10 +137,11 @@ async function startBot() {
     await runFirstInstallSetup();
 
     const socket = await connect();
-    startDailyNewsDigest(socket);
-    startRankingXpSync();
+    infoLog(`[Profile] Perfil ativo: ${ACTIVE_PROFILE.id} (módulos: ${ACTIVE_PROFILE.modules.join(", ")})`);
+    if (isBackgroundJobEnabled("dailyNewsDigest")) startDailyNewsDigest(socket);
+    if (isBackgroundJobEnabled("clubJobs")) startRankingXpSync();
     // startNightlyNewspaper(socket); // Desativado a pedido do usuário (jornal do grupo feito manualmente)
-    startWeeklyAgenda(socket);
+    if (isBackgroundJobEnabled("weeklyAgenda")) startWeeklyAgenda(socket);
     // iniciarQuebraGeloIaGrupos(socket); // Desativado a pedido do usuário
 
     setInterval(() => {

@@ -3,13 +3,23 @@
   "botName": "Rian Bot",
   "botEmoji": "⚡",
   "prefix": "!",
-  "modules": ["core", "midia", "jogos"],
+  "modules": [
+    "core",
+    "midia",
+    "jogos"
+  ],
   "backgroundJobs": {
     "groupTracking": true,
     "leadFollowUp": false,
     "exitFeedback": false,
     "dailyNewsDigest": false,
-    "weeklyAgenda": false
+    "weeklyAgenda": false,
+    "clubJobs": false,
+    "promoGamerFutebol": false,
+    "futebolEngajamento": false,
+    "wishlistMonitor": false,
+    "dinheiro": false,
+    "iaGrupos": false
   },
   "menu": {
     "style": "generic",

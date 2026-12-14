@@ -3,13 +3,28 @@
   "botName": "Rian Bot",
   "botEmoji": "⚡",
   "prefix": "!",
-  "modules": ["core", "midia", "jogos", "ia", "futebol", "gamer"],
+  "modules": [
+    "core",
+    "midia",
+    "jogos",
+    "ia",
+    "futebol",
+    "gamer",
+    "dev",
+    "dinheiro"
+  ],
   "backgroundJobs": {
     "groupTracking": true,
     "leadFollowUp": false,
     "exitFeedback": false,
     "dailyNewsDigest": false,
-    "weeklyAgenda": false
+    "weeklyAgenda": false,
+    "clubJobs": false,
+    "promoGamerFutebol": false,
+    "futebolEngajamento": true,
+    "wishlistMonitor": true,
+    "dinheiro": true,
+    "iaGrupos": false
   },
   "menu": {
     "style": "generic",

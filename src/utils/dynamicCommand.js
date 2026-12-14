@@ -93,6 +93,7 @@ const HOT_ALIASES_BLOCKLIST = new Set([
   "abracarhot",
 ]);
 import { findCommandImport, formatCommand, readCommandImports } from "./index.js";
+import { isCommandAllowedForProfile } from "../config/moduleRegistry.js";
 import { errorLog } from "./logger.js";
 
 function levenshtein(a, b) {
@@ -121,6 +122,7 @@ async function findClosestCommand(rawName) {
     if (scope === "owner") continue;
     for (const cmd of cmds) {
       if (!Array.isArray(cmd?.commands)) continue;
+      if (!isCommandAllowedForProfile(cmd, cmd.__filePath || "", undefined, scope)) continue;
       for (const alias of cmd.commands) {
         const norm = formatCommand(alias);
         if (!norm || norm.length < 3) continue;
@@ -371,6 +373,16 @@ Sua mensagem foi apagada.
       );
     }
 
+    return;
+  }
+
+  // Perfil da instância (BOT_PROFILE): comando fora do perfil não executa.
+  // Sem BOT_PROFILE o perfil é permissivo e nada muda; dono sempre passa,
+  // menos comando desativado no perfil (ex.: risco fora do demo).
+  if (!isCommandAllowedForProfile(command, command.__filePath || "", undefined, type)) {
+    await sendWarningReply(
+      "🔒 Esse comando não está liberado no perfil/plano atual do bot.",
+    );
     return;
   }
 

@@ -2,6 +2,7 @@ import { BOT_NAME, PREFIX } from "../../config.js";
 import { getPrefix } from "../../utils/database.js";
 import { isBotOwner } from "../../middlewares/index.js";
 import { readMore } from "../../utils/index.js";
+import { ACTIVE_PROFILE } from "../../config/profile.js";
 
 /**
  * Menu do dono: lista os comandos escondidos/de dono/risco que não aparecem
@@ -71,7 +72,11 @@ export function menuDonoMessages(groupJid) {
 ▢ • ${p}get-group-id ➔ JID completo do grupo
 ▢ • ${p}list-newsletters ➔ Canais/newsletters e seus JIDs
 ▢ • ${p}resolver-canal [link] ➔ JID do canal pelo link/código
-▢ • Perfis multi-instância (club/aluguel/gamer/futebol) ➔ Dormentes: profiles/ + moduleRegistry no repo, sem ligar no loader; ativar depois com BOT_PROFILE por instância e teste
+▢ • Perfil ativo: ${ACTIVE_PROFILE.id} (módulos: ${ACTIVE_PROFILE.modules.join(", ")})
+▢ • Perfis multi-instância LIGADOS: sem BOT_PROFILE = tudo como sempre; BOT_PROFILE=club também é tudo (instância atual não muda)
+▢ • Subir outra instância: clonar a pasta (auth/database/.env próprios, outro número), BOT_PROFILE=demo|aluguel|aluguel-pro|gamer|futebol no PM2, BOT_NAME="Rian Bot" p/ trocar o nome; testar !menu, um comando do perfil e um fora dele (responde 🔒)
+▢ • Demo: tudo demonstrável sem Club/+18 e sem risco (revelar/hidetag/exec/pedidos desativados até pra ti); loja é vitrine, job Pix desligado
+▢ • Aluguel básico = core/mídia/jogos; pro soma IA/futebol/gamer/dev/dinheiro; nome errado no BOT_PROFILE cai no padrao enxuto, nunca em tudo ligado
 ▢
 ╰━━─「🧪」─━━`;
 
@@ -86,6 +91,7 @@ export function menuDonoMessages(groupJid) {
 ▢ • Webhook local 127.0.0.1:3417/webhook/mercadopago ➔ Pra receber do MP: domínio/subdomínio HTTPS + reverse proxy pra essa porta e MERCADOPAGO_WEBHOOK_URL=https://.../webhook/mercadopago; sem isso, polling de 60s confirma igual
 ▢ • SHOPEE_AFFILIATE_APP_ID/SECRET no .env ➔ Liga ${p}oferta auto (Shopee Afiliados)
 ▢ • ML afiliado ➔ Sem API: gera link /sec/ no painel e cadastra com ${p}oferta add
+▢ • ⚠️ VirusTotal (${p}checarlink): chave grátis proíbe uso comercial — na versão aluguel, chave paga do cliente ou tirar o comando
 ▢ • ⚠️ Risco comercial: token de produção cobra de verdade (taxa MP por Pix, estorno é manual no painel); na versão aluguel, cada cliente usa a conta/token dele; entrega digital fica em database/dinheiro.json (fora do Git, não compartilhar)
 ▢
 ╰━━─「💰」─━━`;
