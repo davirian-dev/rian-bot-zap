@@ -1,0 +1,3 @@
+import { PREFIX } from "../../config.js";
+export default { name:"divulgar", description:"Posta o convite do Club neste grupo", commands:["divulgar","conviteclub"], usage:`${PREFIX}divulgar`,
+ handle: async ({sendText})=>{ await sendText(`🥂 *CLUB CASALZAUM — Salvador/BA* 🔥\n\nComunidade liberal organizada, com triagem, fichas de casais e solteiras, Jornal do Club toda noite, eventos e Praiou!\n\n💑 Casal e solteira: entrada gratuita\n🔥 Homem solteiro: planos a partir de R$67\n\n👉 Entra pela Portaria (triagem rápida):\nhttps://chat.whatsapp.com/CuqFrtYkz2B9KWlPhTcAcI\n\n🌐 Conhece o Club: clubcasalzaum.vercel.app`);} };
