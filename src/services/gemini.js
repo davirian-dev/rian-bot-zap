@@ -5,12 +5,36 @@ const DEFAULT_TIMEOUT_MS = 45_000;
 
 export function getGeminiApiKey() {
   const key = String(
-    process.env.GEMINI_API_KEY || getGeminiApiKeyFromDb() || ""
+    process.env.GEMINI_API_KEY || getGeminiApiKeyFromDb() || process.env.OPENROUTER_API_KEY || ""
   ).trim();
   if (!key || key.toLowerCase() === "sua chave api aqui") {
     return "";
   }
   return key;
+}
+
+async function chamarOpenRouter({ sistema, contents, maxTokens, temperature, timeoutMs }) {
+  const messages = [];
+  if (sistema) messages.push({ role: "system", content: sistema });
+  for (const c of contents || []) {
+    const texto = (c.parts || []).map((x) => x.text || "").join("\n");
+    if (texto) messages.push({ role: c.role === "model" ? "assistant" : "user", content: texto });
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` },
+      body: JSON.stringify({ model: process.env.OPENROUTER_MODEL || "google/gemini-2.5-flash-lite", messages, max_tokens: maxTokens, temperature }),
+      signal: controller.signal,
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d?.error?.message || `HTTP ${r.status}`);
+    const texto = d?.choices?.[0]?.message?.content?.trim();
+    if (!texto) throw new Error("A IA não retornou texto.");
+    return texto;
+  } finally { clearTimeout(timer); }
 }
 
 export async function chamarGemini({
@@ -25,6 +49,9 @@ export async function chamarGemini({
 
   if (!apiKey) {
     throw new Error("A chave GEMINI_API_KEY não foi configurada.");
+  }
+  if (!process.env.GEMINI_API_KEY && !getGeminiApiKeyFromDb() && process.env.OPENROUTER_API_KEY) {
+    return chamarOpenRouter({ sistema, contents, maxTokens, temperature, timeoutMs });
   }
 
   const modelo = String(
