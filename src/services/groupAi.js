@@ -20,7 +20,7 @@ const IA_RETENCAO_PESSOA_MS = 60 * 24 * 60 * 60 * 1000;
 const IA_MAX_PESSOAS = 2000;
 const IA_INTERACOES_PARA_ATUALIZAR = 3;
 const IA_MAX_FICHA = 600;
-const IA_QUEBRA_GELO_SILENCIO_MS = 24 * 60 * 60 * 1000;
+const IA_QUEBRA_GELO_SILENCIO_MS = 0;
 const IA_QUEBRA_GELO_HORARIOS_BR = ["12:00", "20:00"];
 
 const iaIdsVistos = new Map();
