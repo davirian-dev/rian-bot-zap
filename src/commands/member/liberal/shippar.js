@@ -67,7 +67,7 @@ const statusQuimica = [
 export default {
   name: "shippar",
   description: "Calcula a química sensual entre dois membros do grupo",
-  commands: ["shippar", "quimica", "match", "casal"],
+  commands: ["ship", "shippar", "quimica", "match", "casal"],
   usage: `${PREFIX}shippar @membro1 @membro2`,
 
   handle: async ({ args, remoteJid, sendReply, sendReact, userLid }) => {
