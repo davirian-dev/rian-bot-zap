@@ -62,6 +62,8 @@ export function menuDonoMessages(groupJid) {
 
 ╭━━⪩ 🧪 DEV & IDs ⪨━━
 ▢
+▢ • ${p}deploy [projeto] ➔ Últimos deploys da Vercel (precisa VERCEL_TOKEN no .env)
+▢ • ${p}status ➔ Sites + detalhe interno bot/VPS (membro só vê os sites)
 ▢ • ${p}get-group-id ➔ JID completo do grupo
 ▢ • ${p}list-newsletters ➔ Canais/newsletters e seus JIDs
 ▢ • ${p}resolver-canal [link] ➔ JID do canal pelo link/código

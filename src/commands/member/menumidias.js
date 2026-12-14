@@ -73,6 +73,9 @@ export function menuMidiasMessage(groupJid) {
 ▢ • ${p}github [usuario/repo] ➔ Ficha de repo/usuário do GitHub
 ▢ • ${p}rota [origem] - [destino] ➔ Distância e tempo de carro
 ▢ • ${p}checarlink [link] ➔ Checa se o link é malicioso/suspeito
+▢ • ${p}status ➔ Sites do dono no ar? (online, HTTP, tempo)
+▢ • ${p}ssl [dominio] ➔ Validade do certificado SSL (sem domínio = sites do dono)
+▢ • ${p}pagespeed [site] ➔ Nota mobile do PageSpeed (performance/SEO)
 ▢ • ${p}meu-lid ➔ Descobre seu LID interno do WhatsApp
 ▢ • ${p}info [comando] ➔ Explica uso e detalhes de qualquer comando
 ▢ • ${p}ping ➔ Verifica latência e tempo de resposta do bot
