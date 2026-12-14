@@ -1,4 +1,5 @@
 import { PREFIX } from "../../config.js";
+import { translateToPt } from "../../utils/translatePt.js";
 
 // Títulos em português que a base (TVMaze) só conhece pelo nome original/inglês.
 const TITULOS_PT = {
@@ -118,7 +119,7 @@ export default {
     const score = show.rating?.average ? `⭐ ${Number(show.rating.average).toFixed(1)}/10` : "⭐ sem nota";
     const genres = (show.genres || []).map((g) => GENRES[g] || g).join(", ");
     const channel = show.network?.name || show.webChannel?.name;
-    const synopsis = cleanText(show.summary);
+    const synopsis = await translateToPt(cleanText(show.summary));
     const others = results
       .slice(1, 5)
       .map((s, i) => `${i + 2}. ${s.name}${s.premiered ? ` (${s.premiered.slice(0, 4)})` : ""}`)

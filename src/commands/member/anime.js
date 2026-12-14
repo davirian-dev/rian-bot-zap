@@ -1,4 +1,5 @@
 import { PREFIX } from "../../config.js";
+import { translateToPt } from "../../utils/translatePt.js";
 
 const STATUS = {
   FINISHED: "Finalizado",
@@ -62,6 +63,7 @@ async function searchAnime(query) {
         description(asHtml: false)
         coverImage { large }
         siteUrl
+        externalLinks { site url type }
       }
     }
   }`;
@@ -74,6 +76,24 @@ async function searchAnime(query) {
   if (!r.ok) throw new Error(`AniList ${r.status}`);
   const data = await r.json();
   return data?.data?.Page?.media || [];
+}
+
+const STREAMING_PRIORITY = ["Crunchyroll", "Netflix", "Prime Video", "Amazon Prime Video", "Disney+", "Max", "HBO Max", "Globoplay", "YouTube", "Hulu"];
+
+function streamingLinks(anime) {
+  const seen = new Set();
+  const links = (anime.externalLinks || []).filter((l) => {
+    if (l.type !== "STREAMING" || !l.url || seen.has(l.site)) return false;
+    seen.add(l.site);
+    return true;
+  });
+  links.sort((a, b) => {
+    const ia = STREAMING_PRIORITY.indexOf(a.site);
+    const ib = STREAMING_PRIORITY.indexOf(b.site);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+  const br = links.filter((l) => STREAMING_PRIORITY.slice(0, 9).includes(l.site));
+  return (br.length ? br : links).slice(0, 4);
 }
 
 export default {
@@ -103,7 +123,8 @@ export default {
       anime.title?.english && anime.title.english !== title ? `\n🇺🇸 ${anime.title.english}` : "";
     const score = anime.averageScore ? `⭐ ${(anime.averageScore / 10).toFixed(1)}/10` : "⭐ sem nota";
     const genres = (anime.genres || []).map((g) => GENRES[g] || g).join(", ");
-    const synopsis = cleanText(anime.description);
+    const synopsis = await translateToPt(cleanText(anime.description));
+    const streaming = streamingLinks(anime);
     const others = results
       .slice(1)
       .map((a, i) => `${i + 2}. ${a.title?.romaji || a.title?.english}${a.seasonYear ? ` (${a.seasonYear})` : ""}`)
@@ -116,6 +137,11 @@ export default {
       `🎬 ${FORMATS[anime.format] || anime.format || "Anime"} • ${STATUS[anime.status] || anime.status || ""}` +
       (genres ? `\n🏷️ ${genres}` : "") +
       (synopsis ? `\n\n📖 ${synopsis}` : "") +
+      (streaming.length
+        ? `\n\n▶️ *Onde assistir:*\n` +
+          streaming.map((l) => `• ${l.site}: ${l.url}`).join("\n") +
+          `\n_(catálogo pode variar por país)_`
+        : "") +
       (anime.siteUrl ? `\n\n🔗 ${anime.siteUrl}` : "") +
       (others ? `\n\n*Outros resultados:*\n${others}` : "");
 
