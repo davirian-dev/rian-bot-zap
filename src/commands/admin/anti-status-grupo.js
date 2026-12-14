@@ -11,7 +11,7 @@ export default {
   description:
     "Ativa/desativa o recurso de anti-status-grupo no grupo, removendo quem marcar status no grupo.",
   commands: [
-    "antistatusgrupo",
+    "antistatusgrupo", "antinotas", "antinota",
     "antimarcacaostatusgrupo",
   ],
   usage: `${PREFIX}antistatusgrupo (1/0)`,
