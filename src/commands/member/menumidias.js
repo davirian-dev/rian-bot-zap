@@ -28,6 +28,10 @@ export function menuMidiasMessage(groupJid) {
 ▢ • ${p}pinterest [busca/link] ➔ Baixa fotos e vídeos do Pinterest
 ▢ • ${p}xtwitter [link] ➔ Baixa vídeos do X / Twitter
 ▢ • ${p}aptoide [app] ➔ Busca APK Android na Aptoide (link direto)
+▢ • ${p}uptodown [app] ➔ Busca APK/jogo na Uptodown
+▢ • ${p}apkmirror [app] ➔ Busca APK na APKMirror (versões antigas)
+▢ • ${p}apkpure [app] ➔ Busca APK no APKPure (só original)
+▢ • ${p}fdroid [app] ➔ Busca app código aberto no F-Droid (link direto)
 ▢
 ╰━━─「🎶」─━━
 
