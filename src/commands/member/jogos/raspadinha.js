@@ -24,7 +24,7 @@ const ITENS_RASPADINHA = [
 export default {
   name: "raspadinha",
   description: "Raspe a cartela digital da sorte e ganhe prêmios instantâneos",
-  commands: ["raspadinha", "raspar", "loteria"],
+  commands: ["raspadinha", "raspar"],
   usage: `${PREFIX}raspadinha`,
   /**
    * @param {CommandHandleProps} props

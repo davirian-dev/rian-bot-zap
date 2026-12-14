@@ -2,7 +2,7 @@ import { PREFIX } from "../../config.js";
 export default {
   name: "loja",
   description: "Loja do Club: entrada, VIP Black e e-book",
-  commands: ["loja", "comprar", "assinatura", "planos"],
+  commands: ["loja", "comprar", "assinatura"],
   usage: `${PREFIX}loja`,
   handle: async ({ sendReply }) => {
     await sendReply(

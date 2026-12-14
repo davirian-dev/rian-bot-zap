@@ -3,7 +3,7 @@ import { PREFIX } from "../../config.js";
 export default {
   name: "sorteio",
   description: "Sorteia membros aleatórios do grupo para prêmios, mimos ou VIP.",
-  commands: ["sorteio", "sortear"],
+  commands: ["sorteioadm"],
   usage: `${PREFIX}sorteio [quantidade] [prêmio]
 
 Exemplos:

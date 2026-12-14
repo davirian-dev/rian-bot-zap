@@ -131,7 +131,7 @@ export default {
   name: "roleta",
   description:
     "Sorteia um tema, fetiche ou ideia de conteúdo +18 (ou use !roleta prenda para prenda no chat)",
-  commands: ["roleta", "girar", "sorteiohot"],
+  commands: ["roletahot", "girar", "sorteiohot"],
   usage: `${PREFIX}roleta [tema | prenda]`,
 
   handle: async ({ args, remoteJid, sendReply, sendReact, userLid }) => {

@@ -6,7 +6,7 @@ import { getRandomName, removeFileIfExists } from "../../utils/index.js";
 export default {
   name: "to-image",
   description: "Transformo figurinhas estáticas em imagem",
-  commands: ["toimage", "toimg"],
+  commands: ["toimage"],
   usage: `${PREFIX}toimage (marque a figurinha) ou ${PREFIX}toimage (responda a figurinha)`,
   /**
    * @param {CommandHandleProps} props

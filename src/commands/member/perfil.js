@@ -84,7 +84,7 @@ export default {
   name: "perfil",
   description:
     "Mostra a ficha de criador e estatísticas de atividade do usuário no grupo",
-  commands: ["perfil", "profile", "rank"],
+  commands: ["perfil", "profile"],
   usage: `${PREFIX}perfil ou ${PREFIX}perfil @usuario`,
   /**
    * @param {CommandHandleProps} props

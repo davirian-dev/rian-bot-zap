@@ -115,3 +115,5 @@ export default {
     );
   }
 };
+
+// aviso IA no menu: respostas automáticas podem usar IA, moderação humana decide

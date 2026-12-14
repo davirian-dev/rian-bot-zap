@@ -10,7 +10,7 @@ const MULTIPLICADORES = {
 export default {
   name: "roleta-cassino",
   description: "Aposte fichas na clássica Roleta (Vermelho, Preto ou Verde/Zero)",
-  commands: ["roleta-cassino", "roletar", "apostar", "aposta"],
+  commands: ["roleta-cassino", "roletar", "aposta"],
   usage: `${PREFIX}roleta-cassino [vermelho/preto/verde] [fichas]`,
   /**
    * @param {CommandHandleProps} props

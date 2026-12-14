@@ -10,7 +10,7 @@ import { errorLog } from "../../utils/logger.js";
 export default {
   name: "link-grupo",
   description: "Obtém o link do grupo",
-  commands: ["linkgrupo", "linkgp"],
+  commands: ["linkadm"],
   usage: `${PREFIX}linkgrupo`,
   /**
    * @param {CommandHandleProps} props

@@ -12,7 +12,7 @@ function formatCredits(credits, requests) {
 export default {
   name: "saldo",
   description: "Consulta o saldo de créditos restantes da Spider X API",
-  commands: ["saldo", "balance", "creditos"],
+  commands: ["saldoadm", "balance", "creditos"],
   usage: `${PREFIX}saldo`,
   /**
    * @param {CommandHandleProps} props

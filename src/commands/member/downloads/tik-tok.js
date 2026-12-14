@@ -6,7 +6,7 @@ import { errorLog } from "../../../utils/logger.js";
 export default {
   name: "tik-tok",
   description: "Faço o download de vídeos do TikTok",
-  commands: ["tiktok", "ttk", "tik"],
+  commands: ["tik"],
   usage: `${PREFIX}tiktok https://www.tiktok.com/@yrrefutavel/video/7359413022483287301`,
   /**
    * @param {CommandHandleProps} props

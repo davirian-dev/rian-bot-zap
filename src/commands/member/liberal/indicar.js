@@ -3,7 +3,7 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "indicar",
   description: "Programa de indicação: compartilhe e ganhe vídeos exclusivos do Casalzaum",
-  commands: ["indicar", "indicacao", "compartilhar", "amigo"],
+  commands: ["indicar", "compartilhar", "amigo"],
   usage: `${PREFIX}indicar`,
 
   handle: async ({ sendReply, sendReact, userLid }) => {
