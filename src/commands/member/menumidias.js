@@ -27,6 +27,7 @@ export function menuMidiasMessage(groupJid) {
 ▢ • ${p}facebook [link] ➔ Baixa vídeos do Facebook
 ▢ • ${p}pinterest [busca/link] ➔ Baixa fotos e vídeos do Pinterest
 ▢ • ${p}xtwitter [link] ➔ Baixa vídeos do X / Twitter
+▢ • ${p}aptoide [app] ➔ Busca APK Android na Aptoide (link direto)
 ▢
 ╰━━─「🎶」─━━
 
