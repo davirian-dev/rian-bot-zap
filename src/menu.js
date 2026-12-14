@@ -25,7 +25,7 @@ export function menuMessage(groupJid) {
 ▢ • *${prefix}jogos* ➔ Jogos +18, Em Grupo, Cassino & Dinâmicas
 ▢ • *${prefix}menuia* ➔ Inteligência Artificial, Imagens & Vozes
 ▢ • *${prefix}menumidias* ➔ Downloads, Figurinhas, Áudio & Ferramentas
-▢ • *${prefix}menuadmin* ➔ Painel de Moderação, Segurança & Dono
+▢ • *${prefix}menuadmin* ➔ Painel de Moderação & Segurança
 ▢ • *${prefix}comousar* ➔ Guia passo a passo de como usar o bot
 ▢
 ╰━━─「🧭」─━━
@@ -45,5 +45,5 @@ export function menuMessage(groupJid) {
 ▢
 ╰━━─「⭐」─━━
 
-💡 *Dica:* Digite *${prefix}info [comando]* para ver como usar qualquer comando específico.`;
+💡 *Dica:* Todos os comandos estão nas abas temáticas acima. Digite *${prefix}info [comando]* para ver como usar qualquer comando específico.`;
 }
