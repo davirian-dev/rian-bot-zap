@@ -1,12 +1,13 @@
 /**
  * Script de inicialização do bot.
  *
- * Sobe um socket da Baileys 7.1 e deixa a reconexão trivial com a própria
+ * Sobe um socket da Baileys 7.2 e deixa a reconexão trivial com a própria
  * biblioteca. A sessão fica no SQLite do Node, em assets/auth/baileys/.
  *
  * @author Dev Gui
  */
 import makeWASocket, {
+  Browsers,
   delay,
   DisconnectReason,
   fetchLatestBaileysVersion,
@@ -149,6 +150,10 @@ export async function connect() {
     makeWASocket({
       auth: auth.state,
       version,
+      // WhatsApp não entrega visualização única para aparelho Web, só para Android.
+      // Mas o código de pareamento como Android leva bad-request: pareia como Web
+      // e loga como Android a partir do próximo start.
+      browser: registered ? Browsers.android("Chrome") : Browsers.macOS("Chrome"),
       logger,
       autoConnect: false,
       markOnlineOnConnect: false,
