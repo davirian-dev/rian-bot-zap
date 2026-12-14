@@ -20,7 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
-import { PREFIX, TEMP_DIR } from "./config.js";
+import { AUTH_DIR, PREFIX, TEMP_DIR } from "./config.js";
 import { load } from "./loader.js";
 import { attachSendHelpers } from "./services/wa.js";
 import { onlyNumbers, question } from "./utils/index.js";
@@ -80,7 +80,7 @@ function disconnectStatusCode(error) {
 }
 
 async function createAuthState() {
-  const authFolder = path.resolve(__dirname, "..", "assets", "auth", "baileys");
+  const authFolder = AUTH_DIR;
 
   if (!fs.existsSync(authFolder)) {
     fs.mkdirSync(authFolder, { recursive: true });

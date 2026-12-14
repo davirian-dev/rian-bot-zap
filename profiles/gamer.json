@@ -1,0 +1,20 @@
+{
+  "id": "gamer",
+  "botName": "Davi Bot Gamer",
+  "botEmoji": "🎮",
+  "prefix": "!",
+  "modules": ["core", "gamer"],
+  "backgroundJobs": {
+    "groupTracking": true,
+    "leadFollowUp": false,
+    "exitFeedback": false,
+    "dailyNewsDigest": false,
+    "weeklyAgenda": false
+  },
+  "menu": {
+    "style": "generic",
+    "image": "takeshi-bot.png",
+    "footerTip": "Digite *{prefix}info [comando]* para ver como usar qualquer comando específico."
+  },
+  "disabledCommands": []
+}

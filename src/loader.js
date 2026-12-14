@@ -7,6 +7,7 @@
  * @author Dev Gui
  */
 import { customMiddleware } from "./middlewares/customMiddleware.js";
+import { isBackgroundJobEnabled } from "./config.js";
 import { onCall } from "./middlewares/onCall.js";
 import { onGroupParticipantsUpdate } from "./middlewares/onGroupParticipantsUpdate.js";
 import { onMessage } from "./middlewares/onMessage.js";
@@ -78,13 +79,19 @@ export function load(socket) {
   };
 
   // Inicia rastreamento contínuo e mapeamento de todos os membros nos grupos
-  iniciarRastreamentoGrupos(socket);
+  if (isBackgroundJobEnabled("groupTracking")) {
+    iniciarRastreamentoGrupos(socket);
+  }
 
   // Inicia lembrete único discreto para leads que pararam no meio da triagem
-  iniciarFollowUpLeads(socket);
+  if (isBackgroundJobEnabled("leadFollowUp")) {
+    iniciarFollowUpLeads(socket);
+  }
 
   // Inicia pesquisa discreta de saída voluntária no PV (com travas anti-ban)
-  iniciarPesquisaSaida(socket);
+  if (isBackgroundJobEnabled("exitFeedback")) {
+    iniciarPesquisaSaida(socket);
+  }
 
   // Inicia convite discreto para criar perfil (!setperfil) no PV, 2-3 min entre envios
   iniciarConvitePerfil(socket);

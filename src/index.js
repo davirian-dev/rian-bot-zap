@@ -78,6 +78,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { connect } from "./connection.js";
+import {
+  BOT_INSTANCE_ID,
+  BOT_NAME,
+  BOT_PROFILE_NAME,
+  isBackgroundJobEnabled,
+  isModuleEnabled,
+} from "./config.js";
 import { startDailyNewsDigest } from "./services/dailyNewsDigest.js";
 import { startRankingXpSync } from "./services/rankingXpSync.js";
 import { iniciarQuebraGeloIaGrupos } from "./services/groupAi.js";
@@ -124,7 +131,9 @@ async function startBot() {
     process.setMaxListeners(1500);
 
     bannerLog();
-    infoLog("Iniciando meus componentes internos...");
+    infoLog(
+      `Iniciando meus componentes internos... [perfil=${BOT_PROFILE_NAME}, bot=${BOT_NAME}${BOT_INSTANCE_ID ? `, instancia=${BOT_INSTANCE_ID}` : ""}]`,
+    );
 
     const stats = badMacHandler.getStats();
     if (stats.errorCount > 0) {
@@ -136,10 +145,16 @@ async function startBot() {
     await runFirstInstallSetup();
 
     const socket = await connect();
-    startDailyNewsDigest(socket);
-    startRankingXpSync();
+    if (isBackgroundJobEnabled("dailyNewsDigest")) {
+      startDailyNewsDigest(socket);
+    }
+    if (isModuleEnabled("club")) {
+      startRankingXpSync();
+    }
     // startNightlyNewspaper(socket); // Desativado a pedido do usuário (jornal do grupo feito manualmente)
-    startWeeklyAgenda(socket);
+    if (isBackgroundJobEnabled("weeklyAgenda")) {
+      startWeeklyAgenda(socket);
+    }
     // iniciarQuebraGeloIaGrupos(socket); // Desativado a pedido do usuário
 
     setInterval(() => {

@@ -1,0 +1,25 @@
+import { BOT_NAME, PREFIX } from "../../../config.js";
+import { getPrefix } from "../../../utils/database.js";
+
+export default {
+  name: "menu-gamer",
+  module: "gamer",
+  description: "Exibe o menu de comandos gamer",
+  commands: ["menugamer", "gamer"],
+  usage: `${PREFIX}menugamer`,
+  /**
+   * @param {CommandHandleProps} props
+   */
+  handle: async ({ remoteJid, sendReply }) => {
+    const p = getPrefix(remoteJid);
+    await sendReply(
+      `🎮 *MENU GAMER — ${BOT_NAME.toUpperCase()}*\n\n` +
+        `• *${p}jogosgratis* ➔ Jogos grátis ativos (Epic, Steam, PC)\n` +
+        `• *${p}promogamer* [nome] ➔ Ofertas e descontos de jogos\n` +
+        `• *${p}squad* ➔ Montar lobby/fila para jogar em grupo\n` +
+        `• *${p}sorteartimes* ➔ Dividir jogadores em 2 times (x5/x4)\n` +
+        `• *${p}quizgamer* ➔ Quiz gamer com placar no grupo\n` +
+        `• *${p}torneio* ➔ Campeonato mata-mata (valendo Pix ou grátis)`,
+    );
+  },
+};

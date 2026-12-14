@@ -4,17 +4,33 @@
  * @author Davi Rian & Dev Gui
  */
 import pkg from "../package.json" with { type: "json" };
-import { BOT_NAME } from "./config.js";
+import { ACTIVE_PROFILE, BOT_EMOJI, BOT_NAME, isModuleEnabled } from "./config.js";
 import { getPrefix } from "./utils/database.js";
 import { readMore } from "./utils/index.js";
 
 export function menuMessage(groupJid) {
   const date = new Date();
   const prefix = getPrefix(groupJid);
+  const dateStr = date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  const timeStr = date.toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  const footerTip = (
+    ACTIVE_PROFILE.menu?.footerTip ||
+    "Digite *{prefix}info [comando]* para ver como usar qualquer comando específico."
+  ).replaceAll("{prefix}", prefix);
 
-  return `╭━━⪩ 👑 ${BOT_NAME.toUpperCase()} ⪨━━${readMore()}
+  if (ACTIVE_PROFILE.menu?.style === "club" || isModuleEnabled("club")) {
+    const clubExtraTabs = [];
+    if (isModuleEnabled("futebol")) {
+      clubExtraTabs.push(`▢ • *${prefix}menufutebol* ➔ Futebol, Jogos, Tabelas, Bolão & Torneio`);
+    }
+    if (isModuleEnabled("gamer")) {
+      clubExtraTabs.push(`▢ • *${prefix}menugamer* ➔ Jogos Grátis, Ofertas, Squad, Quiz & Torneio`);
+    }
+    const clubExtraBlock = clubExtraTabs.length ? `${clubExtraTabs.join("\n")}\n` : "";
+
+    return `╭━━⪩ ${BOT_EMOJI} ${BOT_NAME.toUpperCase()} ⪨━━${readMore()}
 ▢
-▢ • Data: ${date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })} | Hora: ${date.toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo" })}
+▢ • Data: ${dateStr} | Hora: ${timeStr}
 ▢ • Prefixo: *${prefix}* | Versão: ${pkg.version}
 ▢
 ╰━━─「🪐」─━━
@@ -22,7 +38,7 @@ export function menuMessage(groupJid) {
 ╭━━⪩ 🧭 ABAS DO MENU (ESCOLHA UM TEMA) ⪨━━
 ▢
 ▢ • *${prefix}menuclube* ➔ Club Casalzaum, Guias, Criadores & VIP
-▢ • *${prefix}jogos* ➔ Jogos +18, Em Grupo, Cassino & Dinâmicas
+${clubExtraBlock}▢ • *${prefix}jogos* ➔ Jogos +18, Em Grupo, Cassino & Dinâmicas
 ▢ • *${prefix}menuia* ➔ Inteligência Artificial, Imagens & Vozes
 ▢ • *${prefix}menumidias* ➔ Downloads, Figurinhas, Áudio & Ferramentas
 ▢ • *${prefix}menuadmin* ➔ Painel de Moderação, Segurança & Dono
@@ -45,5 +61,44 @@ export function menuMessage(groupJid) {
 ▢
 ╰━━─「⭐」─━━
 
-💡 *Dica:* Digite *${prefix}info [comando]* para ver como usar qualquer comando específico.`;
+💡 *Dica:* ${footerTip}`;
+  }
+
+  const extraTabs = [];
+  if (isModuleEnabled("futebol")) {
+    extraTabs.push(`▢ • *${prefix}menufutebol* ➔ Futebol, Jogos & Tabelas`);
+  }
+  if (isModuleEnabled("gamer")) {
+    extraTabs.push(`▢ • *${prefix}menugamer* ➔ Comandos & Utilidades Gamer`);
+  }
+  const extraTabsBlock = extraTabs.length ? `${extraTabs.join("\n")}\n` : "";
+
+  return `╭━━⪩ ${BOT_EMOJI} ${BOT_NAME.toUpperCase()} ⪨━━${readMore()}
+▢
+▢ • Data: ${dateStr} | Hora: ${timeStr}
+▢ • Prefixo: *${prefix}* | Versão: ${pkg.version}
+▢
+╰━━─「⚡」─━━
+
+╭━━⪩ 🧭 ABAS DO MENU (ESCOLHA UM TEMA) ⪨━━
+▢
+${extraTabsBlock}▢ • *${prefix}jogos* ➔ Jogos em Grupo, Cassino & Dinâmicas
+▢ • *${prefix}menuia* ➔ Inteligência Artificial, Imagens & Vozes
+▢ • *${prefix}menumidias* ➔ Downloads, Figurinhas, Áudio & Ferramentas
+▢ • *${prefix}menuadmin* ➔ Painel de Moderação, Segurança & Dono
+▢ • *${prefix}comousar* ➔ Guia passo a passo de como usar o bot
+▢
+╰━━─「🧭」─━━
+
+╭━━⪩ ⭐ MAIS USADOS NO GRUPO ⪨━━
+▢
+▢ • ${prefix}sticker / ${prefix}stickeraudio ➔ Criar figurinha (foto, vídeo ou com som)
+▢ • ${prefix}play / ${prefix}playvideo ➔ Baixar música ou vídeo do YouTube
+▢ • ${prefix}ia ➔ Perguntar ou conversar com a Inteligência Artificial
+▢ • ${prefix}antilink ➔ Ativar/desativar proteção contra links no grupo
+▢ • ${prefix}ban / ${prefix}marcar ➔ Moderação e marcação de membros
+▢
+╰━━─「⭐」─━━
+
+💡 *Dica:* ${footerTip}`;
 }

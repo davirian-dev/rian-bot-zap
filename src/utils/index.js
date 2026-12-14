@@ -15,6 +15,7 @@ import { pathToFileURL } from "node:url";
 import { delay, downloadContentFromMessage } from "baileys";
 import { getViewOnceMessage } from "./viewOnceCache.js";
 import { COMMANDS_DIR, PREFIX, TEMP_DIR } from "../config.js";
+import { isCommandAllowedForProfile } from "../config/moduleRegistry.js";
 import { errorLog } from "./logger.js";
 import { detectMimetype } from "../services/imageOptimizer.js";
 
@@ -326,6 +327,10 @@ export async function findCommandImport(commandName) {
 
 let cachedCommandImports = null;
 
+export function clearCommandImportsCache() {
+  cachedCommandImports = null;
+}
+
 export async function readCommandImports() {
   if (cachedCommandImports) {
     return cachedCommandImports;
@@ -346,7 +351,11 @@ export async function readCommandImports() {
         readDirectoryRecursive(subdirectoryPath).map(async (filePath) => {
           try {
             const module = await import(pathToFileURL(filePath).href + "?v=" + fs.statSync(filePath).mtimeMs);
-            return module.default ?? module;
+            const cmd = module.default ?? module;
+            if (!cmd || !isCommandAllowedForProfile(cmd, filePath)) {
+              return null;
+            }
+            return cmd;
           } catch (err) {
             console.error(`Erro ao importar ${filePath}:`, err);
             return null;
