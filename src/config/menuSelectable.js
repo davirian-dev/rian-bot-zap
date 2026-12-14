@@ -19,6 +19,7 @@ export const MENU_SELECTABLE_COMMANDS = Object.freeze([
   "vip",
   "epicgratis",
   "bolao",
+  "alerta",
   "menugamer",
   "menufutebol",
 ]);

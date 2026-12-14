@@ -18,6 +18,7 @@ import { iniciarPesquisaSaida } from "./services/exitFeedbackService.js";
 import { iniciarConvitePerfil } from "./services/profileInviteService.js";
 import { iniciarMelhoriasClub } from "./services/melhoriasClub.js";
 import { iniciarPromoGamerFutebol } from "./services/promoGamerFutebol.js";
+import { iniciarFutebolEngajamento } from "./services/futebolEngajamento.js";
 import { upsertSavedContacts, getSavedContactsCount } from "./services/savedContacts.js";
 import { rememberAudioSticker } from "./utils/audioSticker.js";
 import { resolveStealthRetry } from "./utils/stealthRetry.js";
@@ -95,6 +96,9 @@ export function load(socket) {
 
   // Promoções gamer+futebol: só envia se PROMO_GAMER_FUTEBOL_JID estiver configurado
   iniciarPromoGamerFutebol(socket);
+
+  // Futebol: bolão automático (só grupo com !bolao auto 1) + alerta de jogo opt-in
+  iniciarFutebolEngajamento(socket);
 
   // Histórico inicial sincronizado (HistorySync): atualiza contatos salvos e apenas loga, NUNCA dispara mensagens automáticas
   socket.ev.on("messaging-history.set", async (data) => {

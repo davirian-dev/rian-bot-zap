@@ -27,10 +27,20 @@ async function fetchJson(url) {
   return r.json();
 }
 
+// Cache curto do scoreboard: bolão automático, alerta de gol e comandos
+// ao vivo dividem a mesma resposta em vez de martelar a ESPN.
+const scoreboardCache = new Map();
+const SCOREBOARD_TTL_MS = 2 * 60 * 1000;
+
 export async function getScoreboard(slug, date = null) {
+  const key = `${slug}:${date || "atual"}`;
+  const hit = scoreboardCache.get(key);
+  if (hit && Date.now() - hit.at < SCOREBOARD_TTL_MS) return hit.events;
   const q = date ? `?dates=${date.replaceAll("-", "")}` : "";
   const data = await fetchJson(`${BASE}/site/v2/sports/soccer/${slug}/scoreboard${q}`);
-  return data?.events || [];
+  const events = data?.events || [];
+  scoreboardCache.set(key, { at: Date.now(), events });
+  return events;
 }
 
 export function temporadaLabel(season) {
@@ -144,6 +154,7 @@ export async function getAgendaTimeESPN(nome) {
       const comp = e.competitions?.[0];
       const [home, away] = comp?.competitors || [];
       return {
+        eventId: String(e.id || comp?.id || ""),
         date: e.date,
         home: home?.team?.shortDisplayName || home?.team?.displayName || "?",
         away: away?.team?.shortDisplayName || away?.team?.displayName || "?",
@@ -153,6 +164,7 @@ export async function getAgendaTimeESPN(nome) {
         venue: comp?.venue?.fullName || null,
         city: comp?.venue?.address?.city || null,
         league: ligaNome,
+        transmissao: extrairTransmissao(e),
       };
     })
     .sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -173,6 +185,7 @@ export async function getAgendaTimeESPN(nome) {
           const comp = match.competitions[0];
           const [home, away] = comp.competitors;
           events.push({
+            eventId: String(match.id || comp?.id || ""),
             date: match.date,
             home: home?.team?.shortDisplayName || home?.team?.displayName || "?",
             away: away?.team?.shortDisplayName || away?.team?.displayName || "?",
@@ -182,6 +195,7 @@ export async function getAgendaTimeESPN(nome) {
             venue: comp?.venue?.fullName || null,
             city: comp?.venue?.address?.city || null,
             league: ligaNome,
+            transmissao: extrairTransmissao(match),
           });
           break;
         }
@@ -194,6 +208,8 @@ export async function getAgendaTimeESPN(nome) {
   const now = Date.now();
   const result = {
     team: found.team.displayName,
+    teamId: String(found.team.id),
+    slug: found.slug,
     logo: found.team.logos?.[0]?.href || null,
     league: ligaNome,
     future: events.filter((e) => new Date(e.date).getTime() >= now - 3 * 60 * 60 * 1000),
@@ -231,4 +247,108 @@ export async function getArtilhariaESPN(slug) {
   };
   artilhariaCache.set(slug, { at: Date.now(), data: result });
   return result;
+}
+
+// ── Transmissão / onde passa ─────────────────────────────────────────────
+// A ESPN lista geoBroadcasts por região. Na prática, pras ligas que o bot
+// cobre ela só traz transmissão dos EUA (region "us") e nada do Brasil
+// (Brasileirão vem vazio). Nunca inventar canal: quem chama mostra o que
+// consta, rotulado pela região, ou diz que não consta.
+export function extrairTransmissao(event) {
+  const comp = event?.competitions?.[0] || {};
+  const br = [];
+  const outros = [];
+  for (const g of comp.geoBroadcasts || []) {
+    const nome = g?.media?.shortName || g?.media?.name;
+    if (!nome) continue;
+    const regiao = String(g.region || "").toLowerCase();
+    const item = { nome, regiao: regiao || null, tipo: g?.type?.shortName || null };
+    if (regiao === "br" || regiao === "brazil" || String(g.lang || "").toLowerCase().startsWith("pt")) {
+      if (!br.some((x) => x.nome === nome)) br.push(item);
+    } else if (!outros.some((x) => x.nome === nome)) {
+      outros.push(item);
+    }
+  }
+  if (!br.length && !outros.length) {
+    for (const b of comp.broadcasts || []) {
+      for (const nome of b?.names || []) {
+        if (nome && !outros.some((x) => x.nome === nome)) {
+          outros.push({ nome, regiao: null, tipo: null });
+        }
+      }
+    }
+  }
+  return { br, outros };
+}
+
+export function linhaTransmissao(event) {
+  const { br, outros } = extrairTransmissao(event);
+  if (br.length) {
+    return `📺 Onde passa: *${br.map((x) => x.nome).join(", ")}*`;
+  }
+  if (outros.length) {
+    const lista = outros.map((x) => x.nome).join(", ");
+    return `📺 Canal no Brasil não consta na fonte (a ESPN só lista transmissão de fora: ${lista}).`;
+  }
+  return "📺 Canal de transmissão não consta na fonte (ESPN).";
+}
+
+// Evento da ESPN normalizado (bolão automático / alerta / ondepassa).
+export function normalizarEvento(event, ligaNome = "") {
+  const comp = event?.competitions?.[0] || {};
+  const [home, away] = comp.competitors || [];
+  const nome = (c) => c?.team?.shortDisplayName || c?.team?.displayName || "?";
+  return {
+    eventId: String(event?.id || comp.id || ""),
+    date: event?.date || comp.date,
+    home: nome(home),
+    away: nome(away),
+    homeId: home?.team?.id ? String(home.team.id) : null,
+    awayId: away?.team?.id ? String(away.team.id) : null,
+    homeScore: home?.score != null ? Number(home.score) : null,
+    awayScore: away?.score != null ? Number(away.score) : null,
+    state: event?.status?.type?.state || comp.status?.type?.state || "pre",
+    statusName: event?.status?.type?.name || comp.status?.type?.name || "",
+    completed: Boolean(event?.status?.type?.completed || comp.status?.type?.completed),
+    clock: event?.status?.displayClock || null,
+    venue: comp.venue?.fullName || null,
+    city: comp.venue?.address?.city || null,
+    league: ligaNome,
+    transmissao: extrairTransmissao(event),
+  };
+}
+
+export function dataBRDe(iso) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
+}
+
+function dataBROffset(offsetDias) {
+  const d = new Date(Date.now() + offsetDias * 24 * 60 * 60 * 1000);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(d);
+}
+
+// Próxima rodada de uma liga: primeiro dia (até `dias` à frente) com jogo
+// ainda não encerrado + os dias seguintes da mesma rodada (janelaDias),
+// só jogos que ainda não começaram. Retorna null sem rodada na janela.
+export async function getProximaRodada(slug, { dias = 8, janelaDias = 3, maxJogos = 10 } = {}) {
+  const ligaNome = Object.values(LIGAS).find((l) => l.slug === slug)?.nome || slug;
+  for (let i = 0; i <= dias; i++) {
+    const events = await getScoreboard(slug, dataBROffset(i)).catch(() => []);
+    const futuros = events
+      .map((e) => normalizarEvento(e, ligaNome))
+      .filter((e) => e.state === "pre" && new Date(e.date).getTime() > Date.now());
+    if (!futuros.length) continue;
+    const jogos = [...futuros];
+    for (let j = 1; j < janelaDias && jogos.length < maxJogos; j++) {
+      const extra = await getScoreboard(slug, dataBROffset(i + j)).catch(() => []);
+      jogos.push(
+        ...extra
+          .map((e) => normalizarEvento(e, ligaNome))
+          .filter((e) => e.state === "pre" && new Date(e.date).getTime() > Date.now())
+      );
+    }
+    jogos.sort((a, b) => new Date(a.date) - new Date(b.date));
+    return { dataInicio: dataBROffset(i), jogos: jogos.slice(0, maxJogos) };
+  }
+  return null;
 }

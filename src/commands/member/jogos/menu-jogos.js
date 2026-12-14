@@ -105,7 +105,8 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}aptoide [app] ➔ Busca APK Android (link direto)
 ▢ • ${p}anime [nome] / ${p}manga [nome] ➔ Ficha de anime/mangá e onde assistir/ler
 ▢ • ${p}menugamer / ${p}menufutebol ➔ Menus gamer e futebol completos
-▢ • ${p}bolao ➔ Bolão de palpites do grupo com ranking
+▢ • ${p}bolao ➔ Bolão do grupo (manual + automático da rodada)
+▢ • ${p}alerta time [time] / ${p}ondepassa [time] ➔ Aviso no PV do seu time e onde passa o jogo
 ▢ • ${p}torneio ➔ Campeonato mata-mata (eFootball / EA FC)
 ▢ • ${p}squad ➔ Monta lobby/fila pra jogar em grupo
 ▢ • ${p}sorteartimes ➔ Divide jogadores em 2 times (x5/x4)

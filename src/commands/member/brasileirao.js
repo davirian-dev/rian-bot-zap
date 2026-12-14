@@ -30,7 +30,7 @@ function dataBR(offsetDias) {
 export default {
   name: "brasileirao",
   description: "Jogos do Brasileirão (hoje ou próxima rodada)",
-  commands: ["brasileirao", "futebol", "partidas", "ondepassa"],
+  commands: ["brasileirao", "futebol", "partidas"],
   usage: `${PREFIX}brasileirao`,
   handle: async ({ sendReply }) => {
     try {

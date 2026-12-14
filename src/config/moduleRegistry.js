@@ -73,6 +73,8 @@ const FUTEBOL_COMMANDS = new Set([
   "tabela",
   "artilharia",
   "bolao",
+  "alerta",
+  "alertajogo",
   "menufutebol",
 ]);
 
