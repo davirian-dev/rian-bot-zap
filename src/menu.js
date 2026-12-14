@@ -47,3 +47,54 @@ export function menuMessage(groupJid) {
 
 💡 *Dica:* Todos os comandos estão nas abas temáticas acima. Digite *${prefix}info [comando]* para ver como usar qualquer comando específico.`;
 }
+
+/**
+ * Payload da lista interativa do !menu (single_select nativo, com nó <biz>
+ * aplicado na camada de envio). Cada linha tem id "<prefixo><comando>" e a
+ * seleção volta como se o membro tivesse digitado o comando — validada
+ * contra MENU_SELECTABLE_COMMANDS na extração da mensagem.
+ */
+export function menuListPayload(groupJid) {
+  const p = getPrefix(groupJid);
+  const row = (command, title, description) => ({
+    title,
+    description,
+    rowId: `${p}${command}`,
+  });
+
+  return {
+    title: `👑 ${BOT_NAME.toUpperCase()}`,
+    text:
+      `Escolhe uma aba tocando no botão abaixo.\n\n` +
+      `Figurinha: manda a foto com *${p}sticker* • Música: *${p}play [nome]*\n` +
+      `Menu em texto puro: *${p}menu texto*`,
+    footer: `Prefixo: ${p} • Versão: ${pkg.version}`,
+    buttonText: "🧭 Abrir menu",
+    sections: [
+      {
+        title: "🧭 Abas do menu",
+        rows: [
+          row("menuclube", "🥂 Club Casalzaum", "Guias, criadores & VIP"),
+          row("jogos", "🎮 Jogos & Diversão", "Jogos +18, em grupo, cassino & dinâmicas"),
+          row("menuia", "🤖 Inteligência Artificial", "IA, imagens & vozes"),
+          row("menumidias", "📥 Mídias & Ferramentas", "Downloads, figurinhas, áudio & utilitários"),
+          row("menuadmin", "🛡️ Moderação & Segurança", "Painel de moderação (admins)"),
+          row("comousar", "📖 Como usar", "Guia passo a passo do bot"),
+        ],
+      },
+      {
+        title: "⭐ Atalhos mais usados",
+        rows: [
+          row("regras", "📜 Regras", "Regulamento oficial e convivência"),
+          row("vip", "💎 VIP", "Conteúdos exclusivos & Casalzaum VIP"),
+          row("casalzaum", "👑 Davi & Mari", "Apresentação oficial dos ADMs"),
+          row("grupos", "👥 Grupos", "Lista dos subgrupos temáticos"),
+          row("epicgratis", "🎁 Jogo grátis Epic", "Jogo grátis da semana"),
+          row("bolao", "⚽ Bolão", "Bolão de palpites do grupo"),
+          row("menugamer", "🎮 Menu Gamer", "Promoções, squad, torneio & mangá"),
+          row("menufutebol", "⚽ Menu Futebol", "Ao vivo, tabela, artilharia & bolão"),
+        ],
+      },
+    ],
+  };
+}

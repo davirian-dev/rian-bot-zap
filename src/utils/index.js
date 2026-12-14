@@ -17,6 +17,7 @@ import { getViewOnceMessage } from "./viewOnceCache.js";
 import { COMMANDS_DIR, PREFIX, TEMP_DIR } from "../config.js";
 import { errorLog } from "./logger.js";
 import { detectMimetype } from "../services/imageOptimizer.js";
+import { isMenuSelectableId } from "../config/menuSelectable.js";
 
 const runFile = promisify(execFile);
 
@@ -76,15 +77,25 @@ export function extractDataFromMessage(webMessage) {
     interactiveResponseMessage?.paramsJson,
   );
 
+  // Resposta de lista/botão só vira comando se o id for conhecido
+  // (menu tocável ou o botão do Tubes). Id forjado é ignorado.
+  const interactiveId =
+    buttonsResponseMessage ||
+    templateButtonReplyMessage ||
+    listResponseMessage ||
+    interactiveResponseId;
+  const safeInteractiveId =
+    interactiveId &&
+    (isMenuSelectableId(interactiveId) || interactiveId === "🧪")
+      ? interactiveId
+      : null;
+
   let fullMessage =
     textMessage ||
     extendedTextMessageText ||
     imageTextMessage ||
     videoTextMessage ||
-    buttonsResponseMessage ||
-    templateButtonReplyMessage ||
-    listResponseMessage ||
-    interactiveResponseId;
+    safeInteractiveId;
 
   if (!fullMessage) {
     fullMessage = "#auto-command";

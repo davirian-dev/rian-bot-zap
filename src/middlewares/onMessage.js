@@ -60,6 +60,7 @@ import { hasPaymentMessage } from "../utils/paymentMessage.js";
 import { handleAfkReferences } from "./afkHandler.js";
 import { customMiddleware } from "./customMiddleware.js";
 import { messageHandler } from "./messageHandler.js";
+import { isMenuSelectableId } from "../config/menuSelectable.js";
 
 // Timestamp de inicialização do processo (mensagens enviadas antes disso nunca serão respondidas)
 const BOT_START_TIME = Date.now();
@@ -418,12 +419,29 @@ export async function onMessage({ socket, event, startProcess }) {
       }
 
       const pvMsg = unwrapPrivateMessage(webMessage?.message);
+      // Seleção da lista do !menu no PV: id validado vira o comando digitado.
+      const pvInteractiveId =
+        pvMsg?.buttonsResponseMessage?.selectedButtonId ||
+        pvMsg?.templateButtonReplyMessage?.selectedId ||
+        pvMsg?.listResponseMessage?.singleSelectReply?.selectedRowId ||
+        (() => {
+          try {
+            const params = JSON.parse(
+              pvMsg?.interactiveResponseMessage?.nativeFlowResponseMessage
+                ?.paramsJson || "{}",
+            );
+            return params.id || params.selectedId || params.selectedRowId || null;
+          } catch {
+            return null;
+          }
+        })();
       const rawText =
         pvMsg?.conversation ||
         pvMsg?.extendedTextMessage?.text ||
         pvMsg?.imageMessage?.caption ||
         pvMsg?.videoMessage?.caption ||
         pvMsg?.documentMessage?.caption ||
+        (isMenuSelectableId(pvInteractiveId) ? pvInteractiveId : "") ||
         "";
       const trimmed = rawText.trim();
 
