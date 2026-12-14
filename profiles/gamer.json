@@ -3,7 +3,7 @@
   "botName": "Davi Bot Gamer",
   "botEmoji": "🎮",
   "prefix": "!",
-  "modules": ["core", "gamer"],
+  "modules": ["core", "gamer", "ia", "midia", "jogos"],
   "backgroundJobs": {
     "groupTracking": true,
     "leadFollowUp": false,

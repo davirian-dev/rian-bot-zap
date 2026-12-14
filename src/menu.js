@@ -71,7 +71,27 @@ ${clubExtraBlock}▢ • *${prefix}jogos* ➔ Jogos +18, Em Grupo, Cassino & Din
   if (isModuleEnabled("gamer")) {
     extraTabs.push(`▢ • *${prefix}menugamer* ➔ Comandos & Utilidades Gamer`);
   }
+  if (isModuleEnabled("jogos")) {
+    extraTabs.push(`▢ • *${prefix}jogos* ➔ Jogos em Grupo, Cassino & Dinâmicas`);
+  }
+  if (isModuleEnabled("ia")) {
+    extraTabs.push(`▢ • *${prefix}menuia* ➔ Inteligência Artificial, Imagens & Vozes`);
+  }
+  if (isModuleEnabled("midia")) {
+    extraTabs.push(`▢ • *${prefix}menumidias* ➔ Downloads, Figurinhas, Áudio & Ferramentas`);
+  }
   const extraTabsBlock = extraTabs.length ? `${extraTabs.join("\n")}\n` : "";
+
+  const shortcuts = [];
+  if (isModuleEnabled("midia")) {
+    shortcuts.push(`▢ • ${prefix}sticker / ${prefix}stickeraudio ➔ Criar figurinha (foto, vídeo ou com som)`);
+    shortcuts.push(`▢ • ${prefix}play / ${prefix}playvideo ➔ Baixar música ou vídeo do YouTube`);
+  }
+  if (isModuleEnabled("ia")) {
+    shortcuts.push(`▢ • ${prefix}ia ➔ Perguntar ou conversar com a Inteligência Artificial`);
+  }
+  shortcuts.push(`▢ • ${prefix}antilink ➔ Ativar/desativar proteção contra links no grupo`);
+  shortcuts.push(`▢ • ${prefix}ban / ${prefix}marcar ➔ Moderação e marcação de membros`);
 
   return `╭━━⪩ ${BOT_EMOJI} ${BOT_NAME.toUpperCase()} ⪨━━${readMore()}
 ▢
@@ -82,21 +102,13 @@ ${clubExtraBlock}▢ • *${prefix}jogos* ➔ Jogos +18, Em Grupo, Cassino & Din
 
 ╭━━⪩ 🧭 ABAS DO MENU (ESCOLHA UM TEMA) ⪨━━
 ▢
-${extraTabsBlock}▢ • *${prefix}jogos* ➔ Jogos em Grupo, Cassino & Dinâmicas
-▢ • *${prefix}menuia* ➔ Inteligência Artificial, Imagens & Vozes
-▢ • *${prefix}menumidias* ➔ Downloads, Figurinhas, Áudio & Ferramentas
-▢ • *${prefix}menuadmin* ➔ Painel de Moderação, Segurança & Dono
-▢ • *${prefix}comousar* ➔ Guia passo a passo de como usar o bot
+${extraTabsBlock}▢ • *${prefix}menuadmin* ➔ Painel de Moderação, Segurança & Dono
 ▢
 ╰━━─「🧭」─━━
 
 ╭━━⪩ ⭐ MAIS USADOS NO GRUPO ⪨━━
 ▢
-▢ • ${prefix}sticker / ${prefix}stickeraudio ➔ Criar figurinha (foto, vídeo ou com som)
-▢ • ${prefix}play / ${prefix}playvideo ➔ Baixar música ou vídeo do YouTube
-▢ • ${prefix}ia ➔ Perguntar ou conversar com a Inteligência Artificial
-▢ • ${prefix}antilink ➔ Ativar/desativar proteção contra links no grupo
-▢ • ${prefix}ban / ${prefix}marcar ➔ Moderação e marcação de membros
+${shortcuts.join("\n")}
 ▢
 ╰━━─「⭐」─━━
 

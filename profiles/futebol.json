@@ -3,7 +3,7 @@
   "botName": "Davi Bot Fut",
   "botEmoji": "⚽",
   "prefix": "!",
-  "modules": ["core", "futebol"],
+  "modules": ["core", "futebol", "ia", "midia", "jogos"],
   "backgroundJobs": {
     "groupTracking": true,
     "leadFollowUp": false,
