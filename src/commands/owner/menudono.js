@@ -65,6 +65,7 @@ export function menuDonoMessages(groupJid) {
 ▢ • ${p}get-group-id ➔ JID completo do grupo
 ▢ • ${p}list-newsletters ➔ Canais/newsletters e seus JIDs
 ▢ • ${p}resolver-canal [link] ➔ JID do canal pelo link/código
+▢ • Perfis multi-instância (club/aluguel/gamer/futebol) ➔ Dormentes: profiles/ + moduleRegistry no repo, sem ligar no loader; ativar depois com BOT_PROFILE por instância e teste
 ▢
 ╰━━─「🧪」─━━`;
 

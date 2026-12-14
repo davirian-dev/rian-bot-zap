@@ -14,14 +14,18 @@ export default {
     const p = getPrefix(remoteJid);
     await sendReply(
       `🎮 *MENU GAMER — ${BOT_NAME.toUpperCase()}*\n\n` +
+        `• *${p}epicgratis* ➔ Jogo grátis da semana na Epic\n` +
         `• *${p}jogosgratis* ➔ Jogos grátis ativos (Epic, Steam, PC)\n` +
-        `• *${p}promogamer* [nome] ➔ Ofertas e descontos de jogos\n` +
+        `• *${p}promojogo* [jogo] / *${p}promogamer* [nome] ➔ Promoções e descontos de jogos\n` +
+        `• *${p}steam* [jogo] ➔ Preço, nota e jogadores online na Steam\n` +
+        `• *${p}minecraft* [ip] / *${p}pokemon* [nome] / *${p}fortnite* ➔ Servidor MC, Pokédex e loja Fortnite\n` +
         `• *${p}squad* ➔ Montar lobby/fila para jogar em grupo\n` +
         `• *${p}sorteartimes* ➔ Dividir jogadores em 2 times (x5/x4)\n` +
         `• *${p}quizgamer* ➔ Quiz gamer com placar no grupo\n` +
         `• *${p}anime* [nome] ➔ Busca anime (capa, nota, sinopse) ou top em alta\n` +
         `• *${p}manga* [nome] ➔ Busca mangá (capa, nota, sinopse) ou top em alta\n` +
-        `• *${p}torneio* ➔ Campeonato mata-mata (valendo Pix ou grátis)`,
+        `• *${p}torneio* ➔ Campeonato mata-mata (valendo Pix ou grátis)\n` +
+        `• *${p}menufutebol* ➔ Menu de futebol e bolão`,
     );
   },
 };

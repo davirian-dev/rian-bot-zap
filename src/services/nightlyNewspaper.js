@@ -2,12 +2,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import OpenAI from "openai";
-import sharp from "sharp";
 import { getActiveSocket } from "../connection.js";
 import { imageAIModel } from "./spider-x-api.js";
 import { errorLog, infoLog, warningLog } from "../utils/logger.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// sharp é opcional/lazy: sem ele, o Jornal falha na capa, mas o resto do bot
+// (middlewares, comandos que importam isAdmin) continua carregando.
+let sharpModule = null;
+async function loadSharp() {
+  if (!sharpModule) {
+    sharpModule = (await import("sharp")).default;
+  }
+  return sharpModule;
+}
 const STATE_FILE = path.resolve(__dirname, "../../database/nightly-newspaper-state.json");
 
 function getTodayKey() {
@@ -290,6 +299,7 @@ function wrapTextLines(text, maxChars = 42, maxLines = 3) {
 }
 
 async function buildTabloidCoverBuffer(tabloid) {
+  const sharp = await loadSharp();
   const W = 1080;
   const H = 1620;
 
@@ -527,6 +537,7 @@ export async function buildNewspaperCoverBuffer(
     footer = "💬 Concorda ou faltou fofoca? Comenta aí embaixo!",
   } = {}
 ) {
+  const sharp = await loadSharp();
   if (headlinesOrTabloid && !Array.isArray(headlinesOrTabloid) && Array.isArray(headlinesOrTabloid.stories)) {
     return await buildTabloidCoverBuffer(headlinesOrTabloid);
   }

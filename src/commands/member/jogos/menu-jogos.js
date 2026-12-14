@@ -103,7 +103,14 @@ export function menuJogosMessage(groupJid) {
 ▢ • ${p}artilharia [liga] / ${p}proximojogo [time] / ${p}ultimosjogos [time] ➔ Artilharia, próximo jogo e últimos resultados
 ▢ • ${p}minecraft [ip] / ${p}pokemon [nome] / ${p}fortnite ➔ Servidor MC, Pokédex e loja Fortnite
 ▢ • ${p}aptoide [app] ➔ Busca APK Android (link direto)
-▢ • ${p}anime [nome] ➔ Ficha de anime e onde assistir
+▢ • ${p}anime [nome] / ${p}manga [nome] ➔ Ficha de anime/mangá e onde assistir/ler
+▢ • ${p}menugamer / ${p}menufutebol ➔ Menus gamer e futebol completos
+▢ • ${p}bolao ➔ Bolão de palpites do grupo com ranking
+▢ • ${p}torneio ➔ Campeonato mata-mata (eFootball / EA FC)
+▢ • ${p}squad ➔ Monta lobby/fila pra jogar em grupo
+▢ • ${p}sorteartimes ➔ Divide jogadores em 2 times (x5/x4)
+▢ • ${p}quizgamer ➔ Quiz gamer com placar no grupo
+▢ • ${p}jogosgratis / ${p}promogamer ➔ Jogos grátis e ofertas PC
 ▢
 ╰━━─「🎮」─━━
 
