@@ -1,22 +1,8 @@
 // API-Football (api-sports.io) — plano Free: 100 requisições/dia,
 // temporadas 2022-2024 e sem parâmetros next/last (testado em 14/12/2026).
-// Por isso tudo aqui tem cache em memória com TTL.
-const BASE = "https://v3.football.api-sports.io";
-
-// Temporada mais recente que o plano grátis libera.
-export const TEMPORADA_FREE = 2024;
-
-export const LIGAS_API_FOOTBALL = {
-  brasileirao: { id: 71, nome: "Brasileirão Série A" },
-  premier: { id: 39, nome: "Premier League" },
-  laliga: { id: 140, nome: "La Liga" },
-  seriea: { id: 135, nome: "Serie A (Itália)" },
-  italia: { id: 135, nome: "Serie A (Itália)" },
-  bundesliga: { id: 78, nome: "Bundesliga" },
-  ligue1: { id: 61, nome: "Ligue 1" },
-  champions: { id: 2, nome: "Champions League" },
-  libertadores: { id: 13, nome: "Libertadores" },
-};
+// Uso atual: só identificar time e fixtures de hoje/amanhã (dado atual).
+// Artilharia saiu daqui pra ESPN (temporada corrente) a pedido do Davi:
+// nada de dado de temporada velha no bot.
 
 const cache = new Map();
 
@@ -48,19 +34,6 @@ async function apiGet(path, ttlMs) {
   return response;
 }
 
-export async function getArtilharia(leagueId, season = TEMPORADA_FREE) {
-  const list = await apiGet(`players/topscorers?league=${leagueId}&season=${season}`, 6 * 60 * 60 * 1000);
-  return list.slice(0, 10).map((p) => {
-    const st = p.statistics?.[0] || {};
-    return {
-      jogador: p.player?.name || "?",
-      time: st.team?.name || "",
-      gols: st.goals?.total ?? 0,
-      assistencias: st.goals?.assists ?? null,
-    };
-  });
-}
-
 export async function buscarTime(nome) {
   const list = await apiGet(`teams?search=${encodeURIComponent(nome)}`, 24 * 60 * 60 * 1000);
   const teams = list.map((t) => t.team).filter(Boolean);
@@ -82,5 +55,5 @@ export async function buscarTime(nome) {
 
 // Plano grátis só libera fixtures de ontem/hoje/amanhã por data.
 export async function getJogosNaData(dateISO) {
-  return apiGet(`fixtures?date=${dateISO}`, 60 * 60 * 1000);
+  return apiGet(`fixtures?date=${dateISO}`, 15 * 60 * 1000);
 }

@@ -28,9 +28,9 @@ export default {
         `⚽ Liga não reconhecida. Opções: ${Object.keys(LIGAS).join(", ")}\nEx.: *${PREFIX}tabela premier*`
       );
     }
-    let entries;
+    let entries, season;
     try {
-      entries = await getStandings(liga.slug);
+      ({ entries, season } = await getStandings(liga.slug));
     } catch {
       return sendReply("⚽ Não consegui pegar a tabela agora.");
     }
@@ -45,6 +45,6 @@ export default {
             : "▢";
       return `${zone} ${e.rank}º ${e.team} — *${e.points} pts* (${e.played}J ${e.wins}V ${e.ties}E ${e.losses}D, SG ${e.diff})`;
     });
-    return sendReply(`⚽ *TABELA — ${liga.nome.toUpperCase()}*\n\n${lines.join("\n")}`);
+    return sendReply(`⚽ *TABELA — ${liga.nome.toUpperCase()}*${season ? ` (temporada ${season})` : ""}\n\n${lines.join("\n")}`);
   },
 };

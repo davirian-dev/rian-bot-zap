@@ -33,10 +33,15 @@ export async function getScoreboard(slug, date = null) {
   return data?.events || [];
 }
 
+export function temporadaLabel(season) {
+  const m = String(season?.displayName || "").match(/^(\d{4}(?:-\d{2})?)/);
+  return m ? m[1] : season?.year ? String(season.year) : "";
+}
+
 export async function getStandings(slug) {
   const data = await fetchJson(`${BASE}/v2/sports/soccer/${slug}/standings`);
-  const entries = data?.children?.[0]?.standings?.entries || [];
-  return entries
+  const raw = data?.children?.[0]?.standings?.entries || [];
+  const entries = raw
     .map((en) => {
       const stat = (name) => en.stats?.find((s) => s.name === name)?.displayValue ?? "";
       return {
@@ -51,6 +56,7 @@ export async function getStandings(slug) {
       };
     })
     .sort((a, b) => a.rank - b.rank);
+  return { season: temporadaLabel(data?.season), entries };
 }
 
 export function formatEvent(event) {
@@ -99,7 +105,7 @@ function normNome(text) {
 export async function getAgendaTimeESPN(nome) {
   const cacheKey = normNome(nome);
   const hit = agendaCache.get(cacheKey);
-  if (hit && Date.now() - hit.at < 60 * 60 * 1000) return hit.data;
+  if (hit && Date.now() - hit.at < 15 * 60 * 1000) return hit.data;
 
   const slugs = [...new Set(Object.values(LIGAS).map((l) => l.slug))];
   let found = null;
@@ -194,5 +200,35 @@ export async function getAgendaTimeESPN(nome) {
     past: events.filter((e) => new Date(e.date).getTime() < now).reverse(),
   };
   agendaCache.set(cacheKey, { at: Date.now(), data: result });
+  return result;
+}
+
+// Artilharia/assistências da temporada corrente via ESPN statistics.
+// (API-Football grátis só libera 2022-2024; Davi pediu só dado atualizado.)
+const artilhariaCache = new Map();
+
+function parseLeader(leader, rotulo) {
+  const dv = leader?.displayValue || "";
+  const jogos = Number(dv.match(/Matches:\s*(\d+)/)?.[1]) || null;
+  const total = Number(dv.match(new RegExp(`${rotulo}:\\s*(\\d+)`))?.[1]) || 0;
+  return {
+    jogador: leader?.athlete?.displayName || "?",
+    time: leader?.athlete?.team?.displayName || leader?.athlete?.team?.shortDisplayName || "",
+    jogos,
+    total,
+  };
+}
+
+export async function getArtilhariaESPN(slug) {
+  const hit = artilhariaCache.get(slug);
+  if (hit && Date.now() - hit.at < 60 * 60 * 1000) return hit.data;
+  const data = await fetchJson(`${BASE}/site/v2/sports/soccer/${slug}/statistics`);
+  const cat = (nome) => data?.stats?.find((x) => x.name === nome)?.leaders || [];
+  const result = {
+    season: temporadaLabel(data?.season),
+    artilheiros: cat("goalsLeaders").slice(0, 10).map((l) => parseLeader(l, "Goals")),
+    assistencias: cat("assistsLeaders").slice(0, 5).map((l) => parseLeader(l, "Assists")),
+  };
+  artilhariaCache.set(slug, { at: Date.now(), data: result });
   return result;
 }
