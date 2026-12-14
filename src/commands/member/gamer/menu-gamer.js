@@ -19,6 +19,8 @@ export default {
         `• *${p}squad* ➔ Montar lobby/fila para jogar em grupo\n` +
         `• *${p}sorteartimes* ➔ Dividir jogadores em 2 times (x5/x4)\n` +
         `• *${p}quizgamer* ➔ Quiz gamer com placar no grupo\n` +
+        `• *${p}anime* [nome] ➔ Busca anime (capa, nota, sinopse) ou top em alta\n` +
+        `• *${p}manga* [nome] ➔ Busca mangá (capa, nota, sinopse) ou top em alta\n` +
         `• *${p}torneio* ➔ Campeonato mata-mata (valendo Pix ou grátis)`,
     );
   },

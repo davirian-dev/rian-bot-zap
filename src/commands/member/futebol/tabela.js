@@ -5,8 +5,8 @@ export default {
   name: "tabela",
   module: "futebol",
   description: "Mostra a tabela de classificação do campeonato",
-  commands: ["tabela", "brasileirao", "classificacao"],
-  usage: `${PREFIX}tabela [bra|lib|ucl|pl|laliga]`,
+  commands: ["tabelafut", "brasileirao", "classificacao"],
+  usage: `${PREFIX}brasileirao [bra|lib|ucl|pl|laliga]`,
   /**
    * @param {CommandHandleProps} props
    */

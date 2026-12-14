@@ -5,7 +5,7 @@ export default {
   name: "promo-gamer",
   module: "gamer",
   description: "Busca promoções e descontos de jogos no PC",
-  commands: ["promogamer", "ofertas", "steamdeals"],
+  commands: ["promogamer", "steamdeals"],
   usage: `${PREFIX}promogamer [nome do jogo]`,
   /**
    * @param {CommandHandleProps} props
