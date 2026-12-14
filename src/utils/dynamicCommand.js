@@ -404,6 +404,16 @@ Sua mensagem foi apagada.
     }
   }
 
+  // Aluguel vencido: bloqueia comandos (dono isento, !aluguel liberado)
+  try {
+    const fsA = await import("node:fs");
+    const alug = JSON.parse(fsA.readFileSync("database/alugueis.json", "utf-8"));
+    const reg = alug[remoteJid];
+    if (reg && reg.expiraEm < Date.now() && command?.name !== "aluguel") {
+      const isOwnerA = await checkPermission({ type: "owner", ...paramsHandler }).catch(() => false);
+      if (!isOwnerA) { await sendWarningReply("⛔ O aluguel do bot neste grupo venceu. Fala com o dono pra renovar!"); return; }
+    }
+  } catch {}
   try {
     try { const fs2 = await import("node:fs"); const db = "database/uso-comandos.json"; let u = {}; try { u = JSON.parse(fs2.readFileSync(db, "utf-8")); } catch {} u[command?.name] = (u[command?.name] || 0) + 1; fs2.writeFileSync(db, JSON.stringify(u, null, 2)); } catch {}
     await command.handle({
