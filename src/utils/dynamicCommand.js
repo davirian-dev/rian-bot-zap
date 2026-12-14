@@ -409,7 +409,7 @@ Sua mensagem foi apagada.
     const fsA = await import("node:fs");
     const alug = JSON.parse(fsA.readFileSync("database/alugueis.json", "utf-8"));
     const reg = alug[remoteJid];
-    if (reg && reg.expiraEm < Date.now() && command?.name !== "aluguel") {
+    if (reg && reg.expiraEm < Date.now() && !["aluguel", "renovar", "pagamento"].includes(command?.name)) {
       const isOwnerA = await checkPermission({ type: "owner", ...paramsHandler }).catch(() => false);
       if (!isOwnerA) { await sendWarningReply("⛔ O aluguel do bot neste grupo venceu. Fala com o dono pra renovar!"); return; }
     }

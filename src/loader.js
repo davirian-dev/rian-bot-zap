@@ -20,6 +20,7 @@ import { iniciarMelhoriasClub } from "./services/melhoriasClub.js";
 import { iniciarPromoGamerFutebol } from "./services/promoGamerFutebol.js";
 import { iniciarFutebolEngajamento } from "./services/futebolEngajamento.js";
 import { iniciarWishlistMonitor } from "./services/wishlistMonitor.js";
+import { iniciarDinheiro } from "./services/dinheiroService.js";
 import { upsertSavedContacts, getSavedContactsCount } from "./services/savedContacts.js";
 import { rememberAudioSticker } from "./utils/audioSticker.js";
 import { resolveStealthRetry } from "./utils/stealthRetry.js";
@@ -103,6 +104,9 @@ export function load(socket) {
 
   // Wishlist gamer: checa preço 11h/19h e avisa no PV quem cadastrou
   iniciarWishlistMonitor(socket);
+
+  // Dinheiro: polling Pix (60s) + webhook MP local (proxy HTTPS depois)
+  iniciarDinheiro(socket);
 
   // Histórico inicial sincronizado (HistorySync): atualiza contatos salvos e apenas loga, NUNCA dispara mensagens automáticas
   socket.ev.on("messaging-history.set", async (data) => {

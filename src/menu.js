@@ -26,6 +26,7 @@ export function menuMessage(groupJid) {
 ▢ • *${prefix}menuia* ➔ Inteligência Artificial, Imagens & Vozes
 ▢ • *${prefix}menumidias* ➔ Downloads, Figurinhas, Áudio & Ferramentas
 ▢ • *${prefix}menuadmin* ➔ Painel de Moderação & Segurança
+▢ • *${prefix}menuloja* ➔ Loja Pix, Achadinhos & Renovação
 ▢ • *${prefix}comousar* ➔ Guia passo a passo de como usar o bot
 ▢
 ╰━━─「🧭」─━━
@@ -95,6 +96,8 @@ export function menuListPayload(groupJid) {
           row("menugamer", "🎮 Menu Gamer", "Promoções, squad, torneio & mangá"),
           row("wishlist", "🎮 Minha wishlist", "Jogos que você quer em promoção"),
           row("menufutebol", "⚽ Menu Futebol", "Ao vivo, tabela, artilharia & bolão"),
+          row("menuloja", "🛍️ Loja & Ofertas", "Catálogo Pix, achadinhos & renovação"),
+          row("loja", "🛒 Loja", "Produtos e checkout Pix"),
         ],
       },
     ],

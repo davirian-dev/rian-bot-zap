@@ -23,6 +23,12 @@ export const MENU_SELECTABLE_COMMANDS = Object.freeze([
   "menugamer",
   "wishlist",
   "menufutebol",
+  // Loja & ofertas (lote dinheiro)
+  "menuloja",
+  "loja",
+  "carrinho",
+  "achadinhos",
+  "renovar",
 ]);
 
 const SELECTABLE_SET = new Set(MENU_SELECTABLE_COMMANDS);
@@ -38,9 +44,13 @@ export function isMenuSelectableId(id) {
 
   const match = id.trim().match(/^[!/=.#]([a-z0-9_-]+)$/i);
 
-  if (!match) {
-    return false;
+  if (match) {
+    return SELECTABLE_SET.has(match[1].toLowerCase());
   }
 
-  return SELECTABLE_SET.has(match[1].toLowerCase());
+  // Catálogo tocável da loja: só ações benignas com número limitado.
+  // Id forjado fora deste formato exato continua ignorado.
+  return /^[!/=.#]loja (ver|add) \d{1,3}$/i.test(id.trim()) ||
+    /^[!/=.#]loja finalizar$/i.test(id.trim()) ||
+    /^[!/=.#]carrinho finalizar$/i.test(id.trim());
 }

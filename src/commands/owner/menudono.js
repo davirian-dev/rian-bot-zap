@@ -23,6 +23,7 @@ export function menuDonoMessages(groupJid) {
 ▢ • ${p}menudono ➔ Este menu (só dono, só PV)
 ▢ • ${p}exec [comando] ➔ Terminal da VPS pelo WhatsApp
 ▢ • ${p}aluguel [dias/status/remover] ➔ Aluguel do bot por grupo
+▢ • ${p}aluguel preco [valor/dia] ➔ Preço da renovação Pix (!renovar)
 ▢ • ${p}on / ${p}off ➔ Ativa/desativa o bot no grupo
 ▢ • ${p}set-prefix [prefixo] ➔ Muda o prefixo dos comandos
 ▢ • ${p}set-menu-image ➔ Altera a imagem do menu do bot
@@ -74,6 +75,21 @@ export function menuDonoMessages(groupJid) {
 ▢
 ╰━━─「🧪」─━━`;
 
+  const parteDinheiro = `╭━━⪩ 💰 DINHEIRO: PIX, LOJA & AFILIADOS (SÓ DONO) ⪨━━
+▢
+▢ • ${p}pedidos ➔ Pedidos da loja/aluguel + total pago
+▢ • ${p}pedidos status ➔ O que falta ativar (Pix/Shopee/ML/preço)
+▢ • ${p}pedidos entregar [pedido-id] ➔ Marca entrega manual feita
+▢ • ${p}produto add [Nome | preço | desc | digital/manual | entrega] ➔ Produto da loja (admin)
+▢ • MERCADOPAGO_ACCESS_TOKEN no .env ➔ Liga checkout Pix (produção APP_USR- em mercadopago.com.br/developers/panel; conta precisa de chave Pix)
+▢ • MERCADOPAGO_WEBHOOK_SECRET no .env ➔ Assinatura do webhook (painel MP > Webhooks)
+▢ • Webhook local 127.0.0.1:3417/webhook/mercadopago ➔ Pra receber do MP: domínio/subdomínio HTTPS + reverse proxy pra essa porta e MERCADOPAGO_WEBHOOK_URL=https://.../webhook/mercadopago; sem isso, polling de 60s confirma igual
+▢ • SHOPEE_AFFILIATE_APP_ID/SECRET no .env ➔ Liga ${p}oferta auto (Shopee Afiliados)
+▢ • ML afiliado ➔ Sem API: gera link /sec/ no painel e cadastra com ${p}oferta add
+▢ • ⚠️ Risco comercial: token de produção cobra de verdade (taxa MP por Pix, estorno é manual no painel); na versão aluguel, cada cliente usa a conta/token dele; entrega digital fica em database/dinheiro.json (fora do Git, não compartilhar)
+▢
+╰━━─「💰」─━━`;
+
   const parte3 = `╭━━⪩ 🤖 VARIANTES DE IA (FORA DO MENU PÚBLICO) ⪨━━
 ▢
 ▢ • ${p}deepseek-v4-1 [pergunta] ➔ DeepSeek V4.1 Flash
@@ -86,7 +102,7 @@ export function menuDonoMessages(groupJid) {
 
 💡 Todo comando do bot está em algum menu: membro, admin ou este aqui.`;
 
-  return [parte1, parte2, parte3];
+  return [parte1, parte2, parteDinheiro, parte3];
 }
 
 export default {

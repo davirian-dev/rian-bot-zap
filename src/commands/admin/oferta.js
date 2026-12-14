@@ -185,10 +185,20 @@ export default {
       }
     }
 
+    if (sub === "status") {
+      const store = loadStore();
+      return sendReply(
+        `🏷️ *AFILIADOS — STATUS (admin)*\n\n` +
+          `• Mercado Livre: catálogo manual com *${store.offers.length}* oferta(s) — link de comissão gerado no painel do ML e cadastrado com *${PREFIX}oferta add <link-sec>*\n` +
+          `• Shopee: ${isShopeeAffiliateConfigured() ? "✅ credenciais configuradas — *!oferta auto <termo>* busca e posta" : "⚠️ sem SHOPEE_AFFILIATE_APP_ID/SECRET no .env (pegar no painel Shopee Afiliados > Open API)"}\n` +
+          `• Membro vê o catálogo em *${PREFIX}achadinhos* • Drop automático segue no grupo de promoções`,
+      );
+    }
+
     if (sub === "auto" || sub === "shopee") {
       if (!isShopeeAffiliateConfigured()) {
         return sendReply(
-          "⚠️ *Shopee Afiliados não configurado no `.env`.*\n\n" +
+          "⚠️ *Shopee Afiliados não configurado.* Falta SHOPEE_AFFILIATE_APP_ID + SHOPEE_AFFILIATE_SECRET no `.env` (painel Shopee Afiliados > Open API).\n\n" +
             `Para usar **Mercado Livre**, basta colar seu link oficial:\n👉 *${PREFIX}oferta add https://mercadolivre.com/sec/...*`,
         );
       }

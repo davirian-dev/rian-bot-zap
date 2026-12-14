@@ -30,7 +30,9 @@ export function menuAdminMessage(groupJid) {
 ▢ • ${p}verificar aprovar @membro ➔ Dá o selo ✅ Verificado na ficha
 ▢ • ${p}leveling 1/0 ➔ Liga/desliga o XP do grupo
 ▢ • ${p}indicacao ➔ Controle de indicações dos admins
-▢ • ${p}oferta add ➔ Cadastra oferta no catálogo de promoções
+▢ • ${p}oferta add ➔ Cadastra oferta de afiliado (ML/Shopee)
+▢ • ${p}produto add ➔ Cadastra produto da loja (digital/manual)
+▢ • ${p}produto listar ➔ Produtos ativos da loja
 ▢ • ${p}pv ➔ Orientações de print, bloqueio e denúncia contra invasão de PV
 ▢ • ${p}anuncio-vip ➔ Dispara comunicado oficial de vendas do Club Casalzaum
 ▢ • ${p}enviar-portaria ➔ Manda link da Portaria após o comprovante
