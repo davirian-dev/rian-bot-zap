@@ -9,12 +9,12 @@ import {
   setGroupChatTheme,
 } from "../services/chat-theme.js";
 
-it("normaliza nomes de tema e aceita hex/ARGB", () => {
+it("normaliza nomes de tema e recusa cor em hex", () => {
   assert.equal(resolveChatTheme("royal blue"), "Royal-Blue");
   assert.equal(resolveChatTheme("pink@tonal"), "Pink@Tonal");
   assert.equal(resolveChatTheme("sky-blue@minimal"), "Sky-Blue@Minimal");
-  assert.equal(resolveChatTheme("ff0000"), "#FF0000");
-  assert.equal(resolveChatTheme("#80ff0000"), "#80FF0000");
+  assert.equal(resolveChatTheme("ff0000"), null);
+  assert.equal(resolveChatTheme("#80ff0000"), null);
   assert.equal(resolveChatTheme("Default@Tonal"), null);
   assert.equal(resolveChatTheme("tema inventado"), null);
 });
@@ -98,8 +98,8 @@ it("faz upload da imagem e publica no grupo como chat_theme", async () => {
   );
   assert.equal(calls.publish.groupJid, "123@g.us");
   assert.equal(calls.publish.options.additionalAttributes.type, "media");
-  assert.equal(calls.publish.options.additionalAttributes.mediatype, "chat_theme");
-  assert.equal(calls.publish.options.additionalAttributes["decrypt-fail"], "hide");
+  assert.equal(calls.publish.options.encAttributes.mediatype, "chat_theme");
+  assert.equal(calls.publish.options.encAttributes["decrypt-fail"], "hide");
   const setting = calls.publish.message.protocolMessage.chatThemeSetting;
   assert.equal(setting.colorSchemeId, "Pink");
   assert.equal(setting.customImage.directPath, "/v/t62/abc");
