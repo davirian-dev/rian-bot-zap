@@ -68,6 +68,10 @@ export function menuMidiasMessage(groupJid) {
 ▢ • ${p}gimage [tema] ➔ Busca e manda uma imagem do tema
 ▢ • ${p}googlesearch [tema] ➔ Pesquisa com resultados e links
 ▢ • ${p}cep [número] ➔ Consulta endereço por CEP
+▢ • ${p}cnpj [número] ➔ Consulta empresa pelo CNPJ
+▢ • ${p}feriados ➔ Feriados nacionais que ainda vêm
+▢ • ${p}github [usuario/repo] ➔ Ficha de repo/usuário do GitHub
+▢ • ${p}rota [origem] - [destino] ➔ Distância e tempo de carro
 ▢ • ${p}meu-lid ➔ Descobre seu LID interno do WhatsApp
 ▢ • ${p}info [comando] ➔ Explica uso e detalhes de qualquer comando
 ▢ • ${p}ping ➔ Verifica latência e tempo de resposta do bot

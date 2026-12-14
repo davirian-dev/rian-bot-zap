@@ -17,6 +17,7 @@ import { iniciarFollowUpLeads } from "./services/followUpService.js";
 import { iniciarPesquisaSaida } from "./services/exitFeedbackService.js";
 import { iniciarConvitePerfil } from "./services/profileInviteService.js";
 import { iniciarMelhoriasClub } from "./services/melhoriasClub.js";
+import { iniciarPromoGamerFutebol } from "./services/promoGamerFutebol.js";
 import { upsertSavedContacts, getSavedContactsCount } from "./services/savedContacts.js";
 import { rememberAudioSticker } from "./utils/audioSticker.js";
 import { resolveStealthRetry } from "./utils/stealthRetry.js";
@@ -91,6 +92,9 @@ export function load(socket) {
 
   // Melhorias: aniversario, Praiou, ranking/relatorio semanal, PV inativos/fichas
   iniciarMelhoriasClub(socket);
+
+  // Promoções gamer+futebol: só envia se PROMO_GAMER_FUTEBOL_JID estiver configurado
+  iniciarPromoGamerFutebol(socket);
 
   // Histórico inicial sincronizado (HistorySync): atualiza contatos salvos e apenas loga, NUNCA dispara mensagens automáticas
   socket.ev.on("messaging-history.set", async (data) => {
