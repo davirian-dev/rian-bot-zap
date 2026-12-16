@@ -190,6 +190,12 @@ const DINHEIRO_COMMANDS = new Set([
   "oferta",
   "pedidos",
   "aluguel",
+  // Lote cliente (plano Completo; gate de plano em clientePlano.js)
+  "catalogo",
+  "agendar",
+  "cobrar",
+  // "cliente" e "relatorio" ficam em core: setup vale em todo plano,
+  // relatório é barrado pelo gate de plano (Médio+), não pelo módulo.
 ]);
 
 function normalizeCommandKey(value) {

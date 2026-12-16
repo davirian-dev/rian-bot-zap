@@ -95,6 +95,11 @@ const HOT_ALIASES_BLOCKLIST = new Set([
 import { findCommandImport, formatCommand, readCommandImports } from "./index.js";
 import { isCommandAllowedForProfile } from "../config/moduleRegistry.js";
 import { comandoPermitidoFutGamer, ehGrupoFutGamer } from "../services/futgamer.js";
+import {
+  PLANOS_CLIENTE,
+  comandoPermitidoNoPlano,
+  registrarUsoGrupo,
+} from "../services/clientePlano.js";
 import { errorLog } from "./logger.js";
 
 function levenshtein(a, b) {
@@ -124,6 +129,7 @@ async function findClosestCommand(rawName, remoteJid = "") {
     for (const cmd of cmds) {
       if (!Array.isArray(cmd?.commands)) continue;
       if (!isCommandAllowedForProfile(cmd, cmd.__filePath || "", undefined, scope)) continue;
+      if (remoteJid && !comandoPermitidoNoPlano(cmd?.name, remoteJid).permitido) continue;
       if (remoteJid && ehGrupoFutGamer(remoteJid) && !comandoPermitidoFutGamer(cmd, cmd.__filePath || "").permitido) continue;
       for (const alias of cmd.commands) {
         const norm = formatCommand(alias);
@@ -416,6 +422,19 @@ Sua mensagem foi apagada.
     return;
   }
 
+  // Plano do cliente de aluguel (Básico/Médio/Completo por grupo):
+  // só em perfil de cliente, dono isento. Fora de aluguel/demo, nada muda.
+  if (type !== "owner" && !isBotOwner({ userLid })) {
+    const gatePlano = comandoPermitidoNoPlano(command?.name, remoteJid);
+    if (!gatePlano.permitido) {
+      const minimo = PLANOS_CLIENTE[gatePlano.planoMinimo];
+      await sendWarningReply(
+        `📦 Esse comando é do plano *${minimo.nome}* (${minimo.preco}). Pra liberar, fala com o dono do bot.`,
+      );
+      return;
+    }
+  }
+
   // Se for comando de administrador no privado, restringe apenas a Davi & Mari / Casalzaum
   if (!isGroup && type !== "member") {
     if (!(await checkPermission({ type, ...paramsHandler }))) {
@@ -458,6 +477,7 @@ Sua mensagem foi apagada.
   } catch {}
   try {
     try { const fs2 = await import("node:fs"); const db = "database/uso-comandos.json"; let u = {}; try { u = JSON.parse(fs2.readFileSync(db, "utf-8")); } catch {} u[command?.name] = (u[command?.name] || 0) + 1; fs2.writeFileSync(db, JSON.stringify(u, null, 2)); } catch {}
+    try { registrarUsoGrupo(remoteJid, command?.name); } catch {}
     await command.handle({
       ...paramsHandler,
       type,

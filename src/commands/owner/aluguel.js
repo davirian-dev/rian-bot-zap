@@ -6,6 +6,12 @@ import {
   precoDiaAluguel,
   salvarAlugueis,
 } from "../../services/dinheiroService.js";
+import {
+  PLANOS_CLIENTE,
+  configClienteGrupo,
+  definirConfigClienteGrupo,
+  normalizarPlano,
+} from "../../services/clientePlano.js";
 
 // Controle de aluguel do bot por grupo (dono). Grupo SEM registro
 // segue livre (regra atual, Club não é afetado); grupo com registro
@@ -16,7 +22,7 @@ export default {
   name: "aluguel",
   description: "Controle de aluguel do bot por grupo + preço da renovação Pix",
   commands: ["aluguel", "alugar"],
-  usage: `${PREFIX}aluguel <dias|status|remover|preco valor-dia>`,
+  usage: `${PREFIX}aluguel <dias|status|remover|preco valor-dia|plano basico|medio|completo>`,
   handle: async ({ args, remoteJid, sendReply }) => {
     const d = lerAlugueis();
     const acao = (args[0] || "status").toLowerCase();
@@ -35,6 +41,20 @@ export default {
       return sendReply(
         `✅ Preço da renovação: *${formatarReais(resultado.preco)}/dia* (30 dias = ${formatarReais(resultado.preco * 30)}).\n` +
           `Membro do grupo alugado renova com *${PREFIX}renovar 30* no Pix.`,
+      );
+    }
+
+    if (acao === "plano") {
+      const novo = normalizarPlano(args[1]);
+      if (!novo) {
+        const atual = configClienteGrupo(remoteJid).plano;
+        return sendReply(
+          `📦 Plano deste grupo: *${atual ? PLANOS_CLIENTE[atual].nome : "sem plano"}*\nMudar: *${PREFIX}aluguel plano basico|medio|completo*`,
+        );
+      }
+      definirConfigClienteGrupo(remoteJid, { plano: novo });
+      return sendReply(
+        `📦 Plano deste grupo agora é *${PLANOS_CLIENTE[novo].nome}* (${PLANOS_CLIENTE[novo].preco}). Menu e comandos já seguem o plano.`,
       );
     }
 

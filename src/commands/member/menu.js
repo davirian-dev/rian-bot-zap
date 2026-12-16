@@ -5,7 +5,7 @@ import { menuListPayload, menuMessage } from "../../menu.js";
 export default {
   name: "menu",
   description: "Menu de comandos (lista tocável; !menu texto = texto puro)",
-  commands: ["menu", "help"],
+  commands: ["menu", "help", "menucliente"],
   usage: `${PREFIX}menu`,
   /**
    * @param {CommandHandleProps} props

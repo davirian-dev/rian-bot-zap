@@ -33,6 +33,12 @@ export const MENU_SELECTABLE_COMMANDS = Object.freeze([
   "carrinho",
   "achadinhos",
   "renovar",
+  // Menu do cliente de aluguel (sem argumento)
+  "catalogo",
+  "agendar",
+  "faq",
+  "relatorio",
+  "cliente",
 ]);
 
 const SELECTABLE_SET = new Set(MENU_SELECTABLE_COMMANDS);
