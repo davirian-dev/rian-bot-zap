@@ -21,7 +21,10 @@ export default {
         `• *${p}partidas* / *${p}ondepassa* [time|liga] ➔ Próximo jogo e onde passa\n` +
         `• *${p}bolao* ➔ Bolão do grupo (manual + automático da rodada: *${p}bolao auto 1*)\n` +
         `• *${p}alerta time* [time] ➔ Aviso no PV ~1h antes, no gol e no fim (*${p}alerta off* desliga)\n` +
-        `• *${p}torneio* ➔ Campeonato mata-mata (eFootball / EA FC)\n\n` +
+        `• *${p}torneio* ➔ Campeonato mata-mata (eFootball / EA FC)\n` +
+        `• *${p}jogador* ➔ Teu perfil do jogador FutGamer (time, posição na pelada/freestyle)\n` +
+        `• *${p}rank* [hoje/semana/geral] ➔ Ranking FutGamer das salas\n` +
+        `• *${p}jornalfutgamer* ➔ Última edição do Jornal FutGamer\n\n` +
         `💡 *Menu gamer:* ${p}menugamer`,
     );
   },

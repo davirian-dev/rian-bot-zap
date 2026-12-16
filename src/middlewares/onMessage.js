@@ -61,6 +61,12 @@ import { handleAfkReferences } from "./afkHandler.js";
 import { customMiddleware } from "./customMiddleware.js";
 import { messageHandler } from "./messageHandler.js";
 import { isMenuSelectableId } from "../config/menuSelectable.js";
+import {
+  avancarCadastroJogador,
+  ehGrupoFutGamer,
+  registrarMensagemFutGamer,
+  temCadastroJogadorPendente,
+} from "../services/futgamer.js";
 
 // Timestamp de inicialização do processo (mensagens enviadas antes disso nunca serão respondidas)
 const BOT_START_TIME = Date.now();
@@ -364,7 +370,7 @@ export async function onMessage({ socket, event, startProcess }) {
   // Auto-respostas ensinadas com !ensinar (grupo, texto exato)
   try {
     const rJid = webMessage?.key?.remoteJid;
-    if (rJid?.endsWith("@g.us") && !webMessage?.key?.fromMe) {
+    if (rJid?.endsWith("@g.us") && !webMessage?.key?.fromMe && !ehGrupoFutGamer(rJid)) {
       const txt = (webMessage?.message?.conversation || webMessage?.message?.extendedTextMessage?.text || "").trim().toLowerCase();
       if (txt && !txt.startsWith("!")) {
         const fsMod = await import("node:fs");
@@ -379,10 +385,27 @@ export async function onMessage({ socket, event, startProcess }) {
   } catch {}
 
 
+  // XP FutGamer (namespace próprio; só sala FutGamer + flag ligada, nasce desligado)
+  try {
+    const rJidFg = webMessage?.key?.remoteJid;
+    if (rJidFg?.endsWith("@g.us") && !webMessage?.key?.fromMe && ehGrupoFutGamer(rJidFg)) {
+      const resultadoFg = registrarMensagemFutGamer({
+        remoteJid: rJidFg,
+        participant: webMessage?.key?.participant || "",
+        pushName: webMessage?.pushName || "",
+      });
+      if (resultadoFg?.subiuNivel) {
+        await socket.sendMessage(rJidFg, {
+          text: `⭐ ${resultadoFg.nome} subiu pro nível ${resultadoFg.nivel} na FutGamer! 🎮`,
+        });
+      }
+    }
+  } catch {}
+
   // XP leveling (1 XP/msg, máx a cada 30s, só grupo com leveling ligado)
   try {
     const rJid2 = webMessage?.key?.remoteJid;
-    if (rJid2?.endsWith("@g.us") && !webMessage?.key?.fromMe) {
+    if (rJid2?.endsWith("@g.us") && !webMessage?.key?.fromMe && !ehGrupoFutGamer(rJid2)) {
       const fsMod2 = await import("node:fs");
       const d = JSON.parse(fsMod2.readFileSync("database/leveling.json", "utf-8"));
       if (d.enabled?.[rJid2]) {
@@ -459,6 +482,17 @@ export async function onMessage({ socket, event, startProcess }) {
           : trimmed;
       const mediaType = detectMediaType(pvMsg);
       const hasVerificationMedia = Boolean(mediaType);
+
+      // 0a-1. CADASTRO GUIADO FUTGAMER (!jogador no PV): só intercepta se
+      // houver cadastro pendente desta pessoa nesta conversa.
+      if (trimmed && !webMessage.key.fromMe && !trimmed.startsWith("!") &&
+          temCadastroJogadorPendente(remoteJid, remoteJid)) {
+        const passo = avancarCadastroJogador(remoteJid, trimmed);
+        if (passo?.resposta) {
+          await socket.sendMessage(remoteJid, { text: passo.resposta });
+          return;
+        }
+      }
 
       // 0a0. RESPOSTA DO ANIVERSARIO: bot perguntou apos a ficha, pessoa mandou a data
       if (trimmed && !webMessage.key.fromMe && !trimmed.startsWith("!")) {
@@ -944,7 +978,7 @@ export async function onMessage({ socket, event, startProcess }) {
 
     // 2.55 Jornal do Club: conta aparições dos membros citados na edição
     // (só posts da moderação: número oficial ou Davi)
-    if (groupJid && groupText && ehPostJornal(groupText)) {
+    if (groupJid && groupText && !ehGrupoFutGamer(groupJid) && ehPostJornal(groupText)) {
       const autorDigits = String(webMessage?.key?.participant || "").replace(/\D/g, "");
       if (webMessage?.key?.fromMe || autorDigits.includes("160602467102822")) {
         try {
@@ -1003,6 +1037,20 @@ export async function onMessage({ socket, event, startProcess }) {
       }
 
       return;
+    }
+
+    // Cadastro guiado FutGamer em sala FutGamer: só intercepta resposta de
+    // quem começou o !jogador nesta sala (expira em 15 min, "cancelar" sai).
+    if (
+      groupJid && groupText && !webMessage?.key?.fromMe &&
+      !/^[!/=]/.test(groupText.trim()) && ehGrupoFutGamer(groupJid) &&
+      temCadastroJogadorPendente(webMessage?.key?.participant || "", groupJid)
+    ) {
+      const passo = avancarCadastroJogador(webMessage?.key?.participant || "", groupText.trim());
+      if (passo?.resposta) {
+        await socket.sendMessage(groupJid, { text: passo.resposta });
+        return;
+      }
     }
 
     const commonFunctions = loadCommonFunctions({ socket, webMessage });

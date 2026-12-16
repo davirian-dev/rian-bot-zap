@@ -18,6 +18,7 @@ import { extractUserLid, onlyNumbers } from "../utils/index.js";
 import { errorLog } from "../utils/logger.js";
 import { loadBlacklist } from "../commands/admin/blacklist.js";
 import { agendarPesquisaSaida } from "../services/exitFeedbackService.js";
+import { ehGrupoFutGamer } from "../services/futgamer.js";
 import {
   notificarEntradaMembro,
   notificarRemocaoMembro,
@@ -107,6 +108,12 @@ export async function onGroupParticipantsUpdate({
     }
 
     if (!isActiveGroup(remoteJid)) {
+      return;
+    }
+
+    // Sala FutGamer: sem boas-vindas do Club, sem pesquisa de saída no PV,
+    // sem blacklist do Club. (Boas-vindas FutGamer fica pra lote futuro.)
+    if (ehGrupoFutGamer(remoteJid)) {
       return;
     }
 

@@ -19,6 +19,11 @@ import { isGroup, onlyNumbers } from "../../utils/index.js";
 import { detectImageMimetype } from "../../services/imageOptimizer.js";
 import { getUserQuizStats } from "../../services/quizRanking.js";
 import { getAparicoesJornal } from "../../services/jornalAparicoes.js";
+import {
+  buscarJogadorFutGamerPorNick,
+  ehGrupoFutGamer,
+  formatarPerfilJogadorFutGamer,
+} from "../../services/futgamer.js";
 
 let siteAfinidadesCache = { ts: 0, items: [] };
 const SITE_CACHE_TTL_MS = 2 * 60 * 1000;
@@ -104,6 +109,18 @@ export default {
     sendText,
     webMessage,
   }) => {
+    // Em sala FutGamer, !perfil é o perfil do jogador (namespace próprio);
+    // no Club e no PV, comportamento de sempre, intacto.
+    if (ehGrupoFutGamer(remoteJid)) {
+      const textoBusca = (fullArgs || args.join(" ")).trim();
+      let alvo = incomingMentions?.[0] || (isReply && replyJid ? replyJid : userLid);
+      if (!incomingMentions?.[0] && !isReply && textoBusca && !/^(completo|full)$/i.test(textoBusca)) {
+        const encontrado = buscarJogadorFutGamerPorNick(textoBusca);
+        if (encontrado) alvo = encontrado.hash;
+      }
+      await sendText(formatarPerfilJogadorFutGamer(alvo));
+      return;
+    }
     // No PV: moderação (fromMe) vê a ficha da pessoa da conversa;
     // o membro vê a própria ficha.
     let targetLid =

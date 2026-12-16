@@ -28,6 +28,11 @@ export default {
         `• *${p}anime* [nome] ➔ Busca anime (capa, nota, sinopse) ou top em alta\n` +
         `• *${p}manga* [nome] ➔ Busca mangá (capa, nota, sinopse) ou top em alta\n` +
         `• *${p}torneio* ➔ Campeonato mata-mata (valendo Pix ou grátis)\n` +
+        `• *${p}jogador* ➔ Criar/editar teu perfil do jogador FutGamer (nick, jogo, bairro, time)\n` +
+        `• *${p}meujogador* / *${p}perfiljogador* / *${p}perfil* ➔ Tua ficha: patente, nível, XP e moedas FutGamer\n` +
+        `• *${p}rank* [hoje/semana/geral] ➔ Ranking FutGamer das salas\n` +
+        `• *${p}daily* ➔ Recompensa diária de moedas FutGamer\n` +
+        `• *${p}jornalfutgamer* ➔ Última edição do Jornal FutGamer\n` +
         `• *${p}menufutebol* ➔ Menu de futebol e bolão`,
     );
   },

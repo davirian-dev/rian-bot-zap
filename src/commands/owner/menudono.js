@@ -92,6 +92,7 @@ export function menuDonoMessages(groupJid) {
 ▢ • SHOPEE_AFFILIATE_APP_ID/SECRET no .env ➔ Liga ${p}oferta auto (Shopee Afiliados)
 ▢ • ML afiliado ➔ Sem API: gera link /sec/ no painel e cadastra com ${p}oferta add
 ▢ • ⚠️ VirusTotal (${p}checarlink): chave grátis proíbe uso comercial — na versão aluguel, chave paga do cliente ou tirar o comando
+▢ • FutGamer (mesma instância, namespace separado): adicionar o número nos grupos, pegar o JID com ${p}get-group-id em cada sala, listar em database/futgamer-groups.json e ligar flags.xp=true; Giro: PROMO_GAMER_FUTEBOL_JIDS no .env; Jornal: FUTGAMER_JORNAL_ENABLED=1 (domingo 19h). Sem isso, nada envia nem conta XP
 ▢ • ⚠️ Risco comercial: token de produção cobra de verdade (taxa MP por Pix, estorno é manual no painel); na versão aluguel, cada cliente usa a conta/token dele; entrega digital fica em database/dinheiro.json (fora do Git, não compartilhar)
 ▢
 ╰━━─「💰」─━━`;

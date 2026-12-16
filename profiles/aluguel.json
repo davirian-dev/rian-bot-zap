@@ -19,7 +19,8 @@
     "futebolEngajamento": false,
     "wishlistMonitor": false,
     "dinheiro": false,
-    "iaGrupos": false
+    "iaGrupos": false,
+    "futgamer": false
   },
   "menu": {
     "style": "generic",

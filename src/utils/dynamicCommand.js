@@ -94,6 +94,7 @@ const HOT_ALIASES_BLOCKLIST = new Set([
 ]);
 import { findCommandImport, formatCommand, readCommandImports } from "./index.js";
 import { isCommandAllowedForProfile } from "../config/moduleRegistry.js";
+import { comandoPermitidoFutGamer, ehGrupoFutGamer } from "../services/futgamer.js";
 import { errorLog } from "./logger.js";
 
 function levenshtein(a, b) {
@@ -111,7 +112,7 @@ function levenshtein(a, b) {
   return dp[m][n];
 }
 
-async function findClosestCommand(rawName) {
+async function findClosestCommand(rawName, remoteJid = "") {
   const input = formatCommand(rawName || "");
   if (!input || input.length < 3) return null;
 
@@ -123,6 +124,7 @@ async function findClosestCommand(rawName) {
     for (const cmd of cmds) {
       if (!Array.isArray(cmd?.commands)) continue;
       if (!isCommandAllowedForProfile(cmd, cmd.__filePath || "", undefined, scope)) continue;
+      if (remoteJid && ehGrupoFutGamer(remoteJid) && !comandoPermitidoFutGamer(cmd, cmd.__filePath || "").permitido) continue;
       for (const alias of cmd.commands) {
         const norm = formatCommand(alias);
         if (!norm || norm.length < 3) continue;
@@ -263,7 +265,7 @@ Sua mensagem foi apagada.
     ({ type, command } = resolvedCommand ?? (await findCommandImport(commandName)));
 
     if (!hasTypeAndCommand({ type, command })) {
-      const suggestion = await findClosestCommand(commandName);
+      const suggestion = await findClosestCommand(commandName, remoteJid);
       if (suggestion) {
         const groupPrefix = getPrefix(remoteJid);
         const usageLine = suggestion.cmd.usage ? `\n📌 *Como usar:* ${suggestion.cmd.usage}` : "";
@@ -358,7 +360,7 @@ Sua mensagem foi apagada.
   }
 
   if (!hasTypeAndCommand({ type, command })) {
-    const suggestion = await findClosestCommand(commandName);
+    const suggestion = await findClosestCommand(commandName, remoteJid);
     if (suggestion) {
       const usageLine = suggestion.cmd.usage ? `\n📌 *Como usar:* ${suggestion.cmd.usage}` : "";
       const descLine = suggestion.cmd.description ? `\n📝 *O que faz:* ${suggestion.cmd.description}` : "";
@@ -374,6 +376,19 @@ Sua mensagem foi apagada.
     }
 
     return;
+  }
+
+  // Gate por comunidade (FutGamer na mesma instância do Club): em sala
+  // FutGamer só roda gamer/futebol/jogos/midia/core; club/+18/risco fora,
+  // mesmo no perfil "tudo". Fora de sala FutGamer, nada muda.
+  if (isGroup && ehGrupoFutGamer(remoteJid)) {
+    const gate = comandoPermitidoFutGamer(command, command.__filePath || "", paramsHandler.args?.[0] || "");
+    if (!gate.permitido) {
+      await sendWarningReply(
+        "🎮 Aqui é sala *FutGamer* (gamer/futebol) — esse comando é de outra comunidade e não roda aqui. Vê o *!menugamer* ou o *!menufutebol*! ⚽",
+      );
+      return;
+    }
   }
 
   // Perfil da instância (BOT_PROFILE): comando fora do perfil não executa.
@@ -434,7 +449,7 @@ Sua mensagem foi apagada.
       startProcess,
     });
 
-    if (remoteJid?.endsWith("@g.us") && GAME_BONUS_COMMANDS.has(command?.name)) {
+    if (remoteJid?.endsWith("@g.us") && !ehGrupoFutGamer(remoteJid) && GAME_BONUS_COMMANDS.has(command?.name)) {
       registrarBonusEngajamento(
         userLid || remoteJid,
         3,

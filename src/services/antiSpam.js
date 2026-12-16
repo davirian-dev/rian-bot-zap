@@ -1,6 +1,7 @@
 import { OWNER_LID } from "../config.js";
 import { isActiveAntiSpamGroup, muteMember } from "../utils/database.js";
 import { errorLog, infoLog } from "../utils/logger.js";
+import { ehGrupoFutGamer } from "./futgamer.js";
 
 const WINDOW_MS = 7000; // 7 segundos
 const MAX_MSGS_IN_WINDOW = 6; // >= 6 msgs em 7s = flood
@@ -48,7 +49,7 @@ export async function verificarFloodGrupo(socket, webMessage) {
     return false;
   }
 
-  if (!isActiveAntiSpamGroup(groupJid)) {
+  if (!isActiveAntiSpamGroup(groupJid) && !ehGrupoFutGamer(groupJid)) {
     return false;
   }
 

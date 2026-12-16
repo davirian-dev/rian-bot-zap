@@ -18,6 +18,7 @@ import { iniciarPesquisaSaida } from "./services/exitFeedbackService.js";
 import { iniciarConvitePerfil } from "./services/profileInviteService.js";
 import { iniciarMelhoriasClub } from "./services/melhoriasClub.js";
 import { iniciarPromoGamerFutebol } from "./services/promoGamerFutebol.js";
+import { iniciarFutGamerSync, iniciarJornalFutGamer } from "./services/futgamer.js";
 import { iniciarFutebolEngajamento } from "./services/futebolEngajamento.js";
 import { iniciarWishlistMonitor } from "./services/wishlistMonitor.js";
 import { iniciarDinheiro } from "./services/dinheiroService.js";
@@ -97,8 +98,16 @@ export function load(socket) {
   // Melhorias: aniversario, Praiou, ranking/relatorio semanal, PV inativos/fichas
   if (isBackgroundJobEnabled("clubJobs")) iniciarMelhoriasClub(socket);
 
-  // Promoções gamer+futebol: só envia se PROMO_GAMER_FUTEBOL_JID estiver configurado
+  // Promoções gamer+futebol (Giro Gamer/Fut): só envia se
+  // PROMO_GAMER_FUTEBOL_JIDS (lista) ou PROMO_GAMER_FUTEBOL_JID estiver no .env
   if (isBackgroundJobEnabled("promoGamerFutebol")) iniciarPromoGamerFutebol(socket);
+
+  // FutGamer: export local pro site + Jornal FutGamer (desligado sem
+  // FUTGAMER_JORNAL_ENABLED=1 e sem JID em futgamer-groups.json)
+  if (isBackgroundJobEnabled("futgamer")) {
+    iniciarFutGamerSync();
+    iniciarJornalFutGamer(socket);
+  }
 
   // Futebol: bolão automático (só grupo com !bolao auto 1) + alerta de jogo opt-in
   if (isBackgroundJobEnabled("futebolEngajamento")) iniciarFutebolEngajamento(socket);

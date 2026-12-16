@@ -8,10 +8,25 @@ import { BOT_NAME } from "./config.js";
 import { getPrefix } from "./utils/database.js";
 import { readMore } from "./utils/index.js";
 import { isModuleEnabled } from "./config/profile.js";
+import { ehGrupoFutGamer } from "./services/futgamer.js";
 
 export function menuMessage(groupJid) {
   const date = new Date();
   const prefix = getPrefix(groupJid);
+
+  if (ehGrupoFutGamer(groupJid)) {
+    return `🎮⚽ *FUTGAMER*\n\n` +
+      `• *${prefix}jogador* ➔ Criar/editar teu perfil do jogador\n` +
+      `• *${prefix}meujogador* / *${prefix}perfil* ➔ Tua ficha, patente e XP\n` +
+      `• *${prefix}rank* ➔ Ranking hoje/semana/geral\n` +
+      `• *${prefix}daily* ➔ Moedas diárias FutGamer\n` +
+      `• *${prefix}jornalfutgamer* ➔ Jornal FutGamer\n` +
+      `• *${prefix}menugamer* ➔ Promoções, squad, torneio & mangá\n` +
+      `• *${prefix}menufutebol* ➔ Ao vivo, tabela, artilharia & bolão\n` +
+      `• *${prefix}jogos* ➔ Jogos em grupo\n` +
+      `• *${prefix}menumidias* ➔ Figurinhas, downloads & ferramentas\n\n` +
+      `💡 *Dica:* ${prefix}info [comando] mostra como usar qualquer comando.`;
+  }
 
   return `╭━━⪩ 👑 ${BOT_NAME.toUpperCase()} ⪨━━${readMore()}
 ▢
@@ -63,6 +78,29 @@ export function menuListPayload(groupJid) {
     description,
     rowId: `${p}${command}`,
   });
+
+  if (ehGrupoFutGamer(groupJid)) {
+    return {
+      title: "🎮⚽ FUTGAMER",
+      text: `Escolhe uma aba tocando no botão abaixo.\n\nMenu em texto puro: *${p}menu texto*`,
+      footer: `Prefixo: ${p} • Versão: ${pkg.version}`,
+      buttonText: "🧭 Abrir menu",
+      sections: [
+        {
+          title: "🎮 FutGamer",
+          rows: [
+            row("jogador", "🎮 Meu perfil de jogador", "Cadastro guiado: nick, jogo, bairro, time"),
+            row("rank", "🏆 Ranking FutGamer", "Hoje, semana e geral"),
+            row("jornalfutgamer", "🗞️ Jornal FutGamer", "Top da semana e aniversariantes"),
+            row("menugamer", "🎮 Menu Gamer", "Promoções, squad, torneio & mangá"),
+            row("menufutebol", "⚽ Menu Futebol", "Ao vivo, tabela, artilharia & bolão"),
+            row("jogos", "🕹️ Jogos em grupo", "Quiz, forca, termo e mais"),
+            row("menumidias", "📥 Mídias & Ferramentas", "Downloads, figurinhas, áudio & utilitários"),
+          ],
+        },
+      ],
+    };
+  }
 
   const payload = {
     title: `👑 ${BOT_NAME.toUpperCase()}`,

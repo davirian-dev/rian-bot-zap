@@ -14,6 +14,7 @@ import { infoLog, warningLog } from "../utils/logger.js";
 import { lerContatosGrupos, salvarContatosGrupos } from "./groupMembersSaver.js";
 import { getGeminiApiKey } from "./gemini.js";
 import { addWarn, getWarnLimit } from "../utils/warnSystem.js";
+import { ehGrupoClub, ehGrupoFutGamer } from "./futgamer.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -98,6 +99,9 @@ export function registrarAtividadeMensagem(webMessage) {
   try {
     const remoteJid = webMessage?.key?.remoteJid;
     if (!remoteJid || !remoteJid.endsWith("@g.us")) return;
+    // Atividade/patente do Club não conta mensagem de sala FutGamer
+    // (namespace próprio em futgamer-atividade.json).
+    if (ehGrupoFutGamer(remoteJid)) return;
 
     const rawParticipant = webMessage?.key?.participant || remoteJid;
     const fone = rawParticipant.split("@")[0].replace(/[^0-9]/g, "");
@@ -394,6 +398,9 @@ export async function verificarRegraVisualizacaoUnica(socket, webMessage) {
   try {
     const remoteJid = webMessage?.key?.remoteJid;
     if (!remoteJid || !remoteJid.endsWith("@g.us")) return;
+    // Regra de visualização única/+18 é do Club: só em grupo oficial do
+    // Club, nunca em sala FutGamer nem em grupo desconhecido.
+    if (!ehGrupoClub(remoteJid)) return;
 
     // Ignora mensagens enviadas pelo próprio bot
     if (webMessage.key.fromMe) return;

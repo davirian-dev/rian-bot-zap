@@ -23,6 +23,10 @@ export const MENU_SELECTABLE_COMMANDS = Object.freeze([
   "menugamer",
   "wishlist",
   "menufutebol",
+  "jogador",
+  "meujogador",
+  "rank",
+  "jornalfutgamer",
   // Loja & ofertas (lote dinheiro)
   "menuloja",
   "loja",

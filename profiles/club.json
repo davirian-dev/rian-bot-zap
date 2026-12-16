@@ -25,7 +25,8 @@
     "futebolEngajamento": true,
     "wishlistMonitor": true,
     "dinheiro": true,
-    "iaGrupos": true
+    "iaGrupos": true,
+    "futgamer": true
   },
   "menu": {
     "style": "club",

@@ -10,6 +10,7 @@ import { fileURLToPath } from "url";
 import { infoLog, errorLog, successLog } from "../utils/logger.js";
 import { salvarDadosPainelPrivados } from "./clubCasalzaumSync.js";
 import { getActiveSocket } from "../connection.js";
+import { ehGrupoFutGamer } from "./futgamer.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -148,8 +149,8 @@ export async function sincronizarTodosGrupos(socket) {
 
     infoLog("[GroupTracker] 🔄 Iniciando varredura limpa dos grupos oficiais do Club Casalzaum...");
     const grupos = await socket.groupFetchAllParticipating();
-    const gruposEntries = Object.entries(grupos || {}).filter(([, meta]) =>
-      ehGrupoOficialClub(meta?.subject)
+    const gruposEntries = Object.entries(grupos || {}).filter(
+      ([groupId, meta]) => ehGrupoOficialClub(meta?.subject) && !ehGrupoFutGamer(groupId),
     );
 
     const contatosAnteriores = lerContatosGrupos();
@@ -238,7 +239,7 @@ export async function registrarEventoParticipante(socket, data) {
       }
     } catch (_) {}
 
-    if (!ehGrupoOficialClub(grupoNome)) return;
+    if (!ehGrupoOficialClub(grupoNome) || ehGrupoFutGamer(remoteJid)) return;
 
     const contatos = lerContatosGrupos();
     if (action === "remove") {

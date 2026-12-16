@@ -32,6 +32,7 @@ export const ALL_BACKGROUND_JOBS = Object.freeze([
   "wishlistMonitor",
   "dinheiro",
   "iaGrupos",
+  "futgamer",
 ]);
 
 function parseCsvList(value) {
