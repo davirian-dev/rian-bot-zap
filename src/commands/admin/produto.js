@@ -26,7 +26,7 @@ const AJUDA = (p) =>
 export default {
   name: "produto",
   description: "Cadastra/remove produtos da loja (digital ou manual)",
-  commands: ["produto", "produtos"],
+  commands: ["produto"],
   usage: `${PREFIX}produto <add Nome | preço | descrição | digital/manual | entrega | listar | remover N>`,
   handle: async ({ args, fullArgs, remoteJid, sendReply }) => {
     const p = getPrefix(remoteJid);

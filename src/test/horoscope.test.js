@@ -21,11 +21,11 @@ mock.module("axios", {
   defaultExport: { create: () => ({ interceptors: { response: { use() {} } }, get }) },
 });
 
-const { default: command } = await import("../commands/member/diversos/horoscopo.js");
+const { default: command } = await import("../commands/member/utilidades/horoscopo.js");
 
 it("aguarda a primeira consulta do dia e envia a imagem com a previsão na legenda", async () => {
   const sendImageFromURL = mock.fn();
-  assert.deepEqual(command.commands, ["horoscopo", "signo"]);
+  assert.deepEqual(command.commands, ["horoscopo", "horóscopo"]);
 
   await command.handle({
     fullArgs: "  Câncer  ",
@@ -43,7 +43,7 @@ it("aguarda a primeira consulta do dia e envia a imagem com a previsão na legen
 
 it("exige um signo e recusa uma previsão incompleta", async () => {
   get.mock.resetCalls();
-  await assert.rejects(command.handle({ fullArgs: "  " }), /informar o seu signo/);
+  await assert.rejects(command.handle({ fullArgs: "  " }), /Informe seu signo/);
   assert.equal(get.mock.callCount(), 0);
 
   get.mock.mockImplementationOnce(async () => ({ data: { image, text: "" } }));

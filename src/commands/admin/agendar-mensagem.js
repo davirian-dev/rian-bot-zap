@@ -9,7 +9,7 @@ import { PREFIX } from "../../config.js";
 export default {
   name: "agendar-mensagem",
   description: "Agenda uma mensagem para ser enviada após um tempo definido.",
-  commands: ["agendar", "agendarmensagem"],
+  commands: ["agendarmensagem", "agendar-mensagem"],
   usage: `${PREFIX}agendarmensagem mensagem / tempo
   
 Exemplo: ${PREFIX}agendarmensagem Reunião amanhã / 10m`,

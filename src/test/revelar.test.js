@@ -12,7 +12,7 @@ const exec = mock.fn((command, callback) => callback(null));
 mock.module("node:child_process", {
   namedExports: { ...childProcess, exec },
 });
-const { default: command } = await import("../commands/admin/revelar.js");
+const { default: command } = await import("../commands/owner/revelar.js");
 
 const chatJid = "revelar-test@g.us";
 let directory;

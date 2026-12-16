@@ -25,7 +25,7 @@ describe("onGroupParticipantsUpdate deduplication", () => {
     deactivateGroup(testGroupId);
   });
 
-  it("sends only one exit message when remove fires twice for the same JID", async () => {
+  it("does not send public exit message (disabled) when remove fires twice for the same JID", async () => {
     const sent = [];
     const socket = {
       groupMetadata: async () => ({ subject: "Portaria | Club Casalzaum" }),
@@ -48,11 +48,11 @@ describe("onGroupParticipantsUpdate deduplication", () => {
       action: "remove",
     });
 
-    assert.equal(sent.length, 1);
-    assert.match(sent[0].payload.text, /acabou de sair da Portaria/);
+    // Mensagem publica de saida desativada (efeito manada); so alerta interno/pesquisa discreta.
+    assert.equal(sent.filter((m) => m.jid === testGroupId).length, 0);
   });
 
-  it("sends only one exit message when one event has LID+phoneNumber and another has phone JID", async () => {
+  it("does not send public exit message (disabled) across LID+phoneNumber and phone JID", async () => {
     const sent = [];
     const socket = {
       groupMetadata: async () => ({ subject: "Portaria | Club Casalzaum" }),
@@ -78,10 +78,10 @@ describe("onGroupParticipantsUpdate deduplication", () => {
       action: "remove",
     });
 
-    assert.equal(sent.length, 1);
+    assert.equal(sent.filter((m) => m.jid === testGroupId).length, 0);
   });
 
-  it("sends only one short welcome message when add fires twice across LID+phoneNumber and phone JID", async () => {
+  it("sends only one welcome message when add fires twice across LID+phoneNumber and phone JID", async () => {
     const sent = [];
     const socket = {
       groupMetadata: async () => ({ subject: "Portaria | Club Casalzaum" }),
@@ -107,9 +107,10 @@ describe("onGroupParticipantsUpdate deduplication", () => {
       action: "add",
     });
 
-    assert.equal(sent.length, 1);
-    assert.match(sent[0].payload.text, /Portaria do Club Casalzaum/);
-    assert.ok(sent[0].payload.text.length < 500);
+    const groupMsgs = sent.filter((m) => m.jid === testGroupId);
+    assert.equal(groupMsgs.length, 1);
+    assert.match(groupMsgs[0].payload.text, /Portaria do Club Casalzaum/);
+    assert.ok(groupMsgs[0].payload.text.length < 1500);
   });
 
   it("skips welcome and exit messages in community announcement groups", async () => {

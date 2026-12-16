@@ -1,11 +1,11 @@
 import { PREFIX } from "../../../config.js";
-import { InvalidParameterError } from "../../../errors/index.js";
+import { DangerError, InvalidParameterError } from "../../../errors/index.js";
 import { horoscope } from "../../../services/spider-x-api.js";
 
 export default {
-  name: "",
+  name: "horoscopo",
   description: "Consulta o horóscopo diário atualizado com imagem pela Spider X API",
-  commands: ["horóscopo"],
+  commands: ["horoscopo", "horóscopo"],
   usage: `${PREFIX}horoscopo <signo>`,
   /**
    * @param {CommandHandleProps} props
@@ -31,6 +31,9 @@ export default {
 
     const data = await horoscope(sign);
 
+    if (!data?.image && !data?.text) {
+      throw new DangerError("A API não retornou a imagem e o texto da previsão. Tenta de novo em instantes.");
+    }
     await sendSuccessReact();
     if (data?.image) {
       await sendImageFromURL(data.image, data.text || "");
