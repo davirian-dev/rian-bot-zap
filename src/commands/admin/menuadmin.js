@@ -9,16 +9,7 @@ export function menuAdminMessage(groupJid) {
   return `╭━━⪩ 🛡️ PAINEL DOS ADMINISTRADORES ⪨━━${readMore()}
 ▢
 ▢ • ${BOT_NAME}
-▢ • Moderação, Segurança & Exclusivos do Dono
-▢
-╰━━─「👑」─━━
-
-╭━━⪩ 👑 EXCLUSIVOS DO DONO (SÓ DAVI) ⪨━━
-▢
-▢ • ${p}aprovar-comunidade ➔ Libera o link oficial da Comunidade / Grupo Principal
-▢ • ${p}aviso-grupos [--todos] [msg] ➔ Envia comunicado para todos os grupos ativos
-▢ • ${p}anti-delete (on/off/status) ➔ Log de mensagens apagadas no PV do dono
-▢ • ${p}tema [cor/fundo] ➔ Muda a cor ou imagem de fundo do chat do grupo
+▢ • Moderação & Segurança
 ▢
 ╰━━─「👑」─━━
 

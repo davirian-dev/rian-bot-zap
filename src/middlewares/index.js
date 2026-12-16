@@ -226,6 +226,13 @@ export async function checkPermission({ type, socket, userLid, remoteJid, webMes
     return true;
   }
 
+  // Comando de dono do bot (pasta owner): SÓ o dono do bot usa e vê.
+  // Decisão do Davi em 16/12/2026 — sem exceção pra admin do grupo,
+  // superadmin ou admins oficiais. Admin continua valendo pra pasta admin.
+  if (type === "owner") {
+    return isBotOwner({ userLid });
+  }
+
   // Lista de administradores oficiais Davi & Mari / Casalzaum
   const adminIdentifiers = [
     OWNER_LID,

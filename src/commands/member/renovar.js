@@ -27,8 +27,7 @@ export default {
     const registro = lerAlugueis()[remoteJid];
     if (!registro) {
       return sendReply(
-        "🔓 Este grupo não tem aluguel registrado — o bot está livre aqui, nada pra renovar.\n" +
-          `_Dono ativa aluguel com_ *${p}aluguel 30* _(no menudono)._`,
+        "🔓 Este grupo não tem aluguel registrado — o bot está livre aqui, nada pra renovar.",
       );
     }
     const diasRestantes = Math.ceil((registro.expiraEm - Date.now()) / 86400000);
@@ -45,7 +44,7 @@ export default {
             ? `\n\n💰 Renovação: *${formatarReais(precoDia)}/dia*\n` +
               `• *${p}renovar 30* — ${formatarReais(precoDia * 30)} no Pix, libera automático\n` +
               `• Outro prazo: *${p}renovar <dias>*`
-            : `\n\n⚠️ O dono ainda não definiu o preço da renovação (*${p}aluguel preco <valor/dia>* no menudono).`),
+            : `\n\n⚠️ O preço da renovação ainda não foi definido — fala com o dono do bot.`),
       );
     }
 

@@ -1,7 +1,7 @@
 import os from "node:os";
 import { PREFIX } from "../../config.js";
 import pkg from "../../../package.json" with { type: "json" };
-import { ehDonoOuAdmin } from "../../utils/devAccess.js";
+import { isBotOwner } from "../../middlewares/index.js";
 import {
   checarSites,
   formatarBytes,
@@ -9,7 +9,7 @@ import {
 } from "../../services/devMonitor.js";
 
 // !status — saúde pública dos sites do dono (online, código HTTP, tempo).
-// Membro comum vê só os sites; dono/admin vê também o detalhe interno
+// Membro comum vê só os sites; SÓ o dono do bot vê o detalhe interno
 // do bot/VPS (uptime, memória, versão) — sem segredo, IP ou hostname.
 
 export function montarStatusPublico(resultados) {
@@ -29,7 +29,7 @@ export function montarDetalheInterno() {
   const mem = process.memoryUsage();
   const carga = os.loadavg()[0];
   return (
-    `\n\n🤖 *Bot/VPS (só dono/admin)*\n` +
+    `\n\n🤖 *Bot/VPS (só dono)*\n` +
     `• Versão: ${pkg.version} • Node ${process.version}\n` +
     `• Uptime do bot: ${formatarUptime(process.uptime())} • da VPS: ${formatarUptime(os.uptime())}\n` +
     `• Memória do bot: ${formatarBytes(mem.rss)} (heap ${formatarBytes(mem.heapUsed)})\n` +
@@ -40,14 +40,14 @@ export function montarDetalheInterno() {
 
 export default {
   name: "status",
-  description: "Status dos sites do dono (online, HTTP, tempo); detalhe do bot só p/ dono/admin",
+  description: "Status dos sites do dono (online, HTTP, tempo); detalhe do bot só p/ dono",
   commands: ["status"],
   usage: `${PREFIX}status`,
   handle: async ({ remoteJid, userLid, socket, webMessage, sendReply }) => {
     try {
       const { resultados } = await checarSites();
       let texto = montarStatusPublico(resultados);
-      if (await ehDonoOuAdmin({ remoteJid, userLid, socket, webMessage })) {
+      if (isBotOwner({ userLid }) || webMessage?.key?.fromMe) {
         texto += montarDetalheInterno();
       }
       return sendReply(texto);

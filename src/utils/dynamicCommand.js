@@ -279,6 +279,11 @@ Sua mensagem foi apagada.
       return;
     }
 
+    // Comando de dono pra quem não é dono: silêncio (nem confirma que existe).
+    if (type === "owner" && !isBotOwner({ userLid })) {
+      return;
+    }
+
     if (!(await checkPermission({ type, ...paramsHandler }))) {
       await sendErrorReply(
         "Você não tem permissão para executar este comando!",
@@ -319,6 +324,11 @@ Sua mensagem foi apagada.
       return;
     }
     ({ type, command } = resolvedCommand ?? (await findCommandImport(commandName)));
+  }
+
+  // Grupo inativo + comando de dono + não-dono: silêncio discreto.
+  if (isGroup && !activeGroup && type === "owner" && !isBotOwner({ userLid })) {
+    return;
   }
 
   if (isGroup && !isBotOwner({ userLid }) && !activeGroup) {
@@ -375,6 +385,11 @@ Sua mensagem foi apagada.
       );
     }
 
+    return;
+  }
+
+  // PV/geral: comando de dono pra não-dono também é silêncio discreto.
+  if (type === "owner" && !isBotOwner({ userLid })) {
     return;
   }
 
