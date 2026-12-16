@@ -9,12 +9,19 @@ import {
   obterModoIaGrupo,
   IA_MODOS_GRUPO,
 } from "../../services/groupAi.js";
+import {
+  TONS_IA_LOCAL,
+  backendIaLocalConfigurado,
+  configIaLocalGrupo,
+  definirIaLocalGrupo,
+  iaLocalHabilitadaGlobal,
+} from "../../services/iaLocal.js";
 
 export default {
   name: "ia",
   description: "Ativa, desativa, muda a personalidade ou limpa a memória da IA conversacional no grupo",
   commands: ["ia"],
-  usage: `${PREFIX}ia <on|off|modo|limpar|status>`,
+  usage: `${PREFIX}ia <on|off|modo|limpar|status|local on|local off|local status|tom>`,
   handle: async ({ args, remoteJid, isGroup, prefix, sendSuccessReply, sendReply }) => {
     if (!isGroup) {
       throw new InvalidParameterError("Este comando só funciona em grupos!");
@@ -83,8 +90,44 @@ export default {
       return;
     }
 
+    if (acao === "local") {
+      const sub = String(args[1] || "status").trim().toLowerCase();
+      if (sub === "on" || sub === "ativar") {
+        definirIaLocalGrupo(remoteJid, { ligado: true });
+        await sendSuccessReply(
+          iaLocalHabilitadaGlobal() && backendIaLocalConfigurado()
+            ? "🧠 IA local (modelo próprio) ligada neste grupo."
+            : "🧠 IA local marcada como ligada neste grupo, mas ainda em preparação: falta ligar o backend na VPS. Quando ligar, já entra valendo aqui."
+        );
+        return;
+      }
+      if (sub === "off" || sub === "desativar") {
+        definirIaLocalGrupo(remoteJid, { ligado: false });
+        await sendSuccessReply("🧠 IA local desligada neste grupo.");
+        return;
+      }
+      const cfg = configIaLocalGrupo(remoteJid);
+      await sendReply(
+        `🧠 *IA LOCAL (modelo próprio)*\n` +
+        `• Neste grupo: *${cfg.ligado ? "LIGADA" : "DESLIGADA"}*\n` +
+        `• Tom: *${cfg.tom}*\n` +
+        `• Backend na VPS: *${iaLocalHabilitadaGlobal() && backendIaLocalConfigurado() ? "ativo" : "em preparação"}*`
+      );
+      return;
+    }
+
+    if (acao === "tom") {
+      const tom = String(args[1] || "").trim().toLowerCase();
+      if (!TONS_IA_LOCAL.includes(tom)) {
+        throw new InvalidParameterError(`Use: ${p}ia tom <${TONS_IA_LOCAL.join("|")}>`);
+      }
+      definirIaLocalGrupo(remoteJid, { tom });
+      await sendSuccessReply(`🎭 Tom da IA local neste grupo: *${tom}*`);
+      return;
+    }
+
     throw new InvalidParameterError(
-      `Use: ${p}ia on | ${p}ia off | ${p}ia modo <normal|sensual|provocador|misterio|festa|salvador|elas> | ${p}ia limpar | ${p}ia status`
+      `Use: ${p}ia on | ${p}ia off | ${p}ia modo <normal|sensual|provocador|misterio|festa|salvador|elas> | ${p}ia limpar | ${p}ia status | ${p}ia local on/off/status | ${p}ia tom <${TONS_IA_LOCAL.join("|")}>`
     );
   },
 };

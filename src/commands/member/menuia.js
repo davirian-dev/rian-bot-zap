@@ -37,6 +37,9 @@ export function menuIaMessage(groupJid) {
 ▢ • ${p}transcrever ➔ Responda um áudio para transcrever em texto
 ▢ • ${p}resumo ➔ Resume em tópicos as últimas conversas do grupo
 ▢ • ${p}ia-esquecer ➔ Apaga sua ficha de memória da IA no grupo
+▢ • ${p}faq ➔ Perguntas frequentes do grupo/negócio
+▢ • ${p}comprovante ➔ Lê comprovante de Pix (responda a imagem)
+▢ • ${p}ia local status ➔ IA própria do bot (em preparação)
 ▢
 ╰━━─「✨」─━━
 

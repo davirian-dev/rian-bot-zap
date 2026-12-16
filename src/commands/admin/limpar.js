@@ -8,6 +8,7 @@ export default {
   description: "Limpa o histórico de mensagens do grupo.",
   commands: [
     "limparchat",
+    "limpar-chat",
     "cleanchat",
     "clean",
     "clearchat",

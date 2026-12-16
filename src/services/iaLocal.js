@@ -1,0 +1,175 @@
+/**
+ * IA local do Rian Bot (modelo próprio servido na VPS via llama.cpp).
+ *
+ * DESLIGADA por padrão: só funciona com IA_LOCAL_ENABLED=1 no .env E o grupo
+ * ligado com `!ia local on`. Sem backend configurado, os comandos respondem
+ * honestamente que está em preparação — nunca fingem resultado.
+ *
+ * Env:
+ *   IA_LOCAL_ENABLED=1
+ *   IA_LOCAL_URL=http://127.0.0.1:8080/v1/chat/completions (llama.cpp server)
+ *   IA_LOCAL_MODEL=rian-bot (nome qualquer, o servidor local ignora)
+ *   WHISPER_LOCAL_URL=http://127.0.0.1:8081/transcrever (POST audio cru)
+ *   IA_OCR_URL=http://127.0.0.1:8082/ocr (POST {imagem_base64} -> {texto})
+ */
+import fs from "node:fs";
+
+const CONFIG_DB = "database/ia-local.json";
+const FAQ_DB = "database/faq-grupos.json";
+const TIMEOUT_MS = 20000;
+const RATE_LIMIT_MS = 15000;
+
+export const TONS_IA_LOCAL = ["normal", "direto", "divertido", "vendedor", "acolhedor"];
+
+const ultimoUsoPorGrupo = new Map();
+
+function lerJson(caminho, padrao) {
+  try {
+    return JSON.parse(fs.readFileSync(caminho, "utf-8"));
+  } catch {
+    return padrao;
+  }
+}
+
+function salvarJson(caminho, dados) {
+  fs.writeFileSync(caminho, JSON.stringify(dados, null, 2));
+}
+
+export function iaLocalHabilitadaGlobal() {
+  return process.env.IA_LOCAL_ENABLED === "1";
+}
+
+export function backendIaLocalConfigurado() {
+  return Boolean(process.env.IA_LOCAL_URL);
+}
+
+export function configIaLocalGrupo(remoteJid) {
+  const dados = lerJson(CONFIG_DB, {});
+  return dados[remoteJid] || { ligado: false, tom: "normal" };
+}
+
+export function definirIaLocalGrupo(remoteJid, patch) {
+  const dados = lerJson(CONFIG_DB, {});
+  dados[remoteJid] = { ...configIaLocalGrupo(remoteJid), ...patch };
+  salvarJson(CONFIG_DB, dados);
+  return dados[remoteJid];
+}
+
+export function iaLocalAtivaNoGrupo(remoteJid) {
+  return iaLocalHabilitadaGlobal() && backendIaLocalConfigurado() && configIaLocalGrupo(remoteJid).ligado;
+}
+
+export function limparTagsIa(texto) {
+  return String(texto || "")
+    .replace(/<(think|tool_call)>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<\/?(think|tool_call)>/gi, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function checarRateLimit(remoteJid) {
+  const agora = Date.now();
+  const ultimo = ultimoUsoPorGrupo.get(remoteJid) || 0;
+  const restante = Math.ceil((RATE_LIMIT_MS - (agora - ultimo)) / 1000);
+  if (restante > 0) {
+    throw new Error(`Aguarde ${restante}s antes de usar a IA local de novo neste grupo.`);
+  }
+  ultimoUsoPorGrupo.set(remoteJid, agora);
+}
+
+/**
+ * Chama o modelo local (API compatível com OpenAI do llama.cpp server).
+ * Lança erro limpo se desligado/sem backend/timeout — quem chama decide o fallback.
+ */
+export async function chamarIaLocal({ remoteJid, sistema, usuario, maxTokens = 500 }) {
+  if (!iaLocalHabilitadaGlobal()) throw new Error("IA local desligada (flag).");
+  if (!backendIaLocalConfigurado()) throw new Error("IA local sem backend configurado.");
+  checarRateLimit(remoteJid || "pv");
+
+  const resposta = await fetch(process.env.IA_LOCAL_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: process.env.IA_LOCAL_MODEL || "rian-bot",
+      messages: [
+        { role: "system", content: sistema },
+        { role: "user", content: usuario },
+      ],
+      max_tokens: maxTokens,
+      temperature: 0.7,
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!resposta.ok) throw new Error(`IA local respondeu ${resposta.status}.`);
+  const dados = await resposta.json();
+  const texto = limparTagsIa(dados?.choices?.[0]?.message?.content);
+  if (!texto) throw new Error("IA local respondeu vazio.");
+  return texto;
+}
+
+export async function transcreverLocal(audioBuffer, mimeType) {
+  const url = process.env.WHISPER_LOCAL_URL;
+  if (!iaLocalHabilitadaGlobal() || !url) return null;
+  const resposta = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": mimeType || "audio/ogg" },
+    body: audioBuffer,
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!resposta.ok) throw new Error(`Whisper local respondeu ${resposta.status}.`);
+  const dados = await resposta.json().catch(() => ({}));
+  return limparTagsIa(dados.texto || dados.text || "");
+}
+
+export async function ocrLocal(imagemBuffer) {
+  const url = process.env.IA_OCR_URL;
+  if (!iaLocalHabilitadaGlobal() || !url) return null;
+  const resposta = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ imagem_base64: imagemBuffer.toString("base64") }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!resposta.ok) throw new Error(`OCR local respondeu ${resposta.status}.`);
+  const dados = await resposta.json().catch(() => ({}));
+  return String(dados.texto || dados.text || "").trim();
+}
+
+// ---- FAQ por grupo/numero (sem dado pessoal: só pergunta/resposta do negócio) ----
+
+export function listarFaq(remoteJid) {
+  const dados = lerJson(FAQ_DB, {});
+  return Array.isArray(dados[remoteJid]) ? dados[remoteJid] : [];
+}
+
+export function adicionarFaq(remoteJid, pergunta, resposta) {
+  const dados = lerJson(FAQ_DB, {});
+  const lista = Array.isArray(dados[remoteJid]) ? dados[remoteJid] : [];
+  if (lista.length >= 30) throw new Error("Limite de 30 perguntas no FAQ deste grupo.");
+  lista.push({ pergunta: pergunta.slice(0, 200), resposta: resposta.slice(0, 600) });
+  dados[remoteJid] = lista;
+  salvarJson(FAQ_DB, dados);
+  return lista.length;
+}
+
+export function removerFaq(remoteJid, indice) {
+  const dados = lerJson(FAQ_DB, {});
+  const lista = Array.isArray(dados[remoteJid]) ? dados[remoteJid] : [];
+  if (indice < 1 || indice > lista.length) return null;
+  const [removida] = lista.splice(indice - 1, 1);
+  dados[remoteJid] = lista;
+  salvarJson(FAQ_DB, dados);
+  return removida;
+}
+
+export function buscarFaq(remoteJid, termo) {
+  const normalizar = (t) =>
+    String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const alvo = normalizar(termo);
+  if (!alvo) return null;
+  return (
+    listarFaq(remoteJid).find(
+      (item) => normalizar(item.pergunta).includes(alvo) || alvo.includes(normalizar(item.pergunta)),
+    ) || null
+  );
+}

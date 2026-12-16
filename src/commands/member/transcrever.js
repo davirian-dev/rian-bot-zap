@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { PREFIX } from "../../config.js";
 import { InvalidParameterError } from "../../errors/index.js";
 import { transcribe } from "../../services/spider-x-api.js";
+import { transcreverLocal } from "../../services/iaLocal.js";
 import {
   getContent,
   getExtensionFromMimeType,
@@ -59,7 +60,15 @@ export default {
 
       audioPath = await downloadAudio(webMessage, getRandomName());
       const audioBuffer = await fs.promises.readFile(audioPath);
-      const transcription = await transcribe(audioBuffer, mimeType, fileName);
+      let transcription = null;
+      try {
+        transcription = await transcreverLocal(audioBuffer, mimeType);
+      } catch {
+        transcription = null; // cai pro serviço atual abaixo
+      }
+      if (!transcription) {
+        transcription = await transcribe(audioBuffer, mimeType, fileName);
+      }
 
       await sendSuccessReply(`*Transcrição*\n\n${transcription}`);
     } finally {

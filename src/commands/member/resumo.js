@@ -1,6 +1,7 @@
 import { PREFIX } from "../../config.js";
 import { chamarGemini, getGeminiApiKey } from "../../services/gemini.js";
 import { montarTranscricaoIa } from "../../services/groupAi.js";
+import { chamarIaLocal, iaLocalAtivaNoGrupo } from "../../services/iaLocal.js";
 
 const COOLDOWN_MS = 2 * 60 * 1000;
 const ultimoResumoPorGrupo = new Map();
@@ -18,7 +19,8 @@ export default {
       return sendWarningReply("O comando de resumo só funciona dentro de grupos.");
     }
 
-    if (!getGeminiApiKey()) {
+    const usarLocal = iaLocalAtivaNoGrupo(remoteJid);
+    if (!usarLocal && !getGeminiApiKey()) {
       return sendWarningReply("A chave da API do Gemini ainda não está configurada neste bot.");
     }
 
@@ -39,9 +41,25 @@ export default {
     await sendWaitReact();
 
     try {
-      const resumo = await chamarGemini({
-        sistema:
-          "Você é o assistente do grupo no WhatsApp. Faça um resumo claro, divertido e objetivo das últimas mensagens em português do Brasil, organizado em 4 a 6 tópicos curtos com emojis (assuntos principais, decisões/combinados e clima do chat). Não invente informações que não estejam na transcrição.",
+      const sistemaResumo =
+          "Você é o assistente do grupo no WhatsApp. Faça um resumo claro, divertido e objetivo das últimas mensagens em português do Brasil, organizado em 4 a 6 tópicos curtos com emojis (assuntos principais, decisões/combinados e clima do chat). Não invente informações que não estejam na transcrição.";
+      let resumo = null;
+      if (usarLocal) {
+        try {
+          resumo = await chamarIaLocal({
+            remoteJid,
+            sistema: sistemaResumo,
+            usuario: `Resuma as últimas mensagens deste grupo:\n\n${transcricao}`,
+            maxTokens: 700,
+          });
+        } catch {
+          resumo = null; // cai pro Gemini abaixo
+        }
+      }
+      if (!resumo) {
+        if (!getGeminiApiKey()) throw new Error("IA local indisponível e Gemini sem chave.");
+        resumo = await chamarGemini({
+        sistema: sistemaResumo,
         contents: [
           {
             role: "user",
@@ -50,7 +68,8 @@ export default {
         ],
         maxTokens: 700,
         temperature: 0.6,
-      });
+        });
+      }
 
       ultimoResumoPorGrupo.set(remoteJid, Date.now());
       await sendReact("📝");

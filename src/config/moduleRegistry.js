@@ -122,6 +122,8 @@ const IA_COMMANDS = new Set([
   "ia-esquecer",
   "transcrever",
   "resumo",
+  "faq",
+  "comprovante",
   "roteiro",
 ]);
 
