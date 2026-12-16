@@ -1,4 +1,11 @@
-# Achados historicos conhecidos (06/12/2026, database/config.json ja destrackeado).
-# Chaves daquela epoca devem ser rotacionadas; segredo NOVO continua falhando no CI.
+# Achados historicos conhecidos; segredo NOVO continua falhando no CI.
+# database/config.json ja destrackeado e token Spider daquela epoca rotacionado em 16/12/2026.
+# O mesmo token antigo aparece nos commits abaixo (config.json e src/config.js).
 4e232346d126ad17a2eed94532de3000abf4aa8a:database/config.json:generic-api-key:2
+f674a695566f532935ea84d1e0ae64fdcd98a2cc:database/config.json:generic-api-key:2
+b62fb078d8132fbf29be7a85cc7186d300571ac7:src/config.js:generic-api-key:45
+# Falso positivo: hashes/mtime do cache do graphify, nao e segredo.
 4e232346d126ad17a2eed94532de3000abf4aa8a:graphify-out/cache/stat-index.json:generic-api-key:1
+17ab4237f1dfbd554ef7105cc33003182f4ded58:graphify-out/cache/stat-index.json:generic-api-key:1
+# mediaKey de midia WhatsApp expirada (2024, base upstream); arquivo nem existe mais no HEAD.
+b62fb078d8132fbf29be7a85cc7186d300571ac7:src/utils/cleanChat.js:generic-api-key:21
