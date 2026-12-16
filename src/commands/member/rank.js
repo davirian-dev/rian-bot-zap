@@ -1,13 +1,18 @@
 import { PREFIX } from "../../config.js";
 import { loadLeveling, nivelDe } from "../../services/levelingService.js";
 import { ehGrupoFutGamer, formatarRankingFutGamer, rankingFutGamer } from "../../services/futgamer.js";
+import { COMUNIDADES, obterContextoPv } from "../../services/pvRouter.js";
 export default {
   name: "rank",
   description: "Ranking de XP (Club) / ranking hoje-semana-geral (FutGamer)",
   commands: ["rank", "ranking-xp"],
   usage: `${PREFIX}rank`,
-  handle: async ({ args, remoteJid, sendReply }) => {
-    if (ehGrupoFutGamer(remoteJid)) {
+  handle: async ({ args, remoteJid, sendReply, webMessage }) => {
+    const pvFutGamer =
+      !String(remoteJid || "").endsWith("@g.us") &&
+      obterContextoPv([remoteJid, webMessage?.key?.remoteJidAlt].filter(Boolean)) ===
+        COMUNIDADES.FUTGAMER;
+    if (ehGrupoFutGamer(remoteJid) || pvFutGamer) {
       const periodo = ["hoje", "semana", "geral"].includes((args[0] || "").toLowerCase())
         ? args[0].toLowerCase()
         : null;

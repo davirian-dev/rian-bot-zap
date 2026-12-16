@@ -24,6 +24,7 @@ import {
   ehGrupoFutGamer,
   formatarPerfilJogadorFutGamer,
 } from "../../services/futgamer.js";
+import { COMUNIDADES, obterContextoPv } from "../../services/pvRouter.js";
 
 let siteAfinidadesCache = { ts: 0, items: [] };
 const SITE_CACHE_TTL_MS = 2 * 60 * 1000;
@@ -109,9 +110,14 @@ export default {
     sendText,
     webMessage,
   }) => {
-    // Em sala FutGamer, !perfil é o perfil do jogador (namespace próprio);
-    // no Club e no PV, comportamento de sempre, intacto.
-    if (ehGrupoFutGamer(remoteJid)) {
+    // Em sala FutGamer (ou PV com contexto FutGamer salvo pelo roteador),
+    // !perfil é o perfil do jogador; no Club, comportamento de sempre.
+    const pvFutGamer =
+      !isGroup(remoteJid) &&
+      !webMessage?.key?.fromMe &&
+      obterContextoPv([remoteJid, webMessage?.key?.remoteJidAlt].filter(Boolean)) ===
+        COMUNIDADES.FUTGAMER;
+    if (ehGrupoFutGamer(remoteJid) || pvFutGamer) {
       const textoBusca = (fullArgs || args.join(" ")).trim();
       let alvo = incomingMentions?.[0] || (isReply && replyJid ? replyJid : userLid);
       if (!incomingMentions?.[0] && !isReply && textoBusca && !/^(completo|full)$/i.test(textoBusca)) {

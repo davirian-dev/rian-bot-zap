@@ -10,7 +10,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { DATABASE_DIR, DEVELOPER_MODE, OWNER_LID } from "../config.js";
+import { DATABASE_DIR, DEVELOPER_MODE, OWNER_LID, OWNER_LIDS } from "../config.js";
 import { getAiResponse, recordMessage } from "../services/aiChatbot.js";
 import { handleExitFeedbackReply } from "../services/exitFeedbackService.js";
 import { handleFichaMembroPv } from "../services/fichaAutoService.js";
@@ -64,9 +64,26 @@ import { isMenuSelectableId } from "../config/menuSelectable.js";
 import {
   avancarCadastroJogador,
   ehGrupoFutGamer,
+  iniciarCadastroJogador,
+  obterJogadorFutGamer,
   registrarMensagemFutGamer,
   temCadastroJogadorPendente,
 } from "../services/futgamer.js";
+import {
+  COMUNIDADES,
+  detectarComunidadePorGrupos,
+  ehComandoComunidade,
+  intencaoComandoPv,
+  interpretarEscolhaComunidade,
+  marcarPerguntaPendentePv,
+  mensagemBoasVindasFutGamer,
+  mensagemMenuFutGamerPv,
+  mensagemOrientacaoClub,
+  mensagemPerguntaComunidade,
+  obterContextoPv,
+  salvarContextoPv,
+  temPerguntaPendentePv,
+} from "../services/pvRouter.js";
 
 // Timestamp de inicialização do processo (mensagens enviadas antes disso nunca serão respondidas)
 const BOT_START_TIME = Date.now();
@@ -468,6 +485,25 @@ export async function onMessage({ socket, event, startProcess }) {
         "";
       const trimmed = rawText.trim();
 
+      // ROTEADOR DE PV (Club x FutGamer no mesmo número): contexto salvo,
+      // dono fora do roteador (comportamento atual intacto).
+      const pvIds = [remoteJid, webMessage?.key?.remoteJidAlt].filter(Boolean);
+      const ehDonoPv =
+        webMessage?.key?.fromMe || pvIds.some((id) => OWNER_LIDS.includes(id));
+      let contextoPv = ehDonoPv ? null : obterContextoPv(pvIds);
+      const enviarPvRouter = async (texto) => {
+        try {
+          await socket.sendPresenceUpdate("composing", remoteJid);
+        } catch (_) {}
+        await new Promise((r) => setTimeout(r, 1800 + Math.floor(Math.random() * 2000)));
+        const sent = await socket.sendMessage(remoteJid, { text: texto });
+        if (sent?.key?.id) botSentMessageIds.add(sent.key.id);
+        recordMessage(remoteJid, "assistant", texto);
+        try {
+          await socket.sendPresenceUpdate("paused", remoteJid);
+        } catch (_) {}
+      };
+
       // Dono no PV: só comandos com prefixo (!, /, =); atendimento IA segue em silêncio
       if (
         remoteJid.includes("160602467102822") &&
@@ -487,6 +523,7 @@ export async function onMessage({ socket, event, startProcess }) {
       // houver cadastro pendente desta pessoa nesta conversa.
       if (trimmed && !webMessage.key.fromMe && !trimmed.startsWith("!") &&
           temCadastroJogadorPendente(remoteJid, remoteJid)) {
+        salvarContextoPv(pvIds, COMUNIDADES.FUTGAMER, "cadastro-jogador");
         const passo = avancarCadastroJogador(remoteJid, trimmed);
         if (passo?.resposta) {
           await socket.sendMessage(remoteJid, { text: passo.resposta });
@@ -514,6 +551,7 @@ export async function onMessage({ socket, event, startProcess }) {
       // 0a. FICHA NO FORMATO DO SITE/TRIAGEM: salva o perfil automaticamente
       if (trimmed && !webMessage.key.fromMe) {
         if (await handleFichaMembroPv(socket, webMessage, trimmed)) {
+          if (!ehDonoPv) salvarContextoPv(pvIds, COMUNIDADES.CLUB, "ficha-membro");
           return;
         }
       }
@@ -526,12 +564,16 @@ export async function onMessage({ socket, event, startProcess }) {
         !trimmed.startsWith("/") &&
         !trimmed.startsWith("=")
       ) {
-        if (await handleExitFeedbackReply(socket, webMessage, trimmed)) {
-          return;
-        }
-        const savedForOnboarding = await isSavedContactForMessage(socket, webMessage);
-        if (!savedForOnboarding && (await handleOnboardingReply(socket, webMessage, trimmed))) {
-          return;
+        if (contextoPv !== COMUNIDADES.FUTGAMER) {
+          if (await handleExitFeedbackReply(socket, webMessage, trimmed)) {
+            if (!ehDonoPv) salvarContextoPv(pvIds, COMUNIDADES.CLUB, "exit-feedback");
+            return;
+          }
+          const savedForOnboarding = await isSavedContactForMessage(socket, webMessage);
+          if (!savedForOnboarding && (await handleOnboardingReply(socket, webMessage, trimmed))) {
+            if (!ehDonoPv) salvarContextoPv(pvIds, COMUNIDADES.CLUB, "onboarding-club");
+            return;
+          }
         }
       }
 
@@ -575,6 +617,32 @@ export async function onMessage({ socket, event, startProcess }) {
           });
           if (sent?.key?.id) botSentMessageIds.add(sent.key.id);
           return;
+        }
+
+        // !comunidade: troca de contexto a qualquer momento (só PV).
+        if (!ehDonoPv && ehComandoComunidade(trimmed)) {
+          const escolha = interpretarEscolhaComunidade(
+            trimmed.replace(/^[!/=]\s*comunidade\b/i, ""),
+          );
+          if (escolha === COMUNIDADES.FUTGAMER) {
+            salvarContextoPv(pvIds, COMUNIDADES.FUTGAMER, "comando-comunidade");
+            await enviarPvRouter(mensagemBoasVindasFutGamer());
+          } else if (escolha === COMUNIDADES.CLUB) {
+            salvarContextoPv(pvIds, COMUNIDADES.CLUB, "comando-comunidade");
+            await enviarPvRouter(mensagemOrientacaoClub());
+          } else {
+            marcarPerguntaPendentePv(pvIds);
+            await enviarPvRouter(mensagemPerguntaComunidade());
+          }
+          return;
+        }
+        // Comando direto entrega a intenção e atualiza o contexto salvo.
+        if (!ehDonoPv) {
+          const intencao = intencaoComandoPv(trimmed);
+          if (intencao) {
+            salvarContextoPv(pvIds, intencao, "comando-direto");
+            contextoPv = intencao;
+          }
         }
 
         infoLog(
@@ -646,6 +714,7 @@ export async function onMessage({ socket, event, startProcess }) {
 
       // 0. TRIAGEM OFICIAL TEM PRIORIDADE MÁXIMA E RESPOSTA IMEDIATA:
       if (trimmed && isMensagemTriagem(trimmed)) {
+        if (!ehDonoPv) salvarContextoPv(pvIds, COMUNIDADES.CLUB, "triagem-oficial");
         infoLog(
           `[WhatsApp PV] Ficha de triagem oficial recebida de ${remoteJid}! Processando imediatamente...`,
         );
@@ -715,6 +784,90 @@ export async function onMessage({ socket, event, startProcess }) {
             `[Atendimento Humano] Período de 20 minutos encerrado para ${remoteJid}. Chatbot reativado.`,
           );
         }
+      }
+
+      // 3.5 ROTEADOR DE PV: mensagem genérica sem prefixo.
+      // FutGamer nunca cai na IA/triagem do Club; desconhecido recebe a
+      // pergunta neutra; Club segue o fluxo de sempre, sem regressão.
+      if (trimmed && !ehDonoPv && !trimmed.startsWith("!") &&
+          !trimmed.startsWith("/") && !trimmed.startsWith("=")) {
+        const responderEscolha = async (escolha, origem) => {
+          salvarContextoPv(pvIds, escolha, origem);
+          if (escolha === COMUNIDADES.FUTGAMER) {
+            const jaTemJogador = Boolean(obterJogadorFutGamer(remoteJid));
+            const perguntaCadastro = jaTemJogador
+              ? null
+              : iniciarCadastroJogador(remoteJid, remoteJid);
+            await enviarPvRouter(
+              mensagemBoasVindasFutGamer() +
+                (perguntaCadastro
+                  ? `\n\n${perguntaCadastro}`
+                  : `\n\n${mensagemMenuFutGamerPv()}`),
+            );
+          } else {
+            await enviarPvRouter(mensagemOrientacaoClub());
+          }
+        };
+
+        if (temPerguntaPendentePv(pvIds)) {
+          const escolha = interpretarEscolhaComunidade(trimmed);
+          if (escolha) {
+            await responderEscolha(escolha, "resposta-pergunta");
+          } else {
+            await enviarPvRouter(mensagemPerguntaComunidade());
+          }
+          return;
+        }
+
+        if (!contextoPv) {
+          // Contexto implícito: jogador cadastrado = FutGamer;
+          // lead com ficha/link do Club = Club (não pergunta pra quem já é).
+          if (obterJogadorFutGamer(remoteJid)) {
+            contextoPv = COMUNIDADES.FUTGAMER;
+            salvarContextoPv(pvIds, contextoPv, "jogador-cadastrado");
+          } else {
+            const leadConhecido = obterLeadPorTelefone(remoteJid);
+            if (leadConhecido?.fichaRecebida || leadConhecido?.linkEnviado) {
+              contextoPv = COMUNIDADES.CLUB;
+              salvarContextoPv(pvIds, contextoPv, "lead-club");
+            }
+          }
+        }
+
+        if (!contextoPv) {
+          const escolhaDireta = interpretarEscolhaComunidade(trimmed);
+          if (escolhaDireta) {
+            await responderEscolha(escolhaDireta, "pedido-direto");
+            return;
+          }
+          const porGrupos = await detectarComunidadePorGrupos(socket, pvIds);
+          if (porGrupos === COMUNIDADES.FUTGAMER) {
+            salvarContextoPv(pvIds, COMUNIDADES.FUTGAMER, "grupo-conhecido");
+            await enviarPvRouter(mensagemMenuFutGamerPv());
+            return;
+          }
+          if (porGrupos === COMUNIDADES.CLUB) {
+            contextoPv = COMUNIDADES.CLUB;
+            salvarContextoPv(pvIds, contextoPv, "grupo-conhecido");
+            // cai no fluxo do Club abaixo, como sempre foi
+          } else {
+            marcarPerguntaPendentePv(pvIds);
+            await enviarPvRouter(mensagemPerguntaComunidade());
+            return;
+          }
+        }
+
+        if (contextoPv === COMUNIDADES.FUTGAMER) {
+          recordMessage(remoteJid, "user", contextualText);
+          await enviarPvRouter(mensagemMenuFutGamerPv());
+          return;
+        }
+      }
+
+      // Mídia de quem é FutGamer não vira verificação do Club: silêncio.
+      if (contextoPv === COMUNIDADES.FUTGAMER && hasVerificationMedia && !trimmed) {
+        infoLog(`[Roteador PV] Mídia de contato FutGamer ${remoteJid} ignorada (sem fluxo Club).`);
+        return;
       }
 
       // 4. MENSAGEM DE CONVERSA COMUM (PROCESSADA PELA IA DAVI & MARI)
