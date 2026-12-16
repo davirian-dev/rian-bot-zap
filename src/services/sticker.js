@@ -3,7 +3,7 @@
  *
  * @author MRX
  */
-import { exec } from "child_process";
+import { execFile } from "child_process";
 import webp from "node-webpmux";
 import fs from "node:fs";
 import path from "node:path";
@@ -58,9 +58,7 @@ export async function processStaticSticker(inputPath, metadata) {
   return new Promise((resolve, reject) => {
     const tempOutputPath = path.resolve(TEMP_DIR, getRandomName("webp"));
 
-    const cmd = `ffmpeg -i "${inputPath}" -vf "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2" -f webp -quality 90 "${tempOutputPath}"`;
-
-    exec(cmd, async (error, _, stderr) => {
+    execFile("ffmpeg", ["-i", inputPath, "-vf", "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2", "-f", "webp", "-quality", "90", tempOutputPath], async (error, _, stderr) => {
       try {
         if (error) {
           console.error("FFmpeg error:", stderr);
@@ -124,15 +122,16 @@ export async function processAnimatedGifToSticker(
   metadata,
   { fps = 15, size = 350, outputSize = size } = {},
 ) {
+  fps = Math.min(30, Math.max(1, Number(fps) || 15));
+  size = Math.min(1024, Math.max(64, Number(size) || 350));
+  outputSize = Math.min(1024, Math.max(64, Number(outputSize) || size));
   return new Promise((resolve, reject) => {
     const tempOutputPath = path.resolve(TEMP_DIR, getRandomName("webp"));
 
     const filter = outputSize === size
       ? `scale=${size}:${size},fps=${fps}`
       : `fps=${fps},scale=${size}:${size},scale=${outputSize}:${outputSize}`;
-    const cmd = `ffmpeg -y -i "${inputPath}" -vf "${filter}" -c:v libwebp -loop 0 -quality 8 -compression_level 6 -method 6 -preset picture -an -f webp "${tempOutputPath}"`;
-
-    exec(cmd, async (error, _, stderr) => {
+    execFile("ffmpeg", ["-y", "-i", inputPath, "-vf", filter, "-c:v", "libwebp", "-loop", "0", "-quality", "8", "-compression_level", "6", "-method", "6", "-preset", "picture", "-an", "-f", "webp", tempOutputPath], async (error, _, stderr) => {
       try {
         if (error) {
           console.error("FFmpeg error:", stderr);
@@ -195,9 +194,7 @@ export async function createSticker(paramsHandler) {
       }
 
       await new Promise((resolve, reject) => {
-        const cmd = `ffmpeg -i "${inputPath}" -vf "scale=512:512" -f webp -quality 90 "${outputTempPath}"`;
-
-        exec(cmd, (error, _, stderr) => {
+        execFile("ffmpeg", ["-i", inputPath, "-vf", "scale=512:512", "-f", "webp", "-quality", "90", outputTempPath], (error, _, stderr) => {
           if (error) {
             console.error("FFmpeg error:", stderr);
             reject(error);
@@ -243,9 +240,7 @@ export async function createSticker(paramsHandler) {
       }
 
       await new Promise((resolve, reject) => {
-        const cmd = `ffmpeg -y -i "${inputPath}" -vf "scale=350:350,fps=15" -c:v libwebp -loop 0 -quality 8 -compression_level 6 -method 6 -preset picture -an -f webp "${outputTempPath}"`;
-
-        exec(cmd, (error, _, stderr) => {
+        execFile("ffmpeg", ["-y", "-i", inputPath, "-vf", "scale=350:350,fps=15", "-c:v", "libwebp", "-loop", "0", "-quality", "8", "-compression_level", "6", "-method", "6", "-preset", "picture", "-an", "-f", "webp", outputTempPath], (error, _, stderr) => {
           if (error) {
             console.error("FFmpeg error:", stderr);
             reject(error);

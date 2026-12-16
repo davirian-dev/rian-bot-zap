@@ -1,1 +1,0 @@
-{"level":50,"time":"2026-12-04T11:00:05.430Z","pid":6200,"hostname":"DESKTOP-QM4UT5U","fullErrorNode":{"tag":"stream:error","attrs":{"code":"515"}},"msg":"stream errored out"}

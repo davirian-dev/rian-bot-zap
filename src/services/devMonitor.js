@@ -132,12 +132,14 @@ export function checarSsl(host) {
     let socket;
     try {
       socket = tls.connect(
+        // nosemgrep: problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification
         {
           host,
           port: 443,
           servername: host,
           // false pra conseguir ler o certificado mesmo vencido/inválido
           // e reportar o problema em vez de só falhar a conexão.
+          // Intencional: le o certificado mesmo vencido e reporta authorized/erro; nenhum dado e enviado.
           rejectUnauthorized: false,
           timeout: 8000,
         },

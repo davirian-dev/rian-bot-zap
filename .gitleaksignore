@@ -1,0 +1,4 @@
+# Achados historicos conhecidos (06/12/2026, database/config.json ja destrackeado).
+# Chaves daquela epoca devem ser rotacionadas; segredo NOVO continua falhando no CI.
+4e232346d126ad17a2eed94532de3000abf4aa8a:database/config.json:generic-api-key:2
+4e232346d126ad17a2eed94532de3000abf4aa8a:graphify-out/cache/stat-index.json:generic-api-key:1

@@ -111,7 +111,9 @@ Este comando pode causar danos críticos ao sistema.`,
     const timeoutMs = 15000;
     const maxBuffer = 1024 * 1024;
 
+    // Comando do dono: isBotOwner acima, escondido no menudono, desativado no demo.
     execChild(
+      // nosemgrep: javascript.lang.security.detect-child-process.detect-child-process
       fullArgs,
       {
         timeout: timeoutMs,
