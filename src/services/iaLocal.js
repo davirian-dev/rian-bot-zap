@@ -67,6 +67,30 @@ export function limparTagsIa(texto) {
     .trim();
 }
 
+/**
+ * Extrai o texto da resposta do llama.cpp.
+ * O servidor pode devolver content vazio e a resposta em reasoning_content
+ * (quando o modelo emite só tags <think>/<tool_call>) — ler os dois campos,
+ * com strip de tags. Sem texto em nenhum, retorna "" e quem chama faz fallback.
+ */
+export function extrairTextoIaLocal(dados) {
+  const mensagem = dados?.choices?.[0]?.message || {};
+  const campos = [mensagem.content, mensagem.reasoning_content];
+  for (const bruto of campos) {
+    const limpo = limparTagsIa(bruto);
+    if (limpo) return limpo;
+  }
+  // Resposta inteira dentro das tags: remove só os marcadores, mantém o texto.
+  for (const bruto of campos) {
+    const semMarcadores = String(bruto || "")
+      .replace(/<\/?(think|tool_call)>/gi, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+    if (semMarcadores) return semMarcadores;
+  }
+  return "";
+}
+
 function checarRateLimit(remoteJid) {
   const agora = Date.now();
   const ultimo = ultimoUsoPorGrupo.get(remoteJid) || 0;
@@ -102,7 +126,7 @@ export async function chamarIaLocal({ remoteJid, sistema, usuario, maxTokens = 5
   });
   if (!resposta.ok) throw new Error(`IA local respondeu ${resposta.status}.`);
   const dados = await resposta.json();
-  const texto = limparTagsIa(dados?.choices?.[0]?.message?.content);
+  const texto = extrairTextoIaLocal(dados);
   if (!texto) throw new Error("IA local respondeu vazio.");
   return texto;
 }
