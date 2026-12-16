@@ -4,7 +4,7 @@
  * @author Dev Gui
  */
 import { extractMessageContent } from "baileys";
-import { BOT_LID, OWNER_LID } from "../config.js";
+import { BOT_LID, OWNER_LIDS } from "../config.js";
 import { isGemidao } from "../services/sonik.js";
 import {
   applyAntiPaymentRestriction,
@@ -45,7 +45,7 @@ export async function messageHandler(socket, webMessage) {
       return;
     }
 
-    const isBotOrOwner = userLid === OWNER_LID || userLid === BOT_LID;
+    const isBotOrOwner = OWNER_LIDS.includes(userLid) || userLid === BOT_LID;
 
     if (isBotOrOwner) {
       return;

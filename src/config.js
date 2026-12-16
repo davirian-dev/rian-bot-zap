@@ -28,6 +28,11 @@ export const BOT_LID = "160602467102822@lid";
 // Troque o <prefixo> pelo prefixo do bot (ex: /meu-lid).
 export const OWNER_LID = "160602467102822@lid";
 
+// LIDs reconhecidos como dono do bot: o numero do bot (self-chat "Mensagens
+// para mim") E o numero pessoal do Davi (PV dele falando com o bot).
+// Sem o pessoal, a trava de dono barrava o proprio Davi no PV dele.
+export const OWNER_LIDS = [OWNER_LID, "69128186527844@lid"];
+
 // Diretório dos comandos
 export const COMMANDS_DIR = path.join(__dirname, "commands");
 

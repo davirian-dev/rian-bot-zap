@@ -10,7 +10,7 @@ import { onMessage } from "./onMessage.js";
 export { messageHandler, onGroupParticipantsUpdate, onMessage };
 
 import { delay } from "baileys";
-import { OWNER_LID } from "../config.js";
+import { OWNER_LID, OWNER_LIDS } from "../config.js";
 import { getPrefix } from "../utils/database.js";
 
 export function verifyPrefix(prefix, groupJid) {
@@ -218,7 +218,7 @@ export async function isAdmin({ remoteJid, userLid, socket }) {
 }
 
 export function isBotOwner({ userLid }) {
-  return userLid === OWNER_LID;
+  return OWNER_LIDS.includes(userLid);
 }
 
 export async function checkPermission({ type, socket, userLid, remoteJid, webMessage }) {
@@ -272,7 +272,7 @@ export async function checkPermission({ type, socket, userLid, remoteJid, webMes
       return false;
     }
 
-    const isBotOwner = userLid === OWNER_LID;
+    const isBotOwner = OWNER_LIDS.includes(userLid);
 
     const isOwner = userLid === owner || participant.admin === "superadmin";
 

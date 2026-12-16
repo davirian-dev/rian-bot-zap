@@ -24,7 +24,10 @@ export default {
       .toLowerCase()
       .startsWith("texto");
 
-    if (!querTexto && typeof sendList === "function") {
+    // No PV a lista interativa nao renderiza (so a reacao aparece):
+    // responde onde chamou, com imagem+texto. Lista tocavel so em grupo.
+    const ehGrupo = remoteJid?.endsWith("@g.us");
+    if (ehGrupo && !querTexto && typeof sendList === "function") {
       try {
         await sendList(menuListPayload(remoteJid));
         return;

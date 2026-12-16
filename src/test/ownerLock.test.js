@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { OWNER_LID } from "../config.js";
+import { OWNER_LID, OWNER_LIDS } from "../config.js";
 import { checkPermission } from "../middlewares/index.js";
 import { menuAdminMessage } from "../commands/admin/menuadmin.js";
 import { menuIaMessage } from "../commands/member/menuia.js";
@@ -116,6 +116,28 @@ test("não-dono chamando comando de dono: silêncio total", async () => {
   const g = paramsFake({ commandName: "revelar", userLid: SUPERADMIN, remoteJid: GRUPO });
   await dynamicCommand(g.params, Date.now());
   assert.equal(g.enviados.length, 0, `revelar em grupo respondeu pra superadmin: ${g.enviados.join(" | ")}`);
+});
+
+test("dono no PV pessoal (nao so self-chat): passa e recebe menudono", async () => {
+  assert.ok(OWNER_LIDS.length >= 2, "OWNER_LIDS deve ter self + pessoal");
+  for (const lid of OWNER_LIDS) {
+    assert.equal(await checkPermission({ type: "owner", userLid: lid, remoteJid: lid }), true);
+    const { enviados, params } = paramsFake({ commandName: "menudono", userLid: lid, remoteJid: lid });
+    await dynamicCommand(params, Date.now());
+    assert.ok(enviados.length > 0, "dono nao recebeu menudono no PV");
+  }
+});
+
+test("menu no PV: texto visivel, sem lista interativa", async () => {
+  const menu = (await import("../commands/member/menu.js")).default;
+  const eventos = [];
+  await menu.handle({
+    remoteJid: OWNER_LIDS[1], fullArgs: "",
+    sendSuccessReact: async () => eventos.push("react"),
+    sendList: async () => eventos.push("lista"),
+    sendImageFromFile: async () => eventos.push("imagem+texto"),
+  });
+  assert.deepEqual(eventos, ["react", "imagem+texto"]);
 });
 
 test("dono chamando menudono no PV: recebe o menu", async () => {
