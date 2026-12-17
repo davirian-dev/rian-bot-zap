@@ -15,7 +15,7 @@
 import fs from "node:fs";
 import { aplicarGuardrailsIa, normalizarComando } from "./iaGuardrails.js";
 
-const CONFIG_DB = "database/ia-local.json";
+const CONFIG_DB = process.env.IA_LOCAL_CONFIG_DB || "database/ia-local.json";
 const FAQ_DB = "database/faq-grupos.json";
 const TIMEOUT_MS = 20000;
 const RATE_LIMIT_MS = 15000;
@@ -37,7 +37,22 @@ function salvarJson(caminho, dados) {
 }
 
 export function iaLocalHabilitadaGlobal() {
-  return process.env.IA_LOCAL_ENABLED === "1";
+  if (process.env.IA_LOCAL_ENABLED !== "1") return false;
+  // Kill switch manual (!ialocal off no PV do dono): desliga na hora,
+  // sem editar .env nem reiniciar. !ialocal on religa.
+  return lerJson(CONFIG_DB, {})?._global?.desligadoManual !== true;
+}
+
+export function definirIaLocalGlobal(ligado) {
+  const dados = lerJson(CONFIG_DB, {});
+  dados._global = { ...(dados._global || {}), desligadoManual: !ligado };
+  salvarJson(CONFIG_DB, dados);
+  return ligado;
+}
+
+export function gruposIaLocalPermitidos() {
+  return String(process.env.IA_LOCAL_GRUPOS_PERMITIDOS || "")
+    .split(",").map((g) => g.trim()).filter(Boolean);
 }
 
 export function backendIaLocalConfigurado() {
@@ -57,7 +72,13 @@ export function definirIaLocalGrupo(remoteJid, patch) {
 }
 
 export function iaLocalAtivaNoGrupo(remoteJid) {
-  return iaLocalHabilitadaGlobal() && backendIaLocalConfigurado() && configIaLocalGrupo(remoteJid).ligado;
+  if (!iaLocalHabilitadaGlobal() || !backendIaLocalConfigurado()) return false;
+  const cfg = configIaLocalGrupo(remoteJid);
+  if (!cfg.ligado) return false;
+  // Escopo teste interno: só grupo marcado interno pelo dono
+  // (!ia local on, restrito ao dono) ou na allowlist do .env.
+  // Grupo comum de membro/cliente nunca usa IA local nesta fase.
+  return cfg.interno === true || gruposIaLocalPermitidos().includes(remoteJid);
 }
 
 export function limparTagsIa(texto) {
@@ -136,9 +157,21 @@ export async function comandosValidosIaLocal() {
   return cacheComandosValidos;
 }
 
-export async function chamarIaLocal({ remoteJid, sistema, usuario, contexto, maxTokens = 500 }) {
+let filaIaLocal = Promise.resolve();
+
+export function chamarIaLocal(opcoes) {
+  // Fila de 1 por vez: VPS CPU serve uma conversa local de cada vez.
+  const execucao = filaIaLocal.then(() => chamarIaLocalInterno(opcoes));
+  filaIaLocal = execucao.catch(() => {});
+  return execucao;
+}
+
+async function chamarIaLocalInterno({ remoteJid, sistema, usuario, contexto, maxTokens = 500, internoDono = false }) {
   if (!iaLocalHabilitadaGlobal()) throw new Error("IA local desligada (flag).");
   if (!backendIaLocalConfigurado()) throw new Error("IA local sem backend configurado.");
+  if (!internoDono && !iaLocalAtivaNoGrupo(remoteJid)) {
+    throw new Error("IA local fora do escopo interno neste grupo.");
+  }
   checarRateLimit(remoteJid || "pv");
 
   const resposta = await fetch(process.env.IA_LOCAL_URL, {
@@ -151,7 +184,7 @@ export async function chamarIaLocal({ remoteJid, sistema, usuario, contexto, max
         { role: "user", content: usuario },
       ],
       max_tokens: maxTokens,
-      temperature: 0.7,
+      temperature: 0.2, // mesma da prova aprovada (39/39 com guardrails)
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });

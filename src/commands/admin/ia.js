@@ -16,13 +16,14 @@ import {
   definirIaLocalGrupo,
   iaLocalHabilitadaGlobal,
 } from "../../services/iaLocal.js";
+import { isBotOwner } from "../../middlewares/index.js";
 
 export default {
   name: "ia",
   description: "Ativa, desativa, muda a personalidade ou limpa a memória da IA conversacional no grupo",
   commands: ["ia"],
   usage: `${PREFIX}ia <on|off|modo|limpar|status|local on|local off|local status|tom>`,
-  handle: async ({ args, remoteJid, isGroup, prefix, sendSuccessReply, sendReply }) => {
+  handle: async ({ args, remoteJid, isGroup, prefix, userLid, webMessage, sendSuccessReply, sendReply }) => {
     if (!isGroup) {
       throw new InvalidParameterError("Este comando só funciona em grupos!");
     }
@@ -93,7 +94,11 @@ export default {
     if (acao === "local") {
       const sub = String(args[1] || "status").trim().toLowerCase();
       if (sub === "on" || sub === "ativar") {
-        definirIaLocalGrupo(remoteJid, { ligado: true });
+        // Teste interno: só o dono liga IA local num grupo (demo/teste).
+        if (!webMessage?.key?.fromMe && !isBotOwner({ userLid })) {
+          throw new InvalidParameterError("IA local em teste interno: só o dono do bot pode ligar neste grupo.");
+        }
+        definirIaLocalGrupo(remoteJid, { ligado: true, interno: true });
         await sendSuccessReply(
           iaLocalHabilitadaGlobal() && backendIaLocalConfigurado()
             ? "🧠 IA local (modelo próprio) ligada neste grupo."
@@ -102,7 +107,10 @@ export default {
         return;
       }
       if (sub === "off" || sub === "desativar") {
-        definirIaLocalGrupo(remoteJid, { ligado: false });
+        if (!webMessage?.key?.fromMe && !isBotOwner({ userLid })) {
+          throw new InvalidParameterError("IA local em teste interno: só o dono do bot pode desligar neste grupo.");
+        }
+        definirIaLocalGrupo(remoteJid, { ligado: false, interno: false });
         await sendSuccessReply("🧠 IA local desligada neste grupo.");
         return;
       }
