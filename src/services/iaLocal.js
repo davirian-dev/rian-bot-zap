@@ -18,7 +18,8 @@ import { aplicarGuardrailsIa, normalizarComando } from "./iaGuardrails.js";
 const CONFIG_DB = process.env.IA_LOCAL_CONFIG_DB || "database/ia-local.json";
 const FAQ_DB = "database/faq-grupos.json";
 const TIMEOUT_MS = 20000;
-const RATE_LIMIT_MS = 15000;
+const RATE_LIMIT_MS = 15000; // grupo demo/teste: proteção anti-spam
+const RATE_LIMIT_DONO_MS = 3000; // dono em teste interno: não travar o teste dele
 
 export const TONS_IA_LOCAL = ["normal", "direto", "divertido", "vendedor", "acolhedor"];
 
@@ -113,12 +114,13 @@ export function extrairTextoIaLocal(dados) {
   return "";
 }
 
-function checarRateLimit(remoteJid) {
-  const agora = Date.now();
+export function checarRateLimitIaLocal(remoteJid, { internoDono = false, agora = Date.now() } = {}) {
+  const limiteMs = internoDono ? RATE_LIMIT_DONO_MS : RATE_LIMIT_MS;
   const ultimo = ultimoUsoPorGrupo.get(remoteJid) || 0;
-  const restante = Math.ceil((RATE_LIMIT_MS - (agora - ultimo)) / 1000);
-  if (restante > 0) {
-    throw new Error(`Aguarde ${restante}s antes de usar a IA local de novo neste grupo.`);
+  const restante = Math.ceil((limiteMs - (agora - ultimo)) / 1000);
+  if (ultimo && restante > 0) {
+    const onde = String(remoteJid || "").endsWith("@g.us") ? " neste grupo" : "";
+    throw new Error(`Aguarde ${restante}s antes de usar a IA local de novo${onde}.`);
   }
   ultimoUsoPorGrupo.set(remoteJid, agora);
 }
@@ -172,7 +174,7 @@ async function chamarIaLocalInterno({ remoteJid, sistema, usuario, contexto, max
   if (!internoDono && !iaLocalAtivaNoGrupo(remoteJid)) {
     throw new Error("IA local fora do escopo interno neste grupo.");
   }
-  checarRateLimit(remoteJid || "pv");
+  checarRateLimitIaLocal(remoteJid || "pv", { internoDono });
 
   const resposta = await fetch(process.env.IA_LOCAL_URL, {
     method: "POST",

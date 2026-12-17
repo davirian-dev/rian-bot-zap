@@ -17,6 +17,7 @@ const {
   iaLocalAtivaNoGrupo,
   iaLocalHabilitadaGlobal,
   chamarIaLocal,
+  checarRateLimitIaLocal,
 } = await import("../services/iaLocal.js");
 
 test("grupo comum sem marca interna não usa IA local", () => {
@@ -49,4 +50,25 @@ test("chamarIaLocal fora do escopo reprova sem chamar backend", async () => {
     chamarIaLocal({ remoteJid: "999@g.us", sistema: "s", usuario: "oi" }),
     /fora do escopo interno/
   );
+});
+
+test("rate-limit do dono no PV é 3s e mensagem não fala em grupo", () => {
+  const jid = "5500000000000@s.whatsapp.net";
+  checarRateLimitIaLocal(jid, { internoDono: true, agora: 100000 });
+  // 4s depois (teste real do Davi) já libera — antes batia nos 15s.
+  checarRateLimitIaLocal(jid, { internoDono: true, agora: 104000 });
+  assert.throws(
+    () => checarRateLimitIaLocal(jid, { internoDono: true, agora: 105000 }),
+    (e) => /Aguarde 2s/.test(e.message) && !/grupo/.test(e.message)
+  );
+});
+
+test("rate-limit do grupo demo mantém 15s anti-spam", () => {
+  const jid = "444@g.us";
+  checarRateLimitIaLocal(jid, { agora: 200000 });
+  assert.throws(
+    () => checarRateLimitIaLocal(jid, { agora: 204000 }),
+    /Aguarde 11s antes de usar a IA local de novo neste grupo\./
+  );
+  checarRateLimitIaLocal(jid, { agora: 215000 });
 });
