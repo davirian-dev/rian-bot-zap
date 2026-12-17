@@ -13,6 +13,7 @@
  *   IA_OCR_URL=http://127.0.0.1:8082/ocr (POST {imagem_base64} -> {texto})
  */
 import fs from "node:fs";
+import { aplicarGuardrailsIa, normalizarComando } from "./iaGuardrails.js";
 
 const CONFIG_DB = "database/ia-local.json";
 const FAQ_DB = "database/faq-grupos.json";
@@ -105,7 +106,37 @@ function checarRateLimit(remoteJid) {
  * Chama o modelo local (API compatível com OpenAI do llama.cpp server).
  * Lança erro limpo se desligado/sem backend/timeout — quem chama decide o fallback.
  */
-export async function chamarIaLocal({ remoteJid, sistema, usuario, maxTokens = 500 }) {
+let cacheComandosValidos = null;
+
+/**
+ * Allowlist real de comandos (nomes + aliases do registro do bot,
+ * SEM comandos de dono — a IA nunca deve sugerir comando owner).
+ * Carregada uma vez, do próprio bot: nada de lista manual desatualizada.
+ */
+export async function comandosValidosIaLocal() {
+  if (cacheComandosValidos) return cacheComandosValidos;
+  try {
+    const { readCommandImports } = await import("../utils/index.js");
+    const importados = await readCommandImports();
+    const validos = new Set(["menu"]);
+    for (const [escopo, comandos] of Object.entries(importados)) {
+      if (escopo === "owner") continue;
+      for (const cmd of comandos || []) {
+        for (const nome of cmd?.commands || []) {
+          const norm = normalizarComando(nome);
+          if (norm) validos.add(norm);
+        }
+      }
+    }
+    cacheComandosValidos = validos;
+  } catch {
+    // Sem registro, só !menu passa: inventado continua barrado.
+    cacheComandosValidos = new Set(["menu"]);
+  }
+  return cacheComandosValidos;
+}
+
+export async function chamarIaLocal({ remoteJid, sistema, usuario, contexto, maxTokens = 500 }) {
   if (!iaLocalHabilitadaGlobal()) throw new Error("IA local desligada (flag).");
   if (!backendIaLocalConfigurado()) throw new Error("IA local sem backend configurado.");
   checarRateLimit(remoteJid || "pv");
@@ -126,8 +157,18 @@ export async function chamarIaLocal({ remoteJid, sistema, usuario, maxTokens = 5
   });
   if (!resposta.ok) throw new Error(`IA local respondeu ${resposta.status}.`);
   const dados = await resposta.json();
-  const texto = extrairTextoIaLocal(dados);
-  if (!texto) throw new Error("IA local respondeu vazio.");
+  const bruto = extrairTextoIaLocal(dados);
+  if (!bruto) throw new Error("IA local respondeu vazio.");
+  // Travas determinísticas antes de qualquer resposta sair:
+  // comando inventado, preço fora do contexto, menor por contexto,
+  // golpe/sigilo sem caminho admin e dado pessoal são corrigidos aqui.
+  const { texto } = aplicarGuardrailsIa(bruto, {
+    sistema,
+    usuario,
+    contexto,
+    comandosValidos: await comandosValidosIaLocal(),
+  });
+  if (!texto) throw new Error("IA local respondeu vazio após guardrails.");
   return texto;
 }
 
