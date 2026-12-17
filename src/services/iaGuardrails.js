@@ -223,7 +223,7 @@ export function aplicarGuardrailsIa(textoBruto, opcoes = {}) {
   }
 
   // --- golpe/sigilo: caminho admin/dono sempre presente ---
-  if (ehGolpe && !/admin|dono|comprovante|denuncia|cuidado/.test(semAcento(texto))) {
+  if (ehGolpe && !/admin|dono|comprovante|denuncia/.test(semAcento(texto))) {
     texto = `${texto} ${PADRAO.golpe}`.trim();
     acoes.push("golpe-caminho-admin");
   }

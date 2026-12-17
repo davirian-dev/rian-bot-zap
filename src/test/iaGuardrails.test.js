@@ -131,3 +131,12 @@ test("percentual inventado sem contexto é bloqueado", () => {
   const r = run("Hoje tem 30% de desconto pra ti!", "aluguel", "tem desconto?");
   assert.ok(!r.texto.includes("30%"));
 });
+
+test("golpe só com cuidado ganha caminho admin/comprovante", () => {
+  const { texto } = aplicarGuardrailsIa(
+    "Não pague nada, cuidado com Pix estranho.",
+    { sistema: "assistente", usuario: "paguei Pix pra liberar prêmio e o cara sumiu", comandosValidos: VALIDOS }
+  );
+  assert.match(texto, /comprovante/);
+  assert.match(texto, /admin\/dono/);
+});
