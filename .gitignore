@@ -12,3 +12,7 @@ assets/auth/**
 
 assets/sonik/*.lock
 bin/
+
+# Dados de membros/sessao nunca no Git (reforco 18/12/2026)
+database/
+assets/perfis/

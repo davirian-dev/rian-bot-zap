@@ -1,0 +1,8 @@
+# Hooks de qualidade/seguranca (18/12/2026)
+# Biome fica em modo relatorio (npm run lint:report) ate a divida antiga baixar;
+# bloquear commit por lint legado travaria o fluxo. Gitleaks bloqueia de verdade.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: gitleaks
+      run: gitleaks protect --staged --redact --no-banner
