@@ -44,6 +44,7 @@ const GAME_BONUS_COMMANDS = new Set([
 ]);
 import { badMacHandler } from "./badMacHandler.js";
 import { checkCommandCooldown, hasCommandCooldown } from "./commandCooldown.js";
+import { checarLimite } from "./rateLimit.js";
 import {
   getAutoResponderResponse,
   getPrefix,
@@ -441,6 +442,31 @@ Sua mensagem foi apagada.
       await sendErrorReply(
         "⛔ Apenas os administradores (Davi & Mari / Casalzaum) podem executar este comando!"
       );
+      return;
+    }
+  }
+
+  // Limite geral de uso (cooldown + categoria + cota global): dono nunca,
+  // moderação nunca, admin com folga. Aviso no máximo 1x por janela.
+  if (!isBotOwner({ userLid })) {
+    const adminGrupo = isGroup ? await isAdmin({ remoteJid, userLid, socket }).catch(() => false) : false;
+    const limite = checarLimite({
+      commandName: command?.name,
+      userId: userLid || remoteJid,
+      remoteJid,
+      isAdminUser: adminGrupo,
+      type,
+    });
+    if (!limite.allowed) {
+      try {
+        const fsB = await import("node:fs");
+        const dbB = "database/uso-bloqueados.json";
+        let b = {};
+        try { b = JSON.parse(fsB.readFileSync(dbB, "utf-8")); } catch {}
+        b[command?.name] = (b[command?.name] || 0) + 1;
+        fsB.writeFileSync(dbB, JSON.stringify(b, null, 2));
+      } catch {}
+      if (limite.avisar && limite.mensagem) await sendWarningReply(limite.mensagem);
       return;
     }
   }

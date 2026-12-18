@@ -31,6 +31,7 @@ export function menuDonoMessages(groupJid) {
 ▢ • ${p}set-menu-gif ➔ Altera o GIF/vídeo do menu do bot
 ▢ • ${p}fotobot / ${p}set-foto ➔ Foto de perfil do próprio bot
 ▢ • ${p}temachat [cor/fundo] ➔ Tema do chat do grupo
+▢ • ${p}limites [status/geral N/consulta N/grupo off] ➔ Limite de uso de comandos (cota/spam)
 ▢
 ╰━━─「👑」─━━
 
