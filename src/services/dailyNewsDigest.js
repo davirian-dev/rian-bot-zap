@@ -164,7 +164,11 @@ async function triggerPortalCollectorIfNeeded(minUnsent = 4, excludeSentIds = []
   if (current.length >= minUnsent) return;
 
   const portalUrl = process.env.PORTAL_NOTICIAS_URL || "http://127.0.0.1:8080";
-  const adminKey = process.env.PORTAL_ADMIN_KEY || "casalzaum2026";
+  const adminKey = process.env.PORTAL_ADMIN_KEY || "";
+  if (!adminKey) {
+    warningLog("DailyDigest: PORTAL_ADMIN_KEY nao configurada no .env — coletor do portal nao acionado.");
+    return;
+  }
   try {
     infoLog(`DailyDigest: apenas ${current.length} notícia(s) inédita(s) no banco — acionando coletor do portal...`);
     const res = await fetch(`${portalUrl}/admin/trigger-collector`, {
